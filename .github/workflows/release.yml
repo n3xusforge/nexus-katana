@@ -106,7 +106,12 @@ jobs:
       val: ${{ steps.plan.outputs.manifest }}
       # SPEC-055: on dispatch there is NO tag — the tag outputs stay
       # empty (the builds run untagged, the artifacts land as workflow
-      # artifacts); the host/announce path is push-gated.
+      # artifacts); the host/announce path is push-gated. Wave 28: only
+      # a TAG PUSH has a version tag in github.ref_name; a dispatch from
+      # a branch carries a BRANCH name there (main), which `dist host`
+      # rejects ("Couldn't parse the version ... (main)") — so the plan
+      # step below picks its dist command from the EVENT, not from
+      # `!pull_request`.
       tag: ${{ github.event_name == 'push' && github.ref_name || '' }}
       tag-flag: ${{ github.event_name == 'push' && format('--tag={0}', github.ref_name) || '' }}
       publishing: ${{ !github.event.pull_request }}
@@ -148,8 +153,18 @@ jobs:
       # (PRs run on the *source* but secrets are usually on the *target* -- that's *good*
       # but also really annoying to build CI around when it needs secrets to work right.)
       - id: plan
+        # SPEC-055 / wave 28: `dist host --steps=create` CREATES the
+        # release, so it runs on a TAG PUSH only — the one event where
+        # github.ref_name IS a version tag (v0.3.0). Every other event
+        # runs `dist plan`: the SAME manifest (ci.github.artifacts_matrix,
+        # announcement derived from the workspace version) without any
+        # hosting step, so a dispatch from a branch builds + scans and
+        # publishes NOTHING. The old test (`!github.event.pull_request`)
+        # sent a dispatch down the host path with `--tag=main`, which
+        # dist cannot parse (exit 255) — and a "fake" tag cannot stand
+        # in either: dist only accepts the exact workspace version.
         run: |
-          dist ${{ (!github.event.pull_request && format('host --steps=create --tag={0}', github.ref_name)) || 'plan' }} --output-format=json > plan-dist-manifest.json
+          dist ${{ github.event_name == 'push' && format('host --steps=create --tag={0}', github.ref_name) || 'plan' }} --output-format=json > plan-dist-manifest.json
           echo "dist ran successfully"
           cat plan-dist-manifest.json
           echo "manifest=$(jq -c "." plan-dist-manifest.json)" >> "$GITHUB_OUTPUT"
