@@ -1,7 +1,8 @@
 //! Helpers for the integration tests: throwaway git repos, injected dates.
 
+use std::io::Write as _;
 use std::path::Path;
-use std::process::Command;
+use std::process::{Command, Stdio};
 
 use chrono::{DateTime, NaiveDate};
 use chrono_tz::Tz;
@@ -72,6 +73,71 @@ pub fn commit_all(repo: &Path, message: &str, date: &str) -> String {
 
 pub fn head_hash(repo: &Path) -> String {
     git(repo, &["rev-parse", "HEAD"], &[]).trim().to_string()
+}
+
+/// Stages a symlink ENTRY in the index (mode 120000) WITHOUT requiring an
+/// OS symlink (SPEC-065): the blob content is the target path, exactly
+/// what git stores for a link. Portable to Windows
+/// (`core.symlinks=false`).
+pub fn add_index_symlink(repo: &Path, rel: &str, target: &str) {
+    let mut child = Command::new("git")
+        .arg("-C")
+        .arg(repo)
+        .arg("--no-pager")
+        .args(["hash-object", "-w", "--stdin"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .expect("git hash-object spawn");
+    child
+        .stdin
+        .as_mut()
+        .expect("hash-object stdin")
+        .write_all(target.as_bytes())
+        .expect("write the link target");
+    let output = child.wait_with_output().expect("git hash-object");
+    assert!(
+        output.status.success(),
+        "git hash-object failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let blob = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    git(
+        repo,
+        &[
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            &format!("120000,{blob},{rel}"),
+        ],
+        &[],
+    );
+}
+
+/// Commits the index AS IS (no `git add -A`): an index-only 120000 entry
+/// survives on Windows, where the work tree holds no OS symlink
+/// (SPEC-065).
+pub fn commit_index(repo: &Path, message: &str, date: &str) -> String {
+    git(
+        repo,
+        &[
+            "commit",
+            "-q",
+            "-m",
+            message,
+            "--no-gpg-sign",
+            "--allow-empty",
+        ],
+        &[
+            ("GIT_AUTHOR_DATE", date),
+            ("GIT_COMMITTER_DATE", date),
+            ("GIT_AUTHOR_NAME", "Test"),
+            ("GIT_AUTHOR_EMAIL", "test@example.test"),
+            ("GIT_COMMITTER_NAME", "Test"),
+            ("GIT_COMMITTER_EMAIL", "test@example.test"),
+        ],
+    );
+    head_hash(repo)
 }
 
 /// A rebased/cherry-picked commit: author date and committer date

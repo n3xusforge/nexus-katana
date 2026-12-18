@@ -5,8 +5,8 @@ mod common;
 
 use chrono::DateTime;
 use common::{
-    commit_all, commit_rebased, day, git, head_hash, init_repo, paris, scan, scan_expect_err, utc,
-    window, write,
+    add_index_symlink, commit_all, commit_index, commit_rebased, day, git, head_hash, init_repo,
+    paris, scan, scan_expect_err, utc, window, write,
 };
 use nexus_core::{Glob, ProjectConfig, ScanError};
 
@@ -885,5 +885,302 @@ fn progress_reports_the_three_steps_in_order() {
             < log_position
             && log_position < roadmap_position,
         "order Files → Log → Roadmap: {seen:?}"
+    );
+}
+
+// ---------------------------------------------------------------------------
+// SPEC-065 — local scans ignore symlinks (index mode 120000), exactly
+// like the GitHub source; local reads are regular-file + size bounded.
+// ---------------------------------------------------------------------------
+
+/// Proof 1: `real.txt` (3 lines) + two 120000 entries on the same blob
+/// → 3 lines, not 9. No warning (the index entry is filtered before any
+/// read, like the remote source).
+#[test]
+fn symlink_entries_are_ignored_no_double_counting() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let repo = dir.path();
+    init_repo(repo);
+    write(repo, "real.txt", b"1\n2\n3\n");
+    commit_all(repo, "init", "2026-01-05T10:00:00+01:00");
+    add_index_symlink(repo, "a.txt", "real.txt");
+    add_index_symlink(repo, "b.txt", "real.txt");
+    #[cfg(unix)]
+    {
+        // The legacy disk read would have followed these OS links.
+        std::os::unix::fs::symlink("real.txt", repo.join("a.txt")).expect("symlink a");
+        std::os::unix::fs::symlink("real.txt", repo.join("b.txt")).expect("symlink b");
+    }
+    commit_index(repo, "links", "2026-01-05T10:00:01+01:00");
+
+    let config = ProjectConfig::with_defaults();
+    let result = scan(repo, &config, &window(day(2026, 1, 5), day(2026, 1, 5)));
+    assert_eq!(result.total_lines, 3, "today: 9 (3 × real.txt)");
+    assert_eq!(result.code_lines, 3);
+    assert_eq!(result.test_lines, 0);
+    assert!(
+        result.warnings.is_empty(),
+        "120000 entries stay silent: {:?}",
+        result.warnings
+    );
+}
+
+/// Proof 2 (core side): a `docs/link.txt` 120000 entry pointing at an
+/// external 4-line file changes nothing — the target is never read, its
+/// content appears nowhere in the result (the DB/cache/API assertions
+/// live in `github_sources.rs`).
+#[test]
+fn external_canary_is_never_read_by_the_local_scan() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let outside = tempfile::tempdir().expect("outside tempdir");
+    let repo = dir.path();
+    init_repo(repo);
+    write(repo, "src/app.rs", b"fn a() {}\n"); // 1 line
+    commit_all(repo, "init", "2026-01-05T10:00:00+01:00");
+
+    let canary = outside.path().join("canary.txt");
+    std::fs::write(&canary, b"CANARY-1\nCANARY-2\nCANARY-3\nCANARY-4\n").expect("canary");
+    std::fs::create_dir_all(repo.join("docs")).expect("docs dir");
+    add_index_symlink(
+        repo,
+        "docs/link.txt",
+        canary.to_str().expect("utf8 canary path"),
+    );
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&canary, repo.join("docs/link.txt")).expect("symlink");
+    commit_index(repo, "canary link", "2026-01-05T10:00:01+01:00");
+
+    let config = ProjectConfig::with_defaults();
+    let result = scan(repo, &config, &window(day(2026, 1, 5), day(2026, 1, 5)));
+    assert_eq!(result.total_lines, 1, "the link adds nothing");
+    assert!(result.roadmaps.is_empty());
+    let serialized = serde_json::to_string(&result).expect("serialize scan result");
+    assert!(
+        !serialized.contains("CANARY-"),
+        "no trace of the canary in the scan result"
+    );
+}
+
+/// Proof 4 (core side): a `ROADMAP.md` entry tracked as 120000 is
+/// silently absent — no read, no warning (parity with the remote).
+#[test]
+fn roadmap_entry_mode_120000_is_silently_ignored() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let outside = tempfile::tempdir().expect("outside tempdir");
+    let repo = dir.path();
+    init_repo(repo);
+    write(repo, "src/app.rs", b"x\n");
+    commit_all(repo, "init", "2026-01-05T10:00:00+01:00");
+
+    let canary = outside.path().join("roadmap-outside.md");
+    std::fs::write(&canary, b"- [x] CANARY-1\n- [ ] CANARY-2\n- [x] CANARY-3\n").expect("canary");
+    add_index_symlink(
+        repo,
+        "ROADMAP.md",
+        canary.to_str().expect("utf8 canary path"),
+    );
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&canary, repo.join("ROADMAP.md")).expect("symlink");
+    commit_index(repo, "roadmap link", "2026-01-05T10:00:01+01:00");
+
+    let config = ProjectConfig::with_defaults();
+    let result = scan(repo, &config, &window(day(2026, 1, 5), day(2026, 1, 5)));
+    assert!(result.roadmaps.is_empty(), "the 120000 roadmap is excluded");
+    assert!(
+        result.warnings.is_empty(),
+        "index 120000 stays silent: {:?}",
+        result.warnings
+    );
+    assert!(!serde_json::to_string(&result).unwrap().contains("CANARY"));
+}
+
+/// Proof 4 (core side): a `ROADMAP.md` tracked as 100644 but replaced on
+/// disk by a symlink is refused by the regular-file guard — no roadmap,
+/// the existing roadmap warning names the file.
+#[cfg(unix)]
+#[test]
+fn roadmap_replaced_on_disk_by_a_symlink_is_ignored_with_warning() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let outside = tempfile::tempdir().expect("outside tempdir");
+    let repo = dir.path();
+    init_repo(repo);
+    write(repo, "src/app.rs", b"x\n");
+    write(repo, "ROADMAP.md", b"- [x] one\n- [ ] two\n");
+    commit_all(repo, "init", "2026-01-05T10:00:00+01:00");
+
+    let canary = outside.path().join("roadmap-outside.md");
+    std::fs::write(&canary, b"- [x] CANARY-1\n- [ ] CANARY-2\n- [x] CANARY-3\n").expect("canary");
+    std::fs::remove_file(repo.join("ROADMAP.md")).expect("rm ROADMAP.md");
+    std::os::unix::fs::symlink(&canary, repo.join("ROADMAP.md")).expect("symlink");
+
+    let config = ProjectConfig {
+        roadmap_globs: vec!["ROADMAP.md".to_string()],
+        ..ProjectConfig::with_defaults()
+    };
+    let result = scan(repo, &config, &window(day(2026, 1, 5), day(2026, 1, 5)));
+    assert!(
+        result.roadmaps.is_empty(),
+        "the external roadmap is not read"
+    );
+    assert!(
+        result.warnings.iter().any(
+            |warning| warning.contains("roadmap: unreadable file skipped")
+                && warning.contains("ROADMAP.md")
+        ),
+        "nominative roadmap warning: {:?}",
+        result.warnings
+    );
+    assert!(!serde_json::to_string(&result).unwrap().contains("CANARY"));
+}
+
+/// Proof 5: a tracked file replaced by a FIFO and another by a symlink to
+/// `/dev/zero` → the scan TERMINATES (time guard) with 0 line and two
+/// nominative warnings; neither path is opened.
+#[cfg(unix)]
+#[test]
+fn fifo_and_dev_zero_replacements_are_skipped_and_the_scan_terminates() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let repo = dir.path();
+    init_repo(repo);
+    write(repo, "fifo.txt", b"1\n2\n");
+    write(repo, "zero.txt", b"1\n2\n3\n");
+    write(repo, "keep.txt", b"k\n");
+    commit_all(repo, "init", "2026-01-05T10:00:00+01:00");
+
+    std::fs::remove_file(repo.join("fifo.txt")).expect("rm fifo.txt");
+    let Ok(status) = std::process::Command::new("mkfifo")
+        .arg(repo.join("fifo.txt"))
+        .status()
+    else {
+        return; // no mkfifo on this Unix: skipped
+    };
+    if !status.success() {
+        return; // mkfifo refused (restricted sandbox): skipped
+    }
+    if !std::path::Path::new("/dev/zero").exists() {
+        return; // no /dev/zero: skipped (the FIFO covers the same path)
+    }
+    std::fs::remove_file(repo.join("zero.txt")).expect("rm zero.txt");
+    std::os::unix::fs::symlink("/dev/zero", repo.join("zero.txt")).expect("symlink /dev/zero");
+
+    let config = ProjectConfig::with_defaults();
+    let started = std::time::Instant::now();
+    let result = scan(repo, &config, &window(day(2026, 1, 5), day(2026, 1, 5)));
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(30),
+        "the scan must terminate, not block on the FIFO/device"
+    );
+    assert_eq!(result.total_lines, 1, "keep.txt only");
+    assert_eq!(result.warnings.len(), 2, "{:?}", result.warnings);
+    assert!(
+        result
+            .warnings
+            .iter()
+            .any(|warning| warning.contains("not a regular file") && warning.contains("fifo.txt")),
+        "{:?}",
+        result.warnings
+    );
+    assert!(
+        result
+            .warnings
+            .iter()
+            .any(|warning| warning.contains("not a regular file") && warning.contains("zero.txt")),
+        "{:?}",
+        result.warnings
+    );
+}
+
+/// Proof 6: a tracked directory replaced on disk by an external symlink.
+/// `git ls-files --deleted` does not flag it (the link resolves), but the
+/// ancestor guard refuses the tracked paths below it: 0 line, no external
+/// read, no EISDIR.
+#[cfg(unix)]
+#[test]
+fn tracked_directory_replaced_by_an_external_symlink_is_not_read() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let outside = tempfile::tempdir().expect("outside tempdir");
+    let repo = dir.path();
+    init_repo(repo);
+    write(repo, "docs/a.txt", b"a\nb\nc\n");
+    write(repo, "keep.txt", b"k\n");
+    commit_all(repo, "init", "2026-01-05T10:00:00+01:00");
+
+    let external = outside.path().join("external");
+    std::fs::create_dir_all(&external).expect("external dir");
+    std::fs::write(
+        external.join("a.txt"),
+        b"EXTERNAL-1\nEXTERNAL-2\nEXTERNAL-3\nEXTERNAL-4\n",
+    )
+    .expect("external a.txt");
+    std::fs::remove_dir_all(repo.join("docs")).expect("rm docs");
+    std::os::unix::fs::symlink(&external, repo.join("docs")).expect("symlink docs");
+
+    // The audit's premise: git does NOT report the tracked files as
+    // deleted (they resolve through the link).
+    let deleted = nexus_core::git::ls_files_deleted(repo).expect("ls-files --deleted");
+    assert!(
+        deleted.entries.is_empty(),
+        "git does not flag the replaced directory: {:?}",
+        deleted.entries
+    );
+
+    let config = ProjectConfig::with_defaults();
+    let result = scan(repo, &config, &window(day(2026, 1, 5), day(2026, 1, 5)));
+    assert_eq!(
+        result.total_lines, 1,
+        "keep.txt only: the external 4 lines are never read"
+    );
+    assert!(
+        result
+            .warnings
+            .iter()
+            .any(|warning| warning.contains("symlinked ancestor directory")
+                && warning.contains("docs/a.txt")),
+        "the skipped path is named: {:?}",
+        result.warnings
+    );
+    assert!(
+        !serde_json::to_string(&result)
+            .unwrap()
+            .contains("EXTERNAL-"),
+        "no external content in the scan result"
+    );
+}
+
+/// Proof 9: a sparse 257 MiB tracked file is ignored (warning, scan
+/// continues); a file of exactly 256 MiB is accepted (inclusive bound).
+#[test]
+fn local_ceiling_ignores_257_mib_and_accepts_256_mib() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let repo = dir.path();
+    init_repo(repo);
+    write(repo, "keep.txt", b"k\n");
+    write(repo, "big.bin", b"");
+    write(repo, "exact.bin", b"");
+    commit_all(repo, "init", "2026-01-05T10:00:00+01:00");
+
+    let max = nexus_core::scan::DEFAULT_MAX_BLOB_BYTES;
+    // Sparse files: `set_len` allocates no block, the ceiling is decided
+    // by lstat (the 257 MiB one is never read).
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(repo.join("big.bin"))
+        .expect("open big.bin")
+        .set_len(max + 1)
+        .expect("set_len 257 MiB");
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(repo.join("exact.bin"))
+        .expect("open exact.bin")
+        .set_len(max)
+        .expect("set_len 256 MiB");
+
+    let config = ProjectConfig::with_defaults();
+    let result = scan(repo, &config, &window(day(2026, 1, 5), day(2026, 1, 5)));
+    assert_eq!(result.total_lines, 1, "keep.txt only, the scan continues");
+    assert_eq!(
+        result.warnings,
+        vec!["loc: file ignored (> 256 MiB): big.bin".to_string()],
+        "only the 257 MiB file warns (the 256 MiB one is read)"
     );
 }

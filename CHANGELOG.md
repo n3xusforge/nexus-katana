@@ -23,6 +23,12 @@ Versions prior to the first public release are archived internally.
   gate, SPEC-044 single source).
 
 ### Fixed
+- Local scans now ignore symlinks (index mode 120000) exactly like the
+  GitHub source — no more double-counted files, external targets read, or
+  `/dev/zero`/FIFO hangs: a tracked path that is not a regular file on disk
+  is skipped, and a file above the remote 256 MiB blob ceiling is ignored
+  with a warning. Numbers of an already-scanned repository move once, on
+  the day of the next scan; previous days keep their values.
 - Cross-platform: the Linux tray module of `nexus serve` is no longer
   compiled on macOS/Windows (serve keeps no tray there, as before).
 - Cross-platform: git subprocesses launched by the API no longer block

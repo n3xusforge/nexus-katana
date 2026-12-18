@@ -3,13 +3,15 @@
 //! Two READ paths, one aggregation semantics:
 //!
 //! - [`scan_project`] — **local** source: disk reading (legacy
-//!   behavior, symlink followed);
+//!   behavior), from the index file list: only regular files are read
+//!   (SPEC-065 — a symlink entry 120000 is ignored exactly like the
+//!   remote source, its target is never read);
 //! - [`scan_objects`] — **remote** source (SPEC-014): reading through git
 //!   objects (`ls-tree` + `cat-file`), never disk — a symlink (120000)
 //!   or a gitlink (160000) is silently ignored, the whole class
 //!   of the "followed local file read" flaw disappears. The
 //!   numstat pass and its day bounds are shared between the two paths:
-//!   number equality outside symlink divergence is structural.
+//!   number equality is structural (SPEC-065 locks it by test).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -27,6 +29,12 @@ use crate::metrics::{DEFAULT_TIMEZONE, day_bounds, day_of_commit, rfc3339};
 use crate::numstat::{self, LogCommit};
 use crate::roadmap;
 use crate::types::{Commit, DailyActivity, Roadmap, RoadmapSection, ScanResult};
+
+/// Default ceiling of a blob read, local AND remote (SPEC-065 contract 2):
+/// the single source of the value (`github_max_blob_mb` = 256,
+/// `crates/api/src/settings.rs`). [`ScanCaps::default`] uses it, the
+/// local file read reuses it — no second number.
+pub const DEFAULT_MAX_BLOB_BYTES: u64 = 256 * 1_048_576;
 
 /// Ceilings of a remote source (SPEC-014, defense in depth). The
 /// values come from KV settings (`github_max_blob_mb`,
@@ -46,9 +54,9 @@ pub struct ScanCaps {
 impl Default for ScanCaps {
     fn default() -> Self {
         Self {
-            max_blob_bytes: Some(256 * 1_048_576), // github_max_blob_mb = 256
-            max_files: 200_000,                    // github_max_files = 200000
-            timeout: Duration::from_secs(300),     // github_scan_timeout_s = 300
+            max_blob_bytes: Some(DEFAULT_MAX_BLOB_BYTES), // github_max_blob_mb = 256
+            max_files: 200_000,                           // github_max_files = 200000
+            timeout: Duration::from_secs(300),            // github_scan_timeout_s = 300
         }
     }
 }
@@ -168,7 +176,9 @@ fn scan_disk(
 ) -> Result<ScanResult, ScanError> {
     let tz = config.timezone;
 
-    // [2] File list: A − D, gitlinks excluded, then blacklist.
+    // [2] File list: A − D, regular files only (SPEC-065: the SAME
+    // predicate as the remote source — 120000 symlinks and 160000
+    // gitlinks never enter the list), then blacklist.
     let staged = git::ls_files_staged(root)?;
     let deleted = git::ls_files_deleted(root)?;
     let mut warnings: Vec<String> = staged.warnings;
@@ -179,7 +189,7 @@ fn scan_disk(
     let tracked: Vec<String> = staged
         .entries
         .iter()
-        .filter(|e| e.mode != git::GITLINK_MODE)
+        .filter(|e| git::is_regular_file(e.mode))
         .map(|e| e.path.clone())
         .filter(|p| !deleted_paths.contains(p.as_str()))
         .collect();
@@ -199,7 +209,12 @@ fn scan_disk(
         progress.map(|report| -> Box<dyn Fn(u64, u64) + '_> {
             Box::new(move |done: u64, total: u64| report(ScanStep::Files { done, total }))
         });
-    let counted = loc::count_files_with_progress(root, &loc_files, files_report.as_deref());
+    let counted = loc::count_files_with_progress(
+        root,
+        &loc_files,
+        DEFAULT_MAX_BLOB_BYTES,
+        files_report.as_deref(),
+    );
     warnings.extend(counted.warnings);
 
     let mut code_lines = 0u64;
@@ -305,11 +320,12 @@ pub fn scan_objects_progress(
         });
     }
     // Regular files only (100644/100755): 120000 (symlink) and
-    // 160000 (gitlink) skipped silently (I2).
+    // 160000 (gitlink) skipped silently (I2) — the SAME predicate as
+    // the local source (SPEC-065).
     let tracked: Vec<git::TreeEntry> = tree
         .entries
         .into_iter()
-        .filter(|entry| entry.mode & 0o170_000 == 0o100_000)
+        .filter(|entry| git::is_regular_file(entry.mode))
         .collect();
 
     let blacklist = GlobSet::new(&config.blacklist_globs);
@@ -575,8 +591,9 @@ fn empty_day(day: NaiveDate) -> DailyActivity {
     }
 }
 
-/// Reads and parses every tracked roadmap file; a vanished or
-/// non-UTF-8 file pushes a warning (no failure).
+/// Reads and parses every tracked roadmap file; a vanished, non-regular
+/// (SPEC-065: symlink on disk, FIFO, device), under a symlinked directory,
+/// or non-UTF-8 file pushes a warning (no failure).
 fn read_roadmaps(
     root: &Path,
     tracked: &[String],
@@ -584,9 +601,15 @@ fn read_roadmaps(
     warnings: &mut Vec<String>,
 ) -> Vec<Roadmap> {
     let mut roadmaps = Vec::new();
+    let mut guard = loc::AncestorGuard::new();
     for path in tracked.iter().filter(|p| globs.is_match(p)) {
         let absolute = root.join(path);
-        let content = match std::fs::read_to_string(&absolute) {
+        // SPEC-065: regular file AND real ancestors — a roadmap under a
+        // directory replaced by a symlink is refused before any read.
+        let content = match guard
+            .check(root, path)
+            .and_then(|()| loc::read_regular_text(&absolute, DEFAULT_MAX_BLOB_BYTES))
+        {
             Ok(content) => content,
             Err(error) => {
                 warnings.push(format!(

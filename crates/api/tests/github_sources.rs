@@ -928,9 +928,9 @@ async fn keep_offline_mirror_is_listed_and_deletable_409_when_used() {
 }
 
 // ---------------------------------------------------------------------------
-// PROOF 3 (I2) + 15b — trapped symlink never followed: documented
-// divergence (local follows, remote ignores) and canary never read on
-// the remote side.
+// PROOF 3 (I2) + 15b — trapped symlink never followed: SPEC-065 parity
+// (local ignores the 120000 entry exactly like the remote source) and
+// canary never read on either side.
 // ---------------------------------------------------------------------------
 
 #[tokio::test]
@@ -965,9 +965,8 @@ async fn trapped_symlink_is_never_followed_by_the_remote_scan() {
     // the target path, cacheinfo mode 120000) — PORTABLE: Windows has
     // no OS symlinks (core.symlinks=false) and the unix flow (OS link +
     // `git add -A`) had nothing to commit there. The tree carries the
-    // mode 120000 entry either way: the remote never-follows proof is
-    // IDENTICAL on both platforms. Unix ALSO materializes the OS link
-    // in the work tree — the local-follows divergence below needs it.
+    // mode 120000 entry either way: the never-followed proof is
+    // IDENTICAL on both platforms (SPEC-065 parity below).
     let link_blob_source = fixture.path.join("docs/link.target");
     std::fs::write(&link_blob_source, canary.to_string_lossy().as_bytes())
         .expect("write the link target");
@@ -993,9 +992,9 @@ async fn trapped_symlink_is_never_followed_by_the_remote_scan() {
     );
     #[cfg(unix)]
     {
-        // .txt: NOT in the built-in blacklist (**/*.md etc.) — the legacy
-        // disk read must really follow the link for the documented
-        // divergence to be observable.
+        // .txt: NOT in the built-in blacklist (**/*.md etc.) — a legacy
+        // disk read would really follow this OS link; SPEC-065 makes the
+        // local scan ignore the index entry before any read.
         std::os::unix::fs::symlink(&canary, fixture.path.join("docs/link.txt")).expect("symlink");
     }
     git_run(&["commit", "-q", "-m", "symlink"], &fixture.path, &[]);
@@ -1016,8 +1015,8 @@ async fn trapped_symlink_is_never_followed_by_the_remote_scan() {
     let github_id = parse_json(&raw)["data"]["id"].as_str().unwrap().to_string();
     wait_scan_settled(&env, &github_id).await;
 
-    // Local project on the same repo: the LEGACY disk read follows the
-    // symlink (documented divergence SPEC-014).
+    // Local project on the same repo: SPEC-065 parity — the 120000
+    // entry is ignored on BOTH sides, the canary is never read.
     let local_id = create_local_project(&env, "trap-local", &fixture.path).await;
 
     let store = env.store().await;
@@ -1031,35 +1030,39 @@ async fn trapped_symlink_is_never_followed_by_the_remote_scan() {
         .unwrap();
     assert_eq!(github_snaps.len(), local_snaps.len());
     for (local, github) in local_snaps.iter().zip(github_snaps.iter()) {
-        // The divergence is the OS SYMLINK: unix materializes it in the
-        // work tree (+3 canary lines — the documented SPEC-014
-        // divergence); Windows has no OS symlink (the entry is
-        // index-only) and the legacy disk scan sees the same files.
-        #[cfg(unix)]
+        // SPEC-065 parity: the 120000 entry is ignored on BOTH sides —
+        // ONE assertion, no `cfg` on the numbers (Windows materializes
+        // the entry as a plain text file: still 0 line, same numbers).
         assert_eq!(
-            local.total_lines,
-            github.total_lines + 3,
-            "documented divergence: local follows the symlink (+3 canary lines)"
+            (
+                local.total_lines,
+                local.code,
+                local.tests,
+                local.added,
+                local.deleted,
+                local.commits,
+                &local.head_hash,
+            ),
+            (
+                github.total_lines,
+                github.code,
+                github.tests,
+                github.added,
+                github.deleted,
+                github.commits,
+                &github.head_hash,
+            ),
+            "SPEC-065 parity: the 120000 entry is ignored on BOTH sides"
         );
-        #[cfg(not(unix))]
-        assert_eq!(
-            local.total_lines, github.total_lines,
-            "windows: no OS symlink — the legacy disk scan matches the remote enumeration"
-        );
-        // Everything else is identical.
-        assert_eq!(local.added, github.added);
-        assert_eq!(local.deleted, github.deleted);
-        assert_eq!(local.commits, github.commits);
-        assert_eq!(local.head_hash, github.head_hash);
     }
 
-    // Canary: its content exists NOWHERE on the remote side — neither in
-    // the database (raw bytes), nor in API responses (doc 404 by design).
+    // Canary: its content exists NOWHERE — neither in the database
+    // (raw bytes), nor in the cache, nor in API responses (doc 404).
     let db_bytes = std::fs::read(&env.db_path).unwrap();
     let db_text = String::from_utf8_lossy(&db_bytes);
     assert!(
         !db_text.contains("CANARY-LINE-2"),
-        "the canary was never read by the remote source"
+        "the canary was never read by either source"
     );
     assert!(
         !walk_contains(&env.cache, "CANARY-LINE-2"),
@@ -1073,20 +1076,24 @@ async fn trapped_symlink_is_never_followed_by_the_remote_scan() {
     assert_eq!(status, 404, "no doc served from disk for GitHub");
     store.close().await;
 
-    // No "unreadable" warning on the remote side (proof 3: silent skip).
+    // No "unreadable" / "not a regular file" warning on either side
+    // (proof 3: silent skip of the 120000 entry).
     let store = env.store().await;
-    let runs = store
-        .scan_runs_for_project(github_id.parse().unwrap())
-        .await
-        .unwrap();
-    assert!(
-        runs[0]
-            .warnings()
-            .iter()
-            .all(|warning| !warning.contains("unreadable")),
-        "symlink ignored without warning: {:?}",
-        runs[0].warnings()
-    );
+    for id in [&github_id, &local_id] {
+        let runs = store
+            .scan_runs_for_project(id.parse().unwrap())
+            .await
+            .unwrap();
+        assert!(
+            runs[0]
+                .warnings()
+                .iter()
+                .all(|warning| !warning.contains("unreadable")
+                    && !warning.contains("not a regular file")),
+            "symlink ignored without warning: {:?}",
+            runs[0].warnings()
+        );
+    }
     store.close().await;
 }
 

@@ -233,6 +233,44 @@ fn git(path: &Path, args: &[&str]) {
     );
 }
 
+/// Like [`git`], returning the trimmed stdout (blob shas, paths).
+fn git_stdout(path: &Path, args: &[&str]) -> String {
+    let output = std::process::Command::new("git")
+        .args(args)
+        .current_dir(path)
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_AUTHOR_NAME", "Ada Lovelace")
+        .env("GIT_AUTHOR_EMAIL", "ada@example.com")
+        .env("GIT_COMMITTER_NAME", "Ada Lovelace")
+        .env("GIT_COMMITTER_EMAIL", "ada@example.com")
+        .output()
+        .expect("git");
+    assert!(
+        output.status.success(),
+        "git {args:?} failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8_lossy(&output.stdout).trim().to_string()
+}
+
+/// Seeds a symlink ENTRY (index mode 120000) without an OS symlink
+/// (SPEC-065): the blob content is the target path. Portable to Windows.
+fn seed_index_symlink(path: &Path, rel: &str, target: &str) {
+    let source = path.join(".git").join("spec065-link-target");
+    std::fs::write(&source, target).expect("blob source");
+    let blob = git_stdout(path, &["hash-object", "-w", ".git/spec065-link-target"]);
+    std::fs::remove_file(&source).expect("remove the blob source");
+    git(
+        path,
+        &[
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            &format!("120000,{blob},{rel}"),
+        ],
+    );
+}
+
 /// A "now" commit (real author/committer dates): to add work to a repo
 /// AFTER a project's creation.
 fn commit_now(path: &Path, message: &str) {
@@ -1240,6 +1278,165 @@ async fn roadmap_summary_follows_the_legacy_shapes() {
     assert_eq!(
         summary2["data"]["projects"][1]["roadmap"],
         json!({"completionPercent": 0, "doneTasks": 0, "rawContent": true, "totalTasks": 0}),
+    );
+}
+
+#[tokio::test]
+async fn roadmap_symlink_is_null_and_its_target_is_never_read() {
+    let (port, db_path) = spawn_server().await;
+    let outside = tempfile::tempdir().expect("outside tempdir");
+    let canary = outside.path().join("outside-roadmap.md");
+    std::fs::write(&canary, "- [x] CANARY-1\n- [ ] CANARY-2\n- [x] CANARY-3\n").expect("canary");
+
+    let repo = create_repo(
+        "roadmap-link",
+        &[(
+            "init",
+            -1,
+            "09:00",
+            vec![
+                ("src/app.ts", "export const app = 1;\n"),
+                ("ROADMAP.md", "- [x] real\n- [ ] real\n"),
+            ],
+        )],
+    );
+    // SPEC-065: the roadmap ENTRY becomes a symlink (mode 120000) — the
+    // index oracle no longer lists it as a readable roadmap.
+    seed_index_symlink(
+        &repo.path,
+        "ROADMAP.md",
+        canary.to_str().expect("utf8 canary path"),
+    );
+    git(
+        &repo.path,
+        &["-c", "commit.gpgsign=false", "commit", "-m", "roadmap link"],
+    );
+    #[cfg(unix)]
+    {
+        // The worktree file is a real OS link to the external target: a
+        // legacy read would have followed it.
+        std::fs::remove_file(repo.path.join("ROADMAP.md")).expect("rm ROADMAP.md");
+        std::os::unix::fs::symlink(&canary, repo.path.join("ROADMAP.md")).expect("symlink");
+    }
+
+    let repo_path = repo.path.to_string_lossy().to_string();
+    let (id, _) = create_project_ok(port, &repo_path, "roadmap-link").await;
+
+    let summary = parse_json(&get(port, "/api/summary?days=7").await.1);
+    assert_eq!(
+        summary["data"]["projects"][0]["roadmap"],
+        serde_json::Value::Null,
+        "SPEC-065: a symlinked roadmap is no roadmap (existing empty state)"
+    );
+    assert_eq!(
+        summary["data"]["projects"][0]["totalLines"],
+        json!(1),
+        "the 120000 entry is not counted"
+    );
+
+    // The external target appears NOWHERE: not in the database, not in a
+    // `/doc` body.
+    let db_bytes = std::fs::read(&db_path).expect("read db");
+    assert!(
+        !String::from_utf8_lossy(&db_bytes).contains("CANARY-1"),
+        "the canary was never read"
+    );
+    let (doc_status, doc_body) =
+        get(port, &format!("/api/projects/{id}/doc?path=ROADMAP.md")).await;
+    assert!(
+        doc_status == 400 || doc_status == 404 || doc_status == 200,
+        "no server failure: {doc_status}"
+    );
+    assert!(!doc_body.contains("CANARY-1"), "no external content served");
+}
+
+/// SPEC-065 proof 8: the scan of the day rewrites ONE row; the previous
+/// day is untouched, and the dashboard serves the corrected total.
+#[tokio::test]
+async fn rescan_rewrites_only_the_day_and_the_dashboard_follows() {
+    let (port, db_path) = spawn_server().await;
+    let repo = create_repo(
+        "dash-link",
+        &[("init", -2, "09:00", vec![("real.txt", "1\n2\n3\n")])],
+    );
+    // Two 120000 entries on the same blob: the pre-SPEC-065 local scan
+    // counted them (9 lines). They are now ignored (3 lines).
+    seed_index_symlink(&repo.path, "a.txt", "real.txt");
+    seed_index_symlink(&repo.path, "b.txt", "real.txt");
+    git(
+        &repo.path,
+        &["-c", "commit.gpgsign=false", "commit", "-m", "links"],
+    );
+
+    let repo_path = repo.path.to_string_lossy().to_string();
+    let (id, _) = create_project_ok(port, &repo_path, "dash-link").await;
+
+    // Yesterday's row: the inflated pre-fix value (9), inserted like an
+    // imported day (the scan only rewrites the days it derives).
+    let paris = chrono_tz::Europe::Paris;
+    let today = chrono::Utc::now().with_timezone(&paris).date_naive();
+    let yesterday = (today - chrono::Duration::days(1))
+        .format("%Y-%m-%d")
+        .to_string();
+    {
+        let store = Store::open(&db_path).await.expect("second store");
+        let inserted = store
+            .insert_snapshot_if_absent(&nexus_store::SnapshotRow {
+                project_id: id.parse().expect("numeric id"),
+                date: yesterday.clone(),
+                tz: "Europe/Paris".to_string(),
+                total_lines: 9,
+                code: 9,
+                tests: 0,
+                added: 0,
+                deleted: 0,
+                test_added: 0,
+                test_deleted: 0,
+                test_commits: 0,
+                commits: 0,
+                head_hash: None,
+                created_at: format!("{yesterday}T09:00:00+01:00"),
+            })
+            .await
+            .expect("seed yesterday");
+        assert!(inserted, "the previous day is inserted, never overwritten");
+    }
+
+    let summary = parse_json(&get(port, "/api/summary?days=7").await.1);
+    assert_eq!(
+        summary["data"]["projects"][0]["totalLines"],
+        json!(3),
+        "the day of the scan carries the corrected total"
+    );
+
+    // New work + rescan: the day's row is rewritten, yesterday stays.
+    std::fs::write(repo.path.join("real.txt"), "1\n2\n3\n4\n").expect("write real.txt");
+    git(&repo.path, &["add", "real.txt"]);
+    commit_now(&repo.path, "one more line");
+    let (status, raw) = post_json(port, &format!("/api/projects/{id}/scan"), "").await;
+    assert_eq!(status, 202, "{raw}");
+    wait_project_settled(port, &id).await;
+
+    let summary = parse_json(&get(port, "/api/summary?days=7").await.1);
+    assert_eq!(
+        summary["data"]["projects"][0]["totalLines"],
+        json!(4),
+        "the dashboard follows the second scan"
+    );
+
+    let loc = parse_json(&get(port, &format!("/api/projects/{id}/loc?days=7")).await.1);
+    let history = loc["data"]["history"].as_array().expect("history");
+    assert_eq!(history.len(), 3, "day-2 + yesterday + today: {history:?}");
+    assert_eq!(history[1]["date"], json!(yesterday));
+    assert_eq!(
+        history[1]["total_lines"],
+        json!(9),
+        "the previous day keeps its value (no backfill)"
+    );
+    assert_eq!(
+        history[2]["total_lines"],
+        json!(4),
+        "one row rewritten: the day of the scan"
     );
 }
 

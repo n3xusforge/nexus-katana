@@ -23,7 +23,25 @@ pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(10);
 pub const LOG_FORMAT: &str = "%x1f%H%x1f%s%x1f%an%x1f%aI";
 
 /// Gitlink (submodule) mode in the index: excluded from the file list.
+/// Kept as a documentary value (its unit test below); no filter uses it
+/// any more — [`is_regular_file`] is the single predicate (SPEC-065).
 pub const GITLINK_MODE: u32 = 0o160_000;
+
+/// File-type mask of an index mode (SPEC-003/SPEC-014/SPEC-065).
+pub const REGULAR_FILE_MASK: u32 = 0o170_000;
+
+/// Index mode of a regular file — the `100644`/`100755` type bits
+/// (SPEC-003/SPEC-014/SPEC-065).
+pub const REGULAR_FILE_MODE: u32 = 0o100_000;
+
+/// Single predicate of the tracked-file lists, local AND remote
+/// (SPEC-003/SPEC-014/SPEC-065): only regular files (`100644`/`100755`)
+/// pass; symlinks (`120000`) and gitlinks (`160000`) are excluded —
+/// their content is never read, on either side.
+#[must_use]
+pub const fn is_regular_file(mode: u32) -> bool {
+    mode & REGULAR_FILE_MASK == REGULAR_FILE_MODE
+}
 
 /// Failure of the git layer.
 #[derive(Debug, Error)]
@@ -853,5 +871,74 @@ mod tests {
     fn empty_output_yields_nothing() {
         assert!(parse_ls_files_stage(b"").entries.is_empty());
         assert!(parse_ls_files_plain(b"").0.is_empty());
+    }
+
+    /// SPEC-065 contract 1: the truth table of the single mode predicate.
+    /// `120000` covers `core.symlinks=false` (Windows materializes the
+    /// entry as a plain text file, 0 line, parity with GitHub).
+    #[test]
+    fn is_regular_file_truth_table() {
+        assert!(!is_regular_file(0o120_000), "symlink (120000)");
+        assert!(!is_regular_file(GITLINK_MODE), "gitlink (160000)");
+        assert!(is_regular_file(0o100_644), "regular file (100644)");
+        assert!(is_regular_file(0o100_755), "executable file (100755)");
+        assert!(!is_regular_file(0o040_000), "tree (040000)");
+    }
+
+    /// SPEC-065 contract 1: no second numeric occurrence of the file-type
+    /// masks outside this module — the predicate is the single source.
+    #[test]
+    fn file_type_masks_live_only_in_git_rs() {
+        // Workspace root: <manifest>/../.. — scan the crates tree only
+        // (never `target/`).
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .and_then(Path::parent)
+            .expect("workspace root");
+        let mut offenders = Vec::new();
+        collect_offenders(
+            &root.join("crates"),
+            &root.join("crates/core/src/git.rs"),
+            &mut offenders,
+        );
+        assert!(
+            offenders.is_empty(),
+            "file-type masks written outside git.rs: {offenders:?}"
+        );
+    }
+
+    const FORBIDDEN: [&str; 8] = [
+        "0o170_000",
+        "0o170000",
+        "0o120_000",
+        "0o120000",
+        "0o160_000",
+        "0o160000",
+        "0o100_000",
+        "0o100000",
+    ];
+
+    fn collect_offenders(dir: &Path, git_rs: &Path, offenders: &mut Vec<String>) {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path == git_rs {
+                continue;
+            }
+            if path.is_dir() {
+                collect_offenders(&path, git_rs, offenders);
+            } else if path.extension().is_some_and(|ext| ext == "rs") {
+                let Ok(text) = std::fs::read_to_string(&path) else {
+                    continue;
+                };
+                for needle in FORBIDDEN {
+                    if text.contains(needle) {
+                        offenders.push(format!("{}: {needle}", path.display()));
+                    }
+                }
+            }
+        }
     }
 }

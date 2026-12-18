@@ -140,16 +140,26 @@ pub(crate) fn roadmap_files(
     let globset = nexus_core::glob::GlobSet::new(&globs);
     // SPEC-029: the call is born inside the server's cancellation scope —
     // a stop during the blocking kills the process with its group.
+    // SPEC-065: `--stage` + the single mode predicate — a 120000
+    // (symlink) roadmap entry is not a readable roadmap file, exactly
+    // like the scan's own file list.
     let listed = nexus_core::git::scoped_cancel(cancel, || {
         nexus_core::git::run(
             std::path::Path::new(&project.path),
-            &["ls-files", "-z"],
+            &["ls-files", "-z", "--stage"],
             nexus_core::git::DEFAULT_TIMEOUT,
         )
     });
-    let (paths, _warnings) = listed.map_or_else(
-        |_| (Vec::new(), Vec::new()),
-        |out| nexus_core::git::parse_ls_files_plain(&out.stdout),
+    let paths: Vec<String> = listed.map_or_else(
+        |_| Vec::new(),
+        |out| {
+            nexus_core::git::parse_ls_files_stage(&out.stdout)
+                .entries
+                .into_iter()
+                .filter(|entry| nexus_core::git::is_regular_file(entry.mode))
+                .map(|entry| entry.path)
+                .collect()
+        },
     );
     let mut files: Vec<String> = paths
         .into_iter()
@@ -172,9 +182,18 @@ fn roadmap_summary(project: &ProjectRow, files: &[String]) -> Option<RoadmapSumm
     let mut done_tasks = 0_u32;
     let mut total_tasks = 0_u32;
     let mut has_checkboxes = false;
+    let root = std::path::Path::new(&project.path);
+    let mut guard = nexus_core::loc::AncestorGuard::new();
     for file in files {
-        let Ok(content) = std::fs::read_to_string(std::path::Path::new(&project.path).join(file))
-        else {
+        // SPEC-065: the same regular-file + ancestor + ceiling guard as
+        // the scan (a roadmap replaced on disk by a symlink, or under a
+        // symlinked directory, is never read).
+        let Ok(content) = guard.check(root, file).and_then(|()| {
+            nexus_core::loc::read_regular_text(
+                &root.join(file),
+                nexus_core::scan::DEFAULT_MAX_BLOB_BYTES,
+            )
+        }) else {
             continue;
         };
         let doc = nexus_core::roadmap::parse(&content);
