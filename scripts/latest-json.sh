@@ -65,7 +65,12 @@ for sig in "$sig_tarball" "$sig_nsis" "$sig_appimage"; do
     fi
 done
 
-json="$(jq -n -S \
+    # SPEC-055 (the dry-run fix): trim/0 exists only in jq >= 1.7 — the
+    # ubuntu-22.04 runner ships jq 1.6 and the feed died on 11 compile
+    # errors. The def re-implements it with gsub (jq >= 1.5) so the
+    # program compiles on 1.6 AND 1.7 (on 1.7 the def SHADOWS the
+    # builtin with identical behavior — one definition, shared).
+    json="$(jq -n -S \
     --arg version "$version" \
     --rawfile notes "$notes_file" \
     --arg pub_date "$pub_date" \
@@ -75,7 +80,8 @@ json="$(jq -n -S \
     --arg url_nsis "$url_nsis" \
     --rawfile sig_appimage "$sig_appimage" \
     --arg url_appimage "$url_appimage" \
-    '{
+    'def trim: gsub("^\\s+|\\s+$"; "");
+    {
         version: ($version | trim),
         notes: ($notes | trim),
         pub_date: ($pub_date | trim),
