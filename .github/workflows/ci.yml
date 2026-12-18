@@ -5,9 +5,11 @@
 # disabled while the repository was private) ended at the OSS flip —
 # re-enabled 2026-12-17.
 # SPEC-032: the jobs that compile the workspace (rust, msrv) install their
-# Linux system dependencies (libdbus-1-dev, pkg-config) with sudo on GitHub
-# runners (the ubuntu image no longer ships webkit2gtk-4.1); as root in the
-# act container (`just act` after a /tmp cleanup).
+# Linux system dependencies (dbus-1, pkg-config and the desktop stack:
+# GTK 3, cairo, libsoup-3, webkit2gtk-4.1 — a virtual workspace compiles
+# nexus-desktop too) with sudo on GitHub runners (the ubuntu image no
+# longer ships webkit2gtk-4.1); as root in the act container
+# (`just act` after a /tmp cleanup).
 # SPEC-034: the rust job gains the RustSec advisories gate (cargo-deny,
 # config deny.toml) — network required for the advisories database.
 # No logic or trigger change below: this file stays the real workflow
