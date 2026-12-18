@@ -12,6 +12,8 @@
 //! - [`metrics`] — project-timezone day bounds and author-date day
 //!   computation;
 //! - [`roadmap`] — legacy-exact roadmap parsing;
+//! - [`links`] — the GitHub pages the desktop bridge may open, the sole
+//!   opening authority (SPEC-064);
 //! - [`types`] — the serde + ts-rs DTOs (camelCase legacy names);
 //! - [`config`] — project glob/timezone configuration and scan window;
 //! - [`scan`] — the public entry point [`scan_project`].
@@ -32,6 +34,7 @@ pub mod dirs;
 pub mod error;
 pub mod git;
 pub mod glob;
+pub mod links;
 pub mod loc;
 pub mod metrics;
 pub mod numstat;

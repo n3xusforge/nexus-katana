@@ -29,6 +29,26 @@ Versions prior to the first public release are archived internally.
   is skipped, and a file above the remote 256 MiB blob ceiling is ignored
   with a warning. Numbers of an already-scanned repository move once, on
   the day of the next scan; previous days keep their values.
+- Desktop, GitHub pane: the four external links of the card (device flow,
+  Install, its footer link, manage installations) and the two of the
+  creation modal now open in the system browser. `target="_blank"` asked
+  Tauri for a new window it never granted, so every click was silently
+  dropped. A new scoped bridge `open_github_page` validates the URL
+  against a three-page allowlist before spawning anything
+  (SPEC-064).
+- Desktop, GitHub pane: the App slug is the real one everywhere —
+  `nexus-katana-portal` (the card, the modal, `nexus login`,
+  `docs/github-mode.md`) — from one constant per language; the
+  displayed link texts are derived from the URLs instead of being
+  recopied.
+- Desktop, GitHub pane: the device flow's code can be copied
+  (`enable_clipboard_access()` + `navigator.clipboard`, "Copied" for
+  1.5 s, "Copy failed" in the card).
+- GitHub auth: a refresh rejected with `incorrect_client_credentials`
+  or `invalid_client` (a bundle issued by a previous App registration)
+  now purges the stored bundle and asks for reconnection, exactly like
+  `bad_refresh_token`; any other refresh code says "github refresh
+  rejected the request", never "device flow" (SPEC-064).
 - Cross-platform: the Linux tray module of `nexus serve` is no longer
   compiled on macOS/Windows (serve keeps no tray there, as before).
 - Cross-platform: git subprocesses launched by the API no longer block

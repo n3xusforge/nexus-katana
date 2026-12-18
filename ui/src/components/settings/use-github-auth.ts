@@ -13,9 +13,10 @@ import type { DeviceFlowStart } from "../../lib/generated/DeviceFlowStart";
 import type { GithubAuthStatus } from "../../lib/generated/GithubAuthStatus";
 
 /** The App installation link (SPEC-022, "authorised not
- *  installed" state) — the only primary of this screen. */
-export const GITHUB_APP_INSTALL_URL =
-  "https://github.com/apps/nexus-katana/installations/new";
+ *  installed" state) — the only primary of this screen. SPEC-064:
+ *  re-exported from the single UI source (`lib/github-links`), the
+ *  value itself lives there. */
+export { GITHUB_APP_INSTALL_URL } from "../../lib/github-links";
 
 /**
  * GitHub auth state (SPEC-022, amend SPEC-009) shared by the GitHub

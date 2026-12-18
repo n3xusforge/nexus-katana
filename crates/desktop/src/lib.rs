@@ -12,7 +12,8 @@
 //! │       as the web, served by the SAME server (no desktop CSS)
 //! └── [4] invoke handlers: pick_directory, reveal_data_dir,
 //!         open_export_csv (SPEC-041), export_csv_save (SPEC-043),
-//!         update_channel + open_releases_page (SPEC-054)
+//!         update_channel + open_releases_page (SPEC-054),
+//!         open_github_page (SPEC-064)
 //! ```
 //!
 //! Plugins: `single-instance` (SPEC-010, registered FIRST, the
@@ -145,6 +146,7 @@ pub fn run() {
             commands::export_csv_save,
             commands::update_channel,
             commands::open_releases_page,
+            commands::open_github_page,
         ])
         .setup(|app| {
             let handle = app.handle().clone();
@@ -555,7 +557,16 @@ fn open_window(handle: AppHandle, port: u16) {
         let builder = WebviewWindowBuilder::new(&window_handle, "main", WebviewUrl::External(url))
             .title("Nexus // Katana")
             .inner_size(1440.0, 900.0)
-            .min_inner_size(960.0, 600.0);
+            .min_inner_size(960.0, 600.0)
+            // SPEC-064 (D1a) — arms the webview clipboard: wry leaves
+            // `clipboard: false` on Linux/Windows, so `navigator.clipboard`
+            // is unavailable in the desktop webview until this call. The
+            // window is served from `http://127.0.0.1` (a secure context):
+            // the device flow's "Copy" button writes the code with
+            // `navigator.clipboard.writeText`, zero new dependency. The
+            // official clipboard-manager plugin stays the documented
+            // fallback if a manual OS proof fails (SPEC-064 contract 6).
+            .enable_clipboard_access();
         // SPEC-028 — the visible title bar is the SPA's topbar
         // (dark tokens, 0 px of extra height). Linux/Windows:
         // native decorations removed — the three buttons and the 8

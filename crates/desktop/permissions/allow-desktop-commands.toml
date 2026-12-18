@@ -1,6 +1,7 @@
 # Application permission (Tauri v2 ACL) for the in-house commands
 # `pick_directory`, `reveal_data_dir`, `open_export_csv`,
-# `export_csv_save`, `update_channel` and `open_releases_page`
+# `export_csv_save`, `update_channel`, `open_releases_page` and
+# `open_github_page`
 # (crates/desktop/src/commands.rs). The desktop window navigates to the
 # in-process server (`http://127.0.0.1:<ephemeral port>`, SPEC-010): every
 # IPC call starts from a REMOTE origin and goes through the ACL, including
@@ -33,8 +34,11 @@ save the CSV export to a file chosen in a native save dialog, returning the \
 chosen path; cancellation is a clean no-op, `update_channel` — return this \
 build's compile-time update channel (`option_env!("NEXUS_UPDATE_CHANNEL")`, \
 empty = self-updatable), `open_releases_page` — open the project's GitHub \
-Releases page in the system browser, the URL living Rust-side only). \
+Releases page in the system browser, the URL living Rust-side only, \
+`open_github_page` — open one of the three GitHub pages the pane may link \
+to (device login, App installation, installations), the URL arriving as an \
+argument and validated by `nexus_core::links` before any spawn). \
 It is required because the window is served from a remote origin (the \
 in-process loopback HTTP server), so application commands are resolved \
 through the IPC access-control list instead of being implicitly allowed."""
-commands.allow = ["pick_directory", "reveal_data_dir", "open_export_csv", "export_csv_save", "update_channel", "open_releases_page"]
+commands.allow = ["pick_directory", "reveal_data_dir", "open_export_csv", "export_csv_save", "update_channel", "open_releases_page", "open_github_page"]

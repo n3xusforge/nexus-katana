@@ -407,5 +407,10 @@ fn auth_error(error: AuthError) -> ApiError {
         AuthError::Protocol(code) => {
             ApiError::bad_request(format!("github device flow rejected the request: {code}"))
         }
+        AuthError::Refresh(code) => {
+            // SPEC-064 contract 7: a REFRESH refusal is never rendered as
+            // a device-flow failure (the wrong-flow message of SPEC-009).
+            ApiError::bad_request(format!("github refresh rejected the request: {code}"))
+        }
     }
 }

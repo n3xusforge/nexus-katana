@@ -1,5 +1,6 @@
 import { useT } from "../../i18n";
 import PaneHeader from "./PaneHeader";
+import { displayUrl } from "../../lib/github-links";
 
 /**
  * About pane (SPEC-044) — the static identity block that replaces
@@ -30,12 +31,13 @@ const REPO_URL = "https://github.com/n3xusforge/nexus-katana";
 
 /** Link of a row: clickable label + discreet note (SPEC-045:
  *  the link label is the URL — excluded from the catalogue; the note arrives
- *  already translated). */
+ *  already translated). SPEC-064 contract 1: the label is DERIVED from
+ *  the href (`displayUrl`), never recopied by hand. */
 function AboutLink({ href, note }: { href: string; note: string }) {
   return (
     <>
       <a href={href} target="_blank" rel="noreferrer">
-        github.com/n3xusforge/nexus-katana
+        {displayUrl(href)}
       </a>
       <span class="settings-about-note">{` — ${note}`}</span>
     </>

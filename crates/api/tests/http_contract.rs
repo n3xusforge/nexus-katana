@@ -4979,6 +4979,102 @@ async fn refresh_expired_prompts_reconnect() {
     );
 }
 
+// ---------------------------------------------------------------------------
+// SPEC-064 — the refresh tells the truth: a bundle issued by the PREVIOUS
+// App registration is a reauthorization, not a device-flow failure.
+// ---------------------------------------------------------------------------
+
+/// Contract 7: `incorrect_client_credentials` and `invalid_client` on the
+/// refresh are handled EXACTLY like `bad_refresh_token` — the keyring is
+/// purged, `GET /api/auth/github` answers `present:false`, and a SECOND
+/// call stays `present:false` (no loop, no "device flow" wording).
+#[tokio::test]
+async fn a_refresh_rejected_for_a_previous_app_registration_purges_and_reauthorizes() {
+    for code in ["incorrect_client_credentials", "invalid_client"] {
+        let (port, tokens) = spawn_server_with_memory_tokens().await;
+        let stub = GithubStub::spawn();
+        put_settings(port, "github_api_base", &stub.base).await;
+        put_settings(port, "github_oauth_base", &stub.base).await;
+        // Inside the proactive refresh window: the status route refreshes
+        // BEFORE any use.
+        inject_bundle(
+            &tokens,
+            "ghu_oldapp00000000000000000000000a",
+            "ghr_oldapp00000000000000000000000a",
+            "n3xusforge",
+            0,
+        );
+        stub.token_script(&[format!(r#"{{"error":"{code}"}}"#)]);
+
+        let (status, raw) = get(port, "/api/auth/github").await;
+        assert_eq!(status, 200, "{code}: {raw}");
+        assert_eq!(
+            parse_json(&raw)["data"]["present"],
+            false,
+            "{code}: purge → absent, reauthorization"
+        );
+        assert!(
+            !tokens.present().expect("memory store"),
+            "{code}: the keyring is purged"
+        );
+        assert!(
+            !raw.contains("device flow"),
+            "{code}: never the device-flow wording: {raw}"
+        );
+
+        // A SECOND call stays absent — no loop, no new refresh POST.
+        let (status, raw) = get(port, "/api/auth/github").await;
+        assert_eq!(status, 200, "{code}: {raw}");
+        assert_eq!(
+            parse_json(&raw)["data"]["present"],
+            false,
+            "{code}: still absent"
+        );
+        assert_eq!(
+            stub.oauth_posts().len(),
+            1,
+            "{code}: ONE refresh POST, no loop"
+        );
+    }
+}
+
+/// Contract 7: any other refresh code is a 400 whose message names the
+/// refresh and NEVER the device flow; the bundle is kept.
+#[tokio::test]
+async fn a_refresh_rejected_for_another_reason_is_a_refresh_400() {
+    let (port, tokens) = spawn_server_with_memory_tokens().await;
+    let stub = GithubStub::spawn();
+    put_settings(port, "github_api_base", &stub.base).await;
+    put_settings(port, "github_oauth_base", &stub.base).await;
+    inject_bundle(
+        &tokens,
+        "ghu_broken00000000000000000000000a",
+        "ghr_broken00000000000000000000000a",
+        "n3xusforge",
+        0,
+    );
+    stub.token_script(&[r#"{"error":"server_error"}"#.to_string()]);
+
+    let (status, raw) = get(port, "/api/auth/github").await;
+    assert_eq!(status, 400, "{raw}");
+    let message = parse_json(&raw)["error"]["message"]
+        .as_str()
+        .expect("an error message")
+        .to_string();
+    assert!(
+        message.contains("refresh"),
+        "the message names the refresh: {message}"
+    );
+    assert!(
+        !message.contains("device flow"),
+        "never the device-flow wording: {message}"
+    );
+    assert!(
+        tokens.present().expect("memory store"),
+        "a non-purged refresh code keeps the bundle"
+    );
+}
+
 /// **Invariant 9a** — `Host` guard (anti DNS-rebinding): a Host outside
 /// the allowlist is a 403, on the API routes as on the rest.
 #[tokio::test]

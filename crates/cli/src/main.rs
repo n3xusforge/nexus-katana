@@ -135,7 +135,7 @@ enum Command {
     },
     /// GitHub logout (SPEC-009): removes the keyring entry.
     /// Revocation on the GitHub SIDE stays manual:
-    /// https://github.com/settings/applications
+    /// [`nexus_core::links::OAUTH_APPS_URL`] (SPEC-064).
     Logout,
 }
 
@@ -509,8 +509,8 @@ async fn cmd_login(db: &std::path::Path) -> i32 {
         Ok(login) => {
             println!(
                 "GitHub connected ({login}) — ghu_/ghr_ bundle stored in the OS keyring. \
-                 Install the App on your account for private repos: \
-                 https://github.com/apps/nexus-katana/installations/new"
+                 Install the App on your account for private repos: {}",
+                nexus_core::links::GITHUB_APP_INSTALL_URL
             );
             0
         }
@@ -576,13 +576,15 @@ async fn login_run(
 
 /// `nexus logout` — SPEC-009: purges the keyring entry
 /// (service `nexus-katana`, entry `github`). Revocation on GitHub's side
-/// stays manual: https://github.com/settings/applications
+/// stays manual: [`nexus_core::links::OAUTH_APPS_URL`] (SPEC-064: no
+/// message writes the URL in hard).
 fn cmd_logout() -> i32 {
     let tokens = nexus_core::auth::default_token_store();
     match tokens.delete() {
         Ok(()) => {
             println!(
-                "GitHub token removed from the OS keyring. To revoke access on the GitHub side: https://github.com/settings/applications"
+                "GitHub token removed from the OS keyring. To revoke access on the GitHub side: {}",
+                nexus_core::links::OAUTH_APPS_URL
             );
             0
         }

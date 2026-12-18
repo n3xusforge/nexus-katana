@@ -40,7 +40,7 @@
  *
  * <!-- INVENTORY:BEGIN -->
 
-Total strings: **445** — breakdown by domain:
+Total strings: **450** — breakdown by domain:
 
 | Domain | Keys |
 |---|---|
@@ -56,7 +56,7 @@ Total strings: **445** — breakdown by domain:
 | errors (banners, refresh/export/scan statuses) | 21 |
 | chart (charts — project domain) | 15 |
 | settings (nav + panes) | 72 |
-| gh (shared GitHub card — settings domain) | 73 |
+| gh (shared GitHub card — settings domain) | 78 |
 | modals (project modals, explorer) | 61 |
 | form (form fields and errors — modals domain) | 19 |
 | readme (README viewer — modals domain) | 3 |
@@ -355,7 +355,7 @@ Exact inventory key → EN text → domain:
 | `set.about.repository` | Repository | settings (nav + panes) |
 | `set.about.noteNewTab` | opens in a new tab | settings (nav + panes) |
 | `gh.subChecking` | Connect the Nexus Katana GitHub App to scan private repositories. Read-only, revocable from GitHub at any time. | gh (shared GitHub card — settings domain) |
-| `gh.subFlow` | A short code appears in this card — enter it on github.com/login/device. Nothing opens automatically. | gh (shared GitHub card — settings domain) |
+| `gh.subFlow` | A short code appears in this card — enter it on {url}. Nothing opens automatically. | gh (shared GitHub card — settings domain) |
 | `gh.subNotInstalled` | The App must be installed on the account before its repositories become visible. | gh (shared GitHub card — settings domain) |
 | `gh.subConnected` | The list reflects the repositories where the Nexus Katana App is installed. | gh (shared GitHub card — settings domain) |
 | `gh.codeExpired` | This code expired — connect again. | gh (shared GitHub card — settings domain) |
@@ -386,14 +386,19 @@ Exact inventory key → EN text → domain:
 | `gh.connect` | Connect | gh (shared GitHub card — settings domain) |
 | `gh.connecting` | Connecting… | gh (shared GitHub card — settings domain) |
 | `gh.sessionEnded` | Session ended | gh (shared GitHub card — settings domain) |
-| `gh.sessionEndedBody` | Your GitHub session expired or was revoked. The stored credentials were removed — connect again to continue. | gh (shared GitHub card — settings domain) |
+| `gh.sessionEndedBody` | Your GitHub session expired, was revoked, or was issued by a previous app registration. The stored credentials were removed — connect again to continue. | gh (shared GitHub card — settings domain) |
+| `gh.copy` | Copy | gh (shared GitHub card — settings domain) |
+| `gh.copied` | Copied | gh (shared GitHub card — settings domain) |
+| `gh.copyFailed` | Copy failed | gh (shared GitHub card — settings domain) |
+| `gh.copiedStatus` | Code copied — paste it on {url}. | gh (shared GitHub card — settings domain) |
+| `gh.manageLink` | Settings → Installed GitHub Apps | gh (shared GitHub card — settings domain) |
 | `gh.legacyRemoved` | Your previous GitHub connection was removed — connect the Nexus Katana App again. | gh (shared GitHub card — settings domain) |
 | `gh.hintConnect1` | Connecting runs a device flow — a short code appears in this card, you enter it at  | gh (shared GitHub card — settings domain) |
 | `gh.hintConnect2` | . The App is then installed on your account (all repositories, or a selection) and can only  | gh (shared GitHub card — settings domain) |
 | `gh.readOnlyVerb` | read | gh (shared GitHub card — settings domain) |
 | `gh.hintConnect3` | :  | gh (shared GitHub card — settings domain) |
 | `gh.hintConnect4` |  — no pushes, no issues, no webhooks. | gh (shared GitHub card — settings domain) |
-| `gh.hintFlow` | Nothing is opened for you. If you deny on github.com, the card returns to  | gh (shared GitHub card — settings domain) |
+| `gh.hintFlow` | The link opens github.com in your browser. If you deny on github.com, the card returns to  | gh (shared GitHub card — settings domain) |
 | `gh.hintFlowTail` |  with the refusal message — nothing was stored. | gh (shared GitHub card — settings domain) |
 | `gh.hintInstallFoot1` | Install opens github.com →  | gh (shared GitHub card — settings domain) |
 | `gh.hintInstallFoot2` | . Check again re-reads the installations from GitHub — no page reload. | gh (shared GitHub card — settings domain) |
@@ -468,9 +473,9 @@ Exact inventory key → EN text → domain:
 | `modal.publicLegend` | or add a public repository by name | modals (project modals, explorer) |
 | `modal.notConnectedTitle` | GitHub is not connected | modals (project modals, explorer) |
 | `modal.notConnectedBody` | Connect to pick among your repositories, private ones included — read-only, no token to paste. | modals (project modals, explorer) |
-| `modal.flowCodeHint` | A code will appear here — enter it on github.com/login/device, then pick a repository. Nothing opens automatically. | modals (project modals, explorer) |
+| `modal.flowCodeHint` | A code will appear here — enter it on {url}, then pick a repository. Nothing opens automatically. | modals (project modals, explorer) |
 | `modal.flowStep1` | 1. Open  | modals (project modals, explorer) |
-| `modal.flowStep2` |  in your browser (manual — nothing is opened for you). 2. Enter the code: | modals (project modals, explorer) |
+| `modal.flowStep2` |  in your browser. 2. Enter the code: | modals (project modals, explorer) |
 | `modal.adding` | Adding… | modals (project modals, explorer) |
 | `modal.addNamed` | Add {repo} | modals (project modals, explorer) |
 | `modal.addProject` | Add project | modals (project modals, explorer) |
@@ -812,7 +817,7 @@ export const en = {
 
   // gh — carte d'état GitHub (partagée par le pane et la modale)
   "gh.subChecking": "Connect the Nexus Katana GitHub App to scan private repositories. Read-only, revocable from GitHub at any time.",
-  "gh.subFlow": "A short code appears in this card — enter it on github.com/login/device. Nothing opens automatically.",
+  "gh.subFlow": "A short code appears in this card — enter it on {url}. Nothing opens automatically.",
   "gh.subNotInstalled": "The App must be installed on the account before its repositories become visible.",
   "gh.subConnected": "The list reflects the repositories where the Nexus Katana App is installed.",
   "gh.codeExpired": "This code expired — connect again.",
@@ -843,14 +848,19 @@ export const en = {
   "gh.connect": "Connect",
   "gh.connecting": "Connecting…",
   "gh.sessionEnded": "Session ended",
-  "gh.sessionEndedBody": "Your GitHub session expired or was revoked. The stored credentials were removed — connect again to continue.",
+  "gh.sessionEndedBody": "Your GitHub session expired, was revoked, or was issued by a previous app registration. The stored credentials were removed — connect again to continue.",
+  "gh.copy": "Copy",
+  "gh.copied": "Copied",
+  "gh.copyFailed": "Copy failed",
+  "gh.copiedStatus": "Code copied — paste it on {url}.",
+  "gh.manageLink": "Settings → Installed GitHub Apps",
   "gh.legacyRemoved": "Your previous GitHub connection was removed — connect the Nexus Katana App again.",
   "gh.hintConnect1": "Connecting runs a device flow — a short code appears in this card, you enter it at ",
   "gh.hintConnect2": ". The App is then installed on your account (all repositories, or a selection) and can only ",
   "gh.readOnlyVerb": "read",
   "gh.hintConnect3": ": ",
   "gh.hintConnect4": " — no pushes, no issues, no webhooks.",
-  "gh.hintFlow": "Nothing is opened for you. If you deny on github.com, the card returns to ",
+  "gh.hintFlow": "The link opens github.com in your browser. If you deny on github.com, the card returns to ",
   "gh.hintFlowTail": " with the refusal message — nothing was stored.",
   "gh.hintInstallFoot1": "Install opens github.com → ",
   "gh.hintInstallFoot2": ". Check again re-reads the installations from GitHub — no page reload.",
@@ -979,9 +989,9 @@ export const en = {
   "modal.publicLegend": "or add a public repository by name",
   "modal.notConnectedTitle": "GitHub is not connected",
   "modal.notConnectedBody": "Connect to pick among your repositories, private ones included — read-only, no token to paste.",
-  "modal.flowCodeHint": "A code will appear here — enter it on github.com/login/device, then pick a repository. Nothing opens automatically.",
+  "modal.flowCodeHint": "A code will appear here — enter it on {url}, then pick a repository. Nothing opens automatically.",
   "modal.flowStep1": "1. Open ",
-  "modal.flowStep2": " in your browser (manual — nothing is opened for you). 2. Enter the code:",
+  "modal.flowStep2": " in your browser. 2. Enter the code:",
   "modal.adding": "Adding…",
   "modal.addNamed": "Add {repo}",
   "modal.addProject": "Add project",

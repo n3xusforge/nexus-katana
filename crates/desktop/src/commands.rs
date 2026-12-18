@@ -30,6 +30,13 @@
 //!   [`open_export_csv`]: the UI crosses the IPC with an argument-FREE
 //!   order, the URL is a CONSTANT of this file and NEVER crosses the IPC;
 //!   same OS table ([`file_manager_binary`], SPEC-040/041 pattern).
+//! - [`open_github_page`]: opens one of the three GitHub pages the
+//!   GitHub pane may link to (SPEC-064, contracts 4/5). The URL CROSSES
+//!   the IPC as an argument (the device flow link is GitHub's
+//!   `verification_uri`, never a constant); `nexus_core::links::
+//!   is_allowed_github_page` — the SOLE authority — validates it BEFORE
+//!   any spawn; everything else is a nominative refusal with no child
+//!   created. Same OS table + spawn without wait + reap.
 //!
 //! No business logic: these entries only compose OS services; the rest of
 //! the app goes through the in-process server's HTTP API.
@@ -494,6 +501,63 @@ pub fn open_releases_page() -> Result<(), String> {
 /// variant ([`open_export_url_with`] pattern, SPEC-041: the SAME OS table
 /// [`file_manager_binary`], spawn without wait + reaping of the `Child`).
 fn open_releases_url_with(binary: &str, url: &str) -> Result<(), String> {
+    let mut child = Command::new(binary)
+        .arg(url)
+        .spawn()
+        .map_err(|error| format!("cannot open {url}: {error}"))?;
+    let _ = std::thread::Builder::new()
+        .name("nexus-desktop-reap".into())
+        .spawn(move || {
+            let _ = child.wait();
+        });
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// SPEC-064 — the GitHub pane's external links: ONE scoped bridge for the
+// three pages the card links to. Unlike [`open_releases_page`] (a CONSTANT
+// Rust-side), the URL CROSSES the IPC as an argument — the device flow
+// link is the `verification_uri` RECEIVED from GitHub, never a constant —
+// and [`nexus_core::links::is_allowed_github_page`] validates it BEFORE
+// any spawn. Everything else is a nominative refusal, no process launched.
+// ---------------------------------------------------------------------------
+
+/// Opens one of the three GitHub pages the pane may link to (SPEC-064,
+/// contracts 4/5): the URL arrives from the UI, is validated by
+/// [`nexus_core::links::is_allowed_github_page`] (the SOLE authority)
+/// BEFORE any spawn, then handed to the OS tool ([`file_manager_binary`],
+/// spawn without wait + reap). A refusal or a spawn failure is a
+/// nominative `Err` and ONE log line — NON-fatal (SPEC-040/041
+/// discipline): no dialog, the app continues.
+#[tauri::command]
+pub fn open_github_page(url: String) -> Result<(), String> {
+    let outcome = open_github_url_with(file_manager_binary(), &url);
+    match &outcome {
+        Ok(()) => tracing::info!(
+            target: "nexus_desktop",
+            url = %url,
+            "GitHub page handed to the system browser"
+        ),
+        Err(error) => tracing::warn!(
+            target: "nexus_desktop",
+            %error,
+            "GitHub page not opened (non-fatal — the app continues)"
+        ),
+    }
+    outcome
+}
+
+/// [`open_github_page`] parameterizable by the binary — the testable
+/// variant: the URL is validated by
+/// [`nexus_core::links::is_allowed_github_page`] BEFORE any spawn (a
+/// refused URL creates NO child), the spawn does not wait and a light
+/// thread reaps the `Child` ([`open_releases_url_with`] pattern).
+fn open_github_url_with(binary: &str, url: &str) -> Result<(), String> {
+    if !nexus_core::links::is_allowed_github_page(url) {
+        return Err(format!(
+            "cannot open {url}: not a GitHub page this bridge may open"
+        ));
+    }
     let mut child = Command::new(binary)
         .arg(url)
         .spawn()
@@ -1203,7 +1267,7 @@ mod tests {
             ["allow"]
             .as_array()
             .expect("the allow-desktop-commands app permission must exist in the ACL");
-        for command in ["update_channel", "open_releases_page"] {
+        for command in ["update_channel", "open_releases_page", "open_github_page"] {
             assert!(
                 allowed.iter().any(|value| value.as_str() == Some(command)),
                 "command {command} must be allowed by allow-desktop-commands \
@@ -1211,5 +1275,78 @@ mod tests {
                  and the pacman badge is never rendered"
             );
         }
+    }
+
+    // ------------------------------------------------------------------
+    // SPEC-064 — open_github_page: the scoped bridge of the GitHub pane's
+    // links. The allowlist is `nexus_core::links::is_allowed_github_page`;
+    // the FAKE opener proves the EXACT hand-over and the NON-spawn.
+    // ------------------------------------------------------------------
+
+    #[test]
+    #[cfg(unix)]
+    fn the_allowed_github_urls_reach_the_binary_exactly() {
+        // The three allowed pages (and the device link with its query)
+        // arrive EXACTLY as arguments — the bridge never rewrites the
+        // URL (contract 4).
+        let root = tempfile::tempdir().expect("tempdir");
+        let (fake, witness) = fake_opener(root.path());
+        let fake_str = fake.to_str().expect("utf8 fake").to_owned();
+        for url in [
+            nexus_core::links::GITHUB_DEVICE_LOGIN_URL,
+            "https://github.com/login/device?user_code=WDJB-MJHT",
+            nexus_core::links::GITHUB_APP_INSTALL_URL,
+            nexus_core::links::GITHUB_INSTALLATIONS_URL,
+        ] {
+            let _ = std::fs::remove_file(&witness);
+            spawn_with_retry(|| open_github_url_with(&fake_str, url))
+                .unwrap_or_else(|error| panic!("{url} must go to spawn: {error}"));
+            let handed = wait_witness(&witness, url).expect("the witness must exist");
+            assert_eq!(handed, url, "the OS tool receives the exact URL");
+        }
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn a_refused_github_url_names_the_url_and_the_reason_and_spawns_nothing() {
+        // Contract 4/5: a URL outside the allowlist is refused BEFORE any
+        // spawn — the error NAMES the URL and the reason, and the fake
+        // opener leaves NO witness (no child was created).
+        let root = tempfile::tempdir().expect("tempdir");
+        let (fake, witness) = fake_opener(root.path());
+        let fake_str = fake.to_str().expect("utf8 fake").to_owned();
+        // Hostile hosts BUILT here (the egress allowlist test scans the
+        // .rs sources for outside-host URLs — a literal would trip it).
+        let suffix_host = format!("https://{}", "github.com.evil/login/device");
+        let other_host = format!("https://{}", "evil.example/login/device");
+        for url in [
+            "https://github.com/apps/nexus-katana/installations/new",
+            "http://github.com/login/device",
+            suffix_host.as_str(),
+            other_host.as_str(),
+            "javascript:alert(1)",
+            "",
+        ] {
+            let error = open_github_url_with(&fake_str, url)
+                .expect_err("a URL outside the allowlist must be refused");
+            assert!(error.contains(url), "THE URL named: {error}");
+            assert!(
+                error.contains("not a GitHub page this bridge may open"),
+                "THE REASON named: {error}"
+            );
+            assert!(!witness.exists(), "no spawn for a refused URL: {url:?}");
+        }
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn a_missing_opener_binary_fails_without_panicking_for_github_pages() {
+        // Missing binary → nominative Err (the URL is named), non-fatal:
+        // the promise is rejected, the app continues.
+        let url = nexus_core::links::GITHUB_DEVICE_LOGIN_URL;
+        let error = open_github_url_with("/nonexistent/nexus-fake-opener", url)
+            .expect_err("a missing binary must fail nominatively");
+        assert!(error.contains(url), "THE URL named: {error}");
+        assert!(error.contains("cannot open"), "the named reason: {error}");
     }
 }

@@ -160,16 +160,17 @@ else. There is no third host.
 
 - **Connecting:** Settings → GitHub → “Connect” runs the device flow of
   the **nexus-katana GitHub App** (read-only): nexus-katana shows a code
-  in the card, you open github.com/login/device yourself and type it.
-  Opening the browser is always manual — nothing is opened for you.
-  There is no token field anywhere: nothing to paste, nothing to copy.
+  in the card; the link opens github.com/login/device in your browser
+  when you click it (a new tab on the web, the system browser on the
+  desktop), and the card's Copy button copies the code. There is no
+  token field anywhere: nothing to paste.
 - **What the App can do:** the App asks only **Contents: Read** +
   **Metadata: Read** — it cannot push, cannot open or close issues,
   cannot touch webhooks, settings or actions. You install it on your
   account (all repositories, or a selection); the repository list shows
   exactly what the installation can see. If you authorized but did not
   install it yet, Settings shows the “installation pending” state with an
-  Install link (github.com/apps/nexus-katana/installations/new).
+  Install link (https://github.com/apps/nexus-katana-portal/installations/new).
 - **Storage of the token:** in your operating system keyring (service
   `nexus-katana`), as a versioned pair — an access token (`ghu_`, expires
   after 8 hours) and a refresh token (`ghr`, 6 months). It is never

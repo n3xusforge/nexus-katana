@@ -60,6 +60,9 @@ type ReposFixture = GithubRepoPage | { error: { code: string; message: string } 
 let reposFixture: ReposFixture;
 let pollFixture: DeviceFlowPoll | null = null;
 let startFixture: DeviceFlowStart | null = null;
+/** SPEC-064: the status route refuses (a refresh 400) — the message must
+ *  reach the card as-is, in `role="alert"`. */
+let statusErrorFixture: { code: string; message: string } | null = null;
 
 function stubApi() {
   vi.stubGlobal(
@@ -68,6 +71,14 @@ function stubApi() {
       const method = init?.method ?? "GET";
       const route = `${method} ${String(path).split("?")[0]}`;
       if (route === "GET /api/auth/github") {
+        if (statusErrorFixture !== null) {
+          return Promise.resolve({
+            ok: false,
+            status: 400,
+            json: () =>
+              Promise.resolve({ ok: false, error: statusErrorFixture }),
+          });
+        }
         return Promise.resolve({
           ok: true,
           status: 200,
@@ -177,6 +188,7 @@ beforeEach(() => {
   pollFixture = null;
   startFixture = FLOW;
   reposHook = null;
+  statusErrorFixture = null;
   document.cookie = "";
 });
 
@@ -248,7 +260,7 @@ describe("SPEC-022 — the GitHub card", () => {
     expect(pending.container.textContent).toContain("installation pending");
     expect(pending.container.textContent).toContain("the repository list would be empty");
     const install = pending.container.querySelector<HTMLAnchorElement>(
-      "a[href='https://github.com/apps/nexus-katana/installations/new']",
+      "a[href='https://github.com/apps/nexus-katana-portal/installations/new']",
     );
     expect(install?.classList.contains("primary")).toBe(true);
     expect(
@@ -416,8 +428,10 @@ describe("SPEC-022 — the GitHub card", () => {
     await flush();
     expect(modal.container.textContent).toContain("Session ended");
     expect(modal.container.textContent).toContain(
-      "Your GitHub session expired or was revoked.",
+      "Your GitHub session expired, was revoked, or was issued by a previous app registration.",
     );
+    // SPEC-064 contract 8: no error banner at the same time.
+    expect(modal.container.querySelector("[role='alert']")).toBeNull();
     const primaries = [...modal.container.querySelectorAll("button.primary")];
     expect(primaries.map((b) => b.textContent)).toContain("Connect");
     modal.unmount();
@@ -443,12 +457,321 @@ describe("SPEC-022 — the GitHub card", () => {
     expect(modal.container.textContent).toContain("installation pending");
     expect(
       modal.container.querySelector<HTMLAnchorElement>(
-        "a[href='https://github.com/apps/nexus-katana/installations/new']",
+        "a[href='https://github.com/apps/nexus-katana-portal/installations/new']",
       ),
     ).not.toBeNull();
     expect(
       [...modal.container.querySelectorAll("button")].map((b) => b.textContent),
     ).toContain("Check again");
     modal.unmount();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// SPEC-064 — the external links, one source, and the honest refresh. The
+// mockups (assets/spec-64, plates 01–05) lock what the user sees; these
+// tests lock the bridge calls, the derived labels and the copy feedback.
+// ---------------------------------------------------------------------------
+
+import {
+  GITHUB_APP_INSTALL_URL,
+  GITHUB_INSTALLATIONS_URL,
+  displayUrl,
+} from "../../lib/github-links";
+
+/** A click that can be prevented (the bridge must call preventDefault). */
+function clickWithDefault(el: Element): MouseEvent {
+  const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+  el.dispatchEvent(event);
+  return event;
+}
+
+/** Defines `navigator.clipboard` for one test (happy-dom has none). */
+function stubClipboard(writeText: (text: string) => Promise<void>): void {
+  Object.defineProperty(navigator, "clipboard", {
+    value: { writeText },
+    configurable: true,
+  });
+}
+
+/** Contract 2 invariant over a rendered subtree. */
+function expectDerivedLabels(container: Element): void {
+  const anchors = [
+    ...container.querySelectorAll<HTMLAnchorElement>("a[href*='github.com']"),
+  ];
+  expect(anchors.length).toBeGreaterThan(0);
+  for (const anchor of anchors) {
+    const href = anchor.getAttribute("href") ?? "";
+    const text = anchor.textContent ?? "";
+    expect(
+      text === displayUrl(href) || !/github\.com\//.test(text),
+      `label "${text}" of ${href} must be displayUrl(href) or carry no github.com/ path`,
+    ).toBe(true);
+  }
+}
+
+describe("SPEC-064 — the GitHub pane's external links", () => {
+  afterEach(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: undefined,
+      configurable: true,
+    });
+  });
+
+  it("desktop: every GitHub link hands the URL to open_github_page, never window.open", async () => {
+    const invoke = vi.fn(async () => undefined);
+    vi.stubGlobal("__TAURI_INTERNALS__", { invoke });
+    const open = vi.spyOn(globalThis, "open").mockImplementation(() => null);
+
+    // [1] The device flow link carries the URL RECEIVED from GitHub.
+    authFixture = { present: false, login: null, installed: null, legacyRemoved: false };
+    stubApi();
+    const pane = await mount(() => <GithubPane />);
+    await click([...pane.container.querySelectorAll("button.primary")][0]);
+    const device = pane.container.querySelector<HTMLAnchorElement>(
+      `a[href='${FLOW.verificationUri}']`,
+    )!;
+    expect(device.textContent).toBe(displayUrl(FLOW.verificationUri));
+    let event = clickWithDefault(device);
+    await flush();
+    expect(event.defaultPrevented).toBe(true);
+    expect(invoke).toHaveBeenCalledWith("open_github_page", {
+      url: FLOW.verificationUri,
+    });
+    pane.unmount();
+
+    // [2] Install (the primary anchor) AND its footer link.
+    authFixture = { present: true, login: "n3xusforge", installed: false, legacyRemoved: false };
+    invoke.mockClear();
+    const pending = await mount(() => <GithubPane />);
+    const installLinks = [
+      ...pending.container.querySelectorAll<HTMLAnchorElement>(
+        `a[href='${GITHUB_APP_INSTALL_URL}']`,
+      ),
+    ];
+    expect(installLinks).toHaveLength(2);
+    for (const link of installLinks) {
+      event = clickWithDefault(link);
+      await flush();
+      expect(event.defaultPrevented).toBe(true);
+    }
+    expect(invoke).toHaveBeenCalledTimes(2);
+    expect(invoke).toHaveBeenNthCalledWith(1, "open_github_page", {
+      url: GITHUB_APP_INSTALL_URL,
+    });
+    pending.unmount();
+
+    // [3] Manage installations (connected state).
+    authFixture = { present: true, login: "n3xusforge", installed: true, legacyRemoved: false };
+    invoke.mockClear();
+    const connected = await mount(() => <GithubPane />);
+    const manage = connected.container.querySelector<HTMLAnchorElement>(
+      `a[href='${GITHUB_INSTALLATIONS_URL}']`,
+    )!;
+    event = clickWithDefault(manage);
+    await flush();
+    expect(event.defaultPrevented).toBe(true);
+    expect(invoke).toHaveBeenCalledWith("open_github_page", {
+      url: GITHUB_INSTALLATIONS_URL,
+    });
+    expect(open).not.toHaveBeenCalled();
+    connected.unmount();
+  });
+
+  it("desktop: the creation modal's two GitHub links use the same bridge", async () => {
+    const invoke = vi.fn(async () => undefined);
+    vi.stubGlobal("__TAURI_INTERNALS__", { invoke });
+
+    // Install (authorised, not installed).
+    authFixture = { present: true, login: "n3xusforge", installed: false, legacyRemoved: false };
+    stubApi();
+    const modal = await mount(() => <AddProjectModal onClose={() => {}} />);
+    await click([...modal.container.querySelectorAll(".settings-source-toggle button")][1]);
+    await flush();
+    const install = modal.container.querySelector<HTMLAnchorElement>(
+      `a[href='${GITHUB_APP_INSTALL_URL}']`,
+    )!;
+    let event = clickWithDefault(install);
+    await flush();
+    expect(event.defaultPrevented).toBe(true);
+    expect(invoke).toHaveBeenCalledWith("open_github_page", {
+      url: GITHUB_APP_INSTALL_URL,
+    });
+    modal.unmount();
+
+    // Device flow (not connected → Connect).
+    authFixture = { present: false, login: null, installed: null, legacyRemoved: false };
+    invoke.mockClear();
+    const modal2 = await mount(() => <AddProjectModal onClose={() => {}} />);
+    await click([...modal2.container.querySelectorAll(".settings-source-toggle button")][1]);
+    await flush();
+    await click(
+      [...modal2.container.querySelectorAll("button.primary")].find(
+        (b) => b.textContent === "Connect",
+      )!,
+    );
+    const device = modal2.container.querySelector<HTMLAnchorElement>(
+      `a[href='${FLOW.verificationUri}']`,
+    )!;
+    expect(device.textContent).toBe(displayUrl(FLOW.verificationUri));
+    event = clickWithDefault(device);
+    await flush();
+    expect(event.defaultPrevented).toBe(true);
+    expect(invoke).toHaveBeenCalledWith("open_github_page", {
+      url: FLOW.verificationUri,
+    });
+    modal2.unmount();
+  });
+
+  it("web: the anchors keep target=_blank and never invoke", async () => {
+    authFixture = { present: true, login: "n3xusforge", installed: false, legacyRemoved: false };
+    stubApi();
+    const pane = await mount(() => <GithubPane />);
+    const install = pane.container.querySelector<HTMLAnchorElement>(
+      `a[href='${GITHUB_APP_INSTALL_URL}']`,
+    )!;
+    expect(install.getAttribute("target")).toBe("_blank");
+    const event = clickWithDefault(install);
+    await flush();
+    expect(event.defaultPrevented).toBe(false);
+    expect(
+      (globalThis as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__,
+    ).toBeUndefined();
+    pane.unmount();
+  });
+
+  it("a refusal names the URL and the reason next to the link; the URL stays", async () => {
+    const message =
+      "cannot open https://github.com.evil/login/device: not a GitHub page this bridge may open";
+    const invoke = vi.fn(async () => {
+      throw message;
+    });
+    vi.stubGlobal("__TAURI_INTERNALS__", { invoke });
+    authFixture = { present: false, login: null, installed: null, legacyRemoved: false };
+    stubApi();
+    const pane = await mount(() => <GithubPane />);
+    await click([...pane.container.querySelectorAll("button.primary")][0]);
+    const device = pane.container.querySelector<HTMLAnchorElement>(
+      `a[href='${FLOW.verificationUri}']`,
+    )!;
+    clickWithDefault(device);
+    await flush();
+    const alert = pane.container.querySelector("[role='alert']");
+    expect(alert?.textContent).toBe(message);
+    expect(alert?.classList.contains("settings-link-error")).toBe(true);
+    // The URL stays on screen, displayed without its scheme.
+    expect(pane.container.textContent).toContain(
+      displayUrl(FLOW.verificationUri),
+    );
+    pane.unmount();
+  });
+
+  it("copy: writeText, Copied + role=status, back to Copy after 1.5 s", async () => {
+    const writeText = vi.fn(async () => undefined);
+    stubClipboard(writeText);
+    authFixture = { present: false, login: null, installed: null, legacyRemoved: false };
+    stubApi();
+    const pane = await mount(() => <GithubPane />);
+    await click([...pane.container.querySelectorAll("button.primary")][0]);
+
+    const copy = pane.container.querySelector<HTMLButtonElement>(".copy-btn")!;
+    expect(copy.textContent).toBe("Copy");
+    await click(copy);
+    expect(writeText).toHaveBeenCalledWith("WDJB-MJHT");
+    expect(pane.container.querySelector(".copy-btn")?.textContent).toBe("Copied");
+    expect(pane.container.querySelector(".copy-btn")?.classList.contains("copied")).toBe(true);
+    const status = pane.container.querySelector(".copy-status[role='status']");
+    expect(status?.textContent).toBe(
+      "Code copied — paste it on github.com/login/device.",
+    );
+    // The code stays readable and selectable.
+    expect(pane.container.querySelector(".settings-flow-code-lg")?.textContent).toBe(
+      "WDJB-MJHT",
+    );
+
+    await vi.advanceTimersByTimeAsync(1_600);
+    expect(pane.container.querySelector(".copy-btn")?.textContent).toBe("Copy");
+    expect(pane.container.querySelector(".copy-status")).toBeNull();
+    pane.unmount();
+  });
+
+  it("copy failure: Copy failed in the card, the code stays, no modal", async () => {
+    const writeText = vi.fn(async () => {
+      throw new Error("denied");
+    });
+    stubClipboard(writeText);
+    authFixture = { present: false, login: null, installed: null, legacyRemoved: false };
+    stubApi();
+    const pane = await mount(() => <GithubPane />);
+    await click([...pane.container.querySelectorAll("button.primary")][0]);
+    await click(pane.container.querySelector(".copy-btn")!);
+
+    expect(pane.container.querySelector(".copy-btn")?.textContent).toBe("Copy failed");
+    expect(pane.container.textContent).toContain("Copy failed");
+    expect(pane.container.querySelector(".settings-flow-code-lg")?.textContent).toBe(
+      "WDJB-MJHT",
+    );
+    expect(pane.container.querySelector(".settings-modal")).toBeNull();
+    await vi.advanceTimersByTimeAsync(1_600);
+    expect(pane.container.querySelector(".copy-btn")?.textContent).toBe("Copy");
+    pane.unmount();
+  });
+
+  it("contract 2: the labels are derived on the pane AND the modal; no dead slug", async () => {
+    // Pane — device flow.
+    authFixture = { present: false, login: null, installed: null, legacyRemoved: false };
+    stubApi();
+    const pane = await mount(() => <GithubPane />);
+    await click([...pane.container.querySelectorAll("button.primary")][0]);
+    expectDerivedLabels(pane.container);
+    pane.unmount();
+
+    // Pane — authorised, not installed.
+    authFixture = { present: true, login: "n3xusforge", installed: false, legacyRemoved: false };
+    const pending = await mount(() => <GithubPane />);
+    expectDerivedLabels(pending.container);
+    expect(pending.container.textContent).toContain(
+      "github.com/apps/nexus-katana-portal/installations/new",
+    );
+    pending.unmount();
+
+    // Pane — connected (the manage label carries no github.com/ path).
+    authFixture = { present: true, login: "n3xusforge", installed: true, legacyRemoved: false };
+    const connected = await mount(() => <GithubPane />);
+    expectDerivedLabels(connected.container);
+    expect(connected.container.textContent).toContain(
+      "Settings → Installed GitHub Apps",
+    );
+    connected.unmount();
+
+    // Modal — authorised, not installed, and device flow.
+    authFixture = { present: true, login: "n3xusforge", installed: false, legacyRemoved: false };
+    const modal = await mount(() => <AddProjectModal onClose={() => {}} />);
+    await click([...modal.container.querySelectorAll(".settings-source-toggle button")][1]);
+    await flush();
+    expectDerivedLabels(modal.container);
+
+    expect(displayUrl(GITHUB_APP_INSTALL_URL)).toBe(
+      "github.com/apps/nexus-katana-portal/installations/new",
+    );
+    for (const container of [modal.container]) {
+      expect(container.innerHTML).not.toContain("apps/nexus-katana/");
+    }
+    modal.unmount();
+  });
+
+  it("a refresh 400 is displayed as-is, never as a device-flow failure", async () => {
+    statusErrorFixture = {
+      code: "invalid_request",
+      message: "github refresh rejected the request: server_error",
+    };
+    stubApi();
+    const pane = await mount(() => <GithubPane />);
+    const alert = pane.container.querySelector("[role='alert']");
+    expect(alert?.textContent).toBe(
+      "github refresh rejected the request: server_error",
+    );
+    expect(pane.container.textContent).not.toContain("device flow");
+    pane.unmount();
   });
 });

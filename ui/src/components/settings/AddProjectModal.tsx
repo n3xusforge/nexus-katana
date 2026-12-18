@@ -9,10 +9,16 @@ import {
   type ProjectFormState,
 } from "./project-form-fields";
 import FolderExplorer from "./FolderExplorer";
+import GithubLink from "./GithubLink";
+import CopyCodeButton from "./CopyCodeButton";
 import {
   GITHUB_APP_INSTALL_URL,
   useGithubAuth,
 } from "./use-github-auth";
+import {
+  GITHUB_DEVICE_LOGIN_URL,
+  displayUrl,
+} from "../../lib/github-links";
 import { useModalDialog } from "./use-modal";
 import {
   createProject,
@@ -1046,14 +1052,12 @@ export default function AddProjectModal(
                     </p>
                   </div>
                   <div class="settings-side-actions">
-                    <a
+                    <GithubLink
                       class="settings-btn primary"
                       href={GITHUB_APP_INSTALL_URL}
-                      target="_blank"
-                      rel="noreferrer"
                     >
                       {t("gh.install")}
-                    </a>
+                    </GithubLink>
                     <button
                       type="button"
                       class="settings-btn"
@@ -1193,23 +1197,29 @@ export default function AddProjectModal(
                   </em>
                 )}
               </div>
-              <p class="settings-hint">{t("modal.flowCodeHint")}</p>
+              <p class="settings-hint">
+                {t("modal.flowCodeHint", {
+                  url: displayUrl(GITHUB_DEVICE_LOGIN_URL),
+                })}
+              </p>
               {active && (
                 <div class="settings-flow">
                   <p class="settings-hint">
                     {t("modal.flowStep1")}
-                    <a
-                      href={active.verificationUri}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {active.verificationUri}
-                    </a>
+                    <GithubLink href={active.verificationUri}>
+                      {displayUrl(active.verificationUri)}
+                    </GithubLink>
                     {t("modal.flowStep2")}
+                  </p>
+                  <div class="code-row">
                     <code class="mono settings-flow-code">
                       <strong>{active.userCode}</strong>
                     </code>
-                  </p>
+                    <CopyCodeButton
+                      code={active.userCode}
+                      url={displayUrl(active.verificationUri)}
+                    />
+                  </div>
                   {auth.waiting && (
                     <p class="settings-hint" role="status">
                       {t("gh.waitingAuth")}

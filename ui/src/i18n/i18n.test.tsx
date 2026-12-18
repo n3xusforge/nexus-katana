@@ -245,3 +245,57 @@ describe("persistence — dr.lang via the persistedSignal pattern", () => {
     }
   });
 });
+
+describe("SPEC-064 — the GitHub links in the catalogues", () => {
+  const catalogues = {
+    en,
+    fr,
+    de,
+    es: esCatalogue,
+    it: itCatalogue,
+  };
+
+  it("no gh.* / modal.* value carries a github.com/ path", () => {
+    // Contract 9: the host alone may stay in prose; a PATH in a value
+    // would be a hardcoded URL that diverges from the constants.
+    for (const [code, catalogue] of Object.entries(catalogues)) {
+      for (const [key, value] of Object.entries(catalogue)) {
+        if (
+          typeof value === "string" &&
+          (key.startsWith("gh.") || key.startsWith("modal."))
+        ) {
+          expect(value, `${code}: ${key}`).not.toContain("github.com/");
+        }
+      }
+    }
+  });
+
+  it("gh.subFlow and modal.flowCodeHint receive the URL as {url}", () => {
+    for (const [code, catalogue] of Object.entries(catalogues)) {
+      expect(catalogue["gh.subFlow"], code).toContain("{url}");
+      expect(catalogue["modal.flowCodeHint"], code).toContain("{url}");
+      expect(catalogue["gh.copiedStatus"], code).toContain("{url}");
+    }
+    expect(
+      t("gh.subFlow", { url: "github.com/login/device" }),
+    ).toContain("github.com/login/device");
+    expect(t("gh.subFlow")).toContain("{url}");
+  });
+
+  it("the corrected hints no longer claim that nothing is opened", () => {
+    // Contract 9: the link now opens the browser, so the old sentence
+    // would be false.
+    expect(en["gh.hintFlow"]).not.toContain("Nothing is opened");
+    expect(en["modal.flowStep2"]).not.toContain("nothing is opened");
+  });
+
+  it("Session ended names the previous app registration; the copy keys exist", () => {
+    expect(en["gh.sessionEndedBody"]).toContain("previous app registration");
+    for (const [code, catalogue] of Object.entries(catalogues)) {
+      expect(catalogue["gh.copy"], code).toBeTruthy();
+      expect(catalogue["gh.copied"], code).toBeTruthy();
+      expect(catalogue["gh.copyFailed"], code).toBeTruthy();
+      expect(catalogue["gh.manageLink"], code).not.toContain("github.com/");
+    }
+  });
+});

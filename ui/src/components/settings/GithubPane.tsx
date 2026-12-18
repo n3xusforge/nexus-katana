@@ -1,9 +1,14 @@
 import { useT, type TFunc } from "../../i18n";
 import PaneHeader from "./PaneHeader";
+import { useGithubAuth } from "./use-github-auth";
+import GithubLink from "./GithubLink";
+import CopyCodeButton from "./CopyCodeButton";
 import {
   GITHUB_APP_INSTALL_URL,
-  useGithubAuth,
-} from "./use-github-auth";
+  GITHUB_DEVICE_LOGIN_URL,
+  GITHUB_INSTALLATIONS_URL,
+  displayUrl,
+} from "../../lib/github-links";
 import { fetchGithubRepos, type ApiFailure } from "../../lib/api";
 import { toFailure } from "../../lib/stores";
 import { useSignal } from "@preact/signals";
@@ -57,12 +62,6 @@ function headerSubKey(
   }
 }
 
-/** The verification URI DISPLAYED without its scheme (mockup 02:
- *  "github.com/login/device") — the href stays the exact URL received. */
-function displayUri(uri: string): string {
-  return uri.replace(/^https?:\/\//, "");
-}
-
 export default function GithubPane() {
   const t = useT();
   const auth = useGithubAuth();
@@ -113,7 +112,14 @@ export default function GithubPane() {
 
   return (
     <>
-      <PaneHeader title={t("set.nav.github")} sub={t(headerSubKey(view))} />
+      <PaneHeader
+        title={t("set.nav.github")}
+        sub={
+          view === "flow" && active
+            ? t("gh.subFlow", { url: displayUrl(active.verificationUri) })
+            : t(headerSubKey(view))
+        }
+      />
 
       <div class="settings-card">
         {view === "checking" && (
@@ -137,12 +143,18 @@ export default function GithubPane() {
               </div>
               <p class="settings-state-sub">
                 {t("gh.openPrefix")}{" "}
-                <a href={active.verificationUri} target="_blank" rel="noreferrer">
-                  {displayUri(active.verificationUri)}
-                </a>{" "}
+                <GithubLink href={active.verificationUri}>
+                  {displayUrl(active.verificationUri)}
+                </GithubLink>{" "}
                 {t("gh.openSuffix")}
               </p>
-              <code class="mono settings-flow-code-lg">{active.userCode}</code>
+              <div class="code-row">
+                <code class="mono settings-flow-code-lg">{active.userCode}</code>
+                <CopyCodeButton
+                  code={active.userCode}
+                  url={displayUrl(active.verificationUri)}
+                />
+              </div>
               <p class="settings-state-sub">{t("gh.waitingAuth")}</p>
             </div>
             <button type="button" class="settings-btn" onClick={auth.cancelFlow}>
@@ -165,14 +177,9 @@ export default function GithubPane() {
               </p>
             </div>
             <div class="settings-side-actions">
-              <a
-                class="settings-btn primary"
-                href={GITHUB_APP_INSTALL_URL}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <GithubLink class="settings-btn primary" href={GITHUB_APP_INSTALL_URL}>
                 {t("gh.install")}
-              </a>
+              </GithubLink>
               <button
                 type="button"
                 class="settings-btn"
@@ -293,7 +300,7 @@ export default function GithubPane() {
         {view === "not-connected" && !auth.sessionEnded && (
           <p class="settings-hint" style="margin: 0.75rem 0 0">
             {t("gh.hintConnect1")}
-            <code class="mono">github.com/login/device</code>
+            <code class="mono">{displayUrl(GITHUB_DEVICE_LOGIN_URL)}</code>
             {t("gh.hintConnect2")}
             <strong style="color: var(--text-secondary)">
               {t("gh.readOnlyVerb")}
@@ -309,9 +316,9 @@ export default function GithubPane() {
           <div class="settings-card-foot">
             <p class="settings-hint">
               {t("gh.hintInstallFoot1")}
-              <a href={GITHUB_APP_INSTALL_URL} target="_blank" rel="noreferrer">
-                github.com/apps/nexus-katana/installations/new
-              </a>
+              <GithubLink href={GITHUB_APP_INSTALL_URL}>
+                {displayUrl(GITHUB_APP_INSTALL_URL)}
+              </GithubLink>
               {t("gh.hintInstallFoot2")}
             </p>
           </div>
@@ -321,13 +328,9 @@ export default function GithubPane() {
           <div class="settings-card-foot">
             <p class="settings-hint">
               {t("gh.hintManageFoot1")}
-              <a
-                href="https://github.com/settings/installations"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Settings → Installed GitHub Apps
-              </a>
+              <GithubLink href={GITHUB_INSTALLATIONS_URL}>
+                {t("gh.manageLink")}
+              </GithubLink>
               {t("gh.hintManageFoot2")}
               <strong style="color: var(--text-secondary)">
                 {t("gh.notConnected")}

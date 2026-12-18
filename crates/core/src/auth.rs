@@ -75,7 +75,10 @@
 //!   ([`GithubAuth::refresh_now`], test
 //!   `refresh_rotation_persists_new_bundle_before_use`);
 //! - `bad_refresh_token` ⇒ **purge** + [`RefreshOutcome::Reauthorize`]
-//!   (the UI reconnect card); no loop retry is armed.
+//!   (the UI reconnect card); no loop retry is armed. SPEC-064:
+//!   `incorrect_client_credentials` and `invalid_client` (a bundle
+//!   issued by a PREVIOUS App registration) get the SAME purge +
+//!   reauthorization; any other refresh code is [`AuthError::Refresh`].
 //!
 //! ## Use in the git process (SPEC-008/014, unchanged)
 //!
@@ -181,6 +184,14 @@ pub enum AuthError {
     /// raw code is quoted, without values.
     #[error("github device flow: {0}")]
     Protocol(String),
+    /// SPEC-064 — a REFRESH grant refused with a code that is neither a
+    /// session end (`bad_refresh_token`) nor a reauthorization
+    /// (`incorrect_client_credentials`, `invalid_client`, both purged):
+    /// the code is quoted. The API renders it as "github refresh
+    /// rejected the request: {code}" — NEVER the "device flow" wording
+    /// (the wrong-flow message of SPEC-009/022).
+    #[error("github refresh: {0}")]
+    Refresh(String),
 }
 
 // ---------------------------------------------------------------------------
@@ -501,9 +512,10 @@ pub enum AccessToken {
     /// The old non-JSON OAuth token was purged at load —
     /// the caller announces the migration then answers `not_authorized`.
     LegacyRemoved,
-    /// Unknown bundle (`v` ≠ 1) purged, or `bad_refresh_token`: store
-    /// purged, reconnection is the only way out (`github_reauthorize`
-    /// to the UI). No retry is armed.
+    /// Unknown bundle (`v` ≠ 1) purged, or `bad_refresh_token` /
+    /// `incorrect_client_credentials` / `invalid_client`: store purged,
+    /// reconnection is the only way out (`github_reauthorize` to the
+    /// UI). No retry is armed.
     Reauthorize,
 }
 
@@ -614,13 +626,20 @@ impl GithubAuth {
                 store_bundle(&*self.store, &renewed)?;
                 Ok(RefreshOutcome::Retry(renewed))
             }
-            TokenPoll::Other(code) if code == "bad_refresh_token" => {
-                // Session over (six months without use, revocation):
-                // purge + reconnection signal, NO retry armed.
+            TokenPoll::Other(code)
+                if code == "bad_refresh_token"
+                    || code == "incorrect_client_credentials"
+                    || code == "invalid_client" =>
+            {
+                // Session over (six months without use, revocation), OR
+                // the bundle was issued by a PREVIOUS App registration
+                // (`incorrect_client_credentials` / `invalid_client`):
+                // exactly the same outcome — purge + reconnection signal,
+                // NO retry armed (SPEC-064 contract 7).
                 purge_bundle(&*self.store)?;
                 Ok(RefreshOutcome::Reauthorize)
             }
-            TokenPoll::Other(code) => Err(AuthError::Protocol(code)),
+            TokenPoll::Other(code) => Err(AuthError::Refresh(code)),
             TokenPoll::Pending | TokenPoll::SlowDown { .. } => Err(AuthError::Protocol(
                 "unexpected authorization_pending on a refresh grant".to_string(),
             )),
@@ -1776,6 +1795,70 @@ mod tests {
             AccessToken::Absent
         );
         assert_eq!(stub.token_posts().len(), 1, "still a single POST");
+    }
+
+    // -- SPEC-064: the refresh tells the truth ------------------------------
+
+    #[test]
+    fn a_bundle_from_a_previous_app_registration_is_purged_like_a_session_end() {
+        // Contract 7: `incorrect_client_credentials` and `invalid_client`
+        // are handled EXACTLY like `bad_refresh_token` — purge + the
+        // reauthorization signal, no retry armed.
+        for code in ["incorrect_client_credentials", "invalid_client"] {
+            let stub = Stub::spawn();
+            let store = Arc::new(MemoryTokenStore::new());
+            store.set(&stale_bundle().serialize()).unwrap();
+            let auth = auth_with(&store);
+            let body = format!(r#"{{"error":"{code}"}}"#);
+            stub.script(&[body.as_str()]);
+
+            assert_eq!(
+                auth.access_token(&stub.base, 2_000)
+                    .expect("no network error"),
+                AccessToken::Reauthorize,
+                "{code}: reauthorization, not an error"
+            );
+            assert_eq!(store.get().unwrap(), None, "{code}: the bundle is purged");
+            assert_eq!(stub.token_posts().len(), 1, "{code}: one POST, no loop");
+            assert_eq!(
+                auth.access_token(&stub.base, 2_000).unwrap(),
+                AccessToken::Absent,
+                "{code}: the next call finds an empty store"
+            );
+            assert_eq!(stub.token_posts().len(), 1, "{code}: still one POST");
+        }
+    }
+
+    #[test]
+    fn any_other_refresh_code_is_a_refresh_error_never_a_device_flow_one() {
+        // Contract 7: every other refresh code becomes
+        // `AuthError::Refresh` (the API renders "github refresh rejected
+        // the request: …"), and the store is NOT purged.
+        let stub = Stub::spawn();
+        let store = Arc::new(MemoryTokenStore::new());
+        store.set(&stale_bundle().serialize()).unwrap();
+        let auth = auth_with(&store);
+        stub.script(&[r#"{"error":"server_error"}"#]);
+
+        let error = auth
+            .access_token(&stub.base, 2_000)
+            .expect_err("a non-purged refresh code is an explicit error");
+        assert!(
+            matches!(&error, AuthError::Refresh(code) if code == "server_error"),
+            "AuthError::Refresh(server_error): {error:?}"
+        );
+        assert!(
+            error.to_string().contains("refresh"),
+            "the refresh wording: {error}"
+        );
+        assert!(
+            !error.to_string().contains("device flow"),
+            "never the device-flow wording on a refresh: {error}"
+        );
+        assert!(
+            store.get().unwrap().is_some(),
+            "a non-purged code keeps the bundle"
+        );
     }
 
     // -- credential_env: never the token in argv -----------------------------
