@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  nexus-katana — tray glyph (SPEC-040).
+
+  Derived from the single artwork source `nexus-katana.svg` (same outline
+  of both slashes, same colors #34d399 / #a78bfa, same low-opacity halo)
+  with ONE contractual difference: the dark tile is removed — SNI icons
+  (StatusNotifierItem) are bare, not app tiles (validated mockup
+  .dev/specs/assets/spec-40/, "katana WITHOUT tile"). Transparent
+  background.
+
+  Square viewBox cropped on the glyph: content measured by trim
+  (ImageMagick, 1024 render) x[178..874] y[142..916], ~4% margin on each
+  side (SNI hosts draw the pixmap at its own size, a glyph glued to the
+  edges looks squashed). The outline stays in the source's 1024
+  coordinates: any future review of the SPEC-039 artwork propagates here
+  by copying the same <g> without the <rect>.
+
+  Export (from the repository root) — same chain as the hicolor set:
+    rsvg-convert -w 24 -h 24 packaging/icons/nexus-katana-tray.svg \
+      -o packaging/icons/tray/nexus-katana-tray-24.png
+    rsvg-convert -w 32 -h 32 packaging/icons/nexus-katana-tray.svg \
+      -o packaging/icons/tray/nexus-katana-tray-32.png
+
+  Both PNGs are embedded in the CLI binary via `include_bytes!`
+  (crates/cli/src/tray.rs) and decoded to ARGB32 at tray startup.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="108 111 836 836">
+  <!-- Left slash (green) — outline identical to nexus-katana.svg. -->
+  <g>
+    <path d="M 204 866 C 234 640 330 368 608 168 C 390 320 420 610 204 866 Z"
+          fill="none" stroke="#34d399" stroke-width="52"
+          stroke-linejoin="round" opacity="0.14"/>
+    <path d="M 204 866 C 234 640 330 368 608 168 C 390 320 420 610 204 866 Z"
+          fill="none" stroke="#34d399" stroke-width="24"
+          stroke-linejoin="round" opacity="0.16"/>
+    <path d="M 204 866 C 234 640 330 368 608 168 C 390 320 420 610 204 866 Z"
+          fill="#34d399"/>
+  </g>
+
+  <!-- Right slash (purple), longer and more upright. -->
+  <g>
+    <path d="M 444 890 C 486 630 592 372 848 176 C 700 336 664 656 444 890 Z"
+          fill="none" stroke="#a78bfa" stroke-width="52"
+          stroke-linejoin="round" opacity="0.14"/>
+    <path d="M 444 890 C 486 630 592 372 848 176 C 700 336 664 656 444 890 Z"
+          fill="none" stroke="#a78bfa" stroke-width="24"
+          stroke-linejoin="round" opacity="0.16"/>
+    <path d="M 444 890 C 486 630 592 372 848 176 C 700 336 664 656 444 890 Z"
+          fill="#a78bfa"/>
+  </g>
+</svg>

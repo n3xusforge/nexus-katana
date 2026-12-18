@@ -1,0 +1,441 @@
+/* SPEC-006 — legacy shell layout copied verbatim (rail, topbar, content).
+   SPEC-044 — the footer leaves the shell: the `.footer` rule is removed. */
+/* Layout — "future night" shell: vertical rail + title bar */
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Vertical icon rail (desktop). Gathers the existing actions: it creates
+   no new feature. Mobile (≤640px): becomes a sticky horizontal
+   top bar (see media query below). */
+.rail {
+  flex-shrink: 0;
+  width: 3.5rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.75rem 0;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  z-index: 100;
+}
+
+.rail-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--accent);
+  font-size: 1.15rem;
+}
+
+.rail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.rail-btn:hover:not(:disabled) {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+.rail-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rail-btn[aria-current="page"] {
+  background-color: var(--bg-elevated);
+  color: var(--accent);
+  border-color: var(--border-hover);
+}
+
+.rail-btn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.rail-spacer {
+  flex: 1;
+}
+
+/* SPEC-054 — the rail "update" button (between the spacer and
+   Settings; boards 01-03): .rail-btn pattern + corner badge dot.
+   The ACCENT dot (var(--accent)) marks the actionable update of
+   self-updatable channels (board 01); the ORANGE dot (var(--orange))
+   marks the PASSIVE PERMANENT badge of OS-managed channels (pacman —
+   board 03): same place, same glyph, distinct tone. */
+.rail-update {
+  position: relative;
+}
+
+.rail-update-dot {
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background-color: var(--accent);
+  pointer-events: none;
+}
+
+.rail-update-dot--external {
+  background-color: var(--orange);
+}
+
+/* "Restart to install" state: the ⏻ icon IN ACCENT (board 02,
+   state 3 — the only rail icon in this colour, at the only install click). */
+.rail-update--accent {
+  color: var(--accent);
+}
+
+/* "Download" state: INDETERMINATE progress ring (board 02,
+   state 2 — an arc rotating around the glyph, no percentage). */
+.rail-update-ring {
+  position: absolute;
+  inset: -0.15rem;
+  width: auto;
+  height: auto;
+  animation: rail-update-spin 1.2s linear infinite;
+  pointer-events: none;
+}
+
+.rail-update-ring circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  /* An arc (~40 % of the r=10.5 circle, circumference ≈ 66): the indeterminate. */
+  stroke-dasharray: 26 40;
+}
+
+@keyframes rail-update-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Reduced motion: the ring stays VISIBLE (non-actionable state)
+     but fixed — the arc in the top position (board 02). */
+  .rail-update-ring {
+    animation: none;
+    transform: rotate(45deg);
+  }
+}
+
+/* Main column: sticky title bar + content. */
+.app-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1.25rem;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.breadcrumb {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.breadcrumb .crumb-sep {
+  margin: 0 0.35rem;
+}
+
+.breadcrumb .crumb-current {
+  color: var(--text-primary);
+}
+
+.topbar-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Fluid layout (specs/REDESIGN-1a): the content stretches over the whole viewport
+   (padding only) — no more global cap; each grid tightens its columns via
+   a per-column `minmax`, never via a max width on the container.
+   SPEC-044 — shell without a foot: the `min-height: calc(100vh - 120px)`
+   inherited from SPEC-006 (topbar + footer, never explained) is REMOVED, not
+   replaced by another constant. The filling is already the job of
+   `flex: 1`: `.app { min-height: 100vh }` stretches `.app-body` (align-items
+   stretch) and `.app-content` takes the exact remaining space — a short page
+   filled down to the bottom border, no empty band. Any floor constant would
+   be either redundant with `flex: 1` (large widths, actual top =
+   topbar 3.1rem + scan slot 30px), or harmful: under 640px the
+   top grows (horizontal rail + tight topbar), a floor calibrated on
+   large widths would exceed the remaining space there and create a
+   scrolling ghost band. The result (no band, no double
+   scrollbar) is proven in a manual pass at 1440 / 980 / 360 and under
+   desktop — the desktop rule `min-height: 0; overflow-y: auto`
+   (SPEC-030, below) stays byte for byte. */
+.app-content {
+  flex: 1;
+  width: 100%;
+  padding: 2rem 1.5rem;
+}
+
+/* Section titles "// Title" (typographic signature of the theme). */
+.section-slash {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+}
+
+.section-slash-prefix {
+  color: var(--text-muted);
+}
+
+.section-slash-text {
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Discreet "(N)" counter after the section name (e.g. // Projects (30)):
+   secondary to the name — same mono, muted tone, reduced size/weight. */
+.section-slash-count {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+/* ================================================================
+   SPEC-028 — THE integrated title bar (Tauri desktop, web unchanged)
+   ----------------------------------------------------------------
+   1. The topbar becomes the drag area: attribute
+      data-tauri-drag-region="deep" set on <header class="topbar">
+      (rendered only under Tauri, AppShell). The "deep" mode drags
+      from the breadcrumb and the empty space; clickable elements —
+      buttons, selects, switch — block the
+      drag by themselves (script injected by tauri 2.13). The
+      double-click on this area toggles maximised via
+      internal_toggle_maximize (already covered by core:default).
+      No CSS is needed for the drag — the cursor stays
+      the standard arrow, like a native title bar.
+   2. Separator + group of 3 buttons AFTER .topbar-controls in the
+      DOM (= tab order after the dashboard controls).
+      0 px of height added: the buttons are 1.9rem, like the
+      height of the existing controls, centred in the topbar.
+   3. No hardcoded colour: only tokens.
+      The focus has NOTHING to add: global :focus-visible (base.css,
+      2px --accent, offset 2px) applies to the .win-btn.
+   ================================================================ */
+
+.win-sep {
+  flex: none;
+  width: 1px;
+  height: 1.4rem;
+  background: var(--border);
+}
+
+.win-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-radius: var(--radius-sm);
+}
+.win-btn svg { width: 0.85rem; height: 0.85rem; }
+
+.win-btn:hover {
+  /* light veil 10%: 1.26:1 against --bg-surface (measured WCAG) —
+     the initial --bg-elevated option is rejected: 1.04:1, invisible */
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  color: var(--text-primary);
+}
+.win-btn:active {
+  /* veil 16%: 1.52:1 — distinct from hover (the --bg-inset option is
+     rejected: 1.02:1, invisible) */
+  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  color: var(--text-primary);
+}
+
+/* Close hover: red token background, dark icon (contract 3) —
+   6.8:1 against --bg-surface. */
+.win-btn-close:hover { background: var(--red); color: var(--bg-base); }
+.win-btn-close:active { background: color-mix(in srgb, var(--red) 80%, var(--bg-base)); color: var(--bg-base); }
+
+/* Resize areas (contract 5): a single full-screen container that
+   lets EVERYTHING through (pointer-events none), eight invisible
+   areas that capture (pointer-events auto) — edges 5px, corners
+   14px (enforceable amendment: a 5px corner is nearly unreachable).
+   The area → direction mapping is 1:1 via data-dir (WindowEdges);
+   without these areas, an undecorated window can no longer be resized at
+   all under Linux (tauri#16266). */
+.window-edges {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+.window-edge {
+  position: absolute;
+  pointer-events: auto;
+}
+.window-edge[data-dir="North"]     { top: 0; left: 14px; right: 14px; height: 5px; cursor: n-resize; }
+.window-edge[data-dir="South"]     { bottom: 0; left: 14px; right: 14px; height: 5px; cursor: s-resize; }
+.window-edge[data-dir="West"]      { left: 0; top: 14px; bottom: 14px; width: 5px; cursor: w-resize; }
+.window-edge[data-dir="East"]      { right: 0; top: 14px; bottom: 14px; width: 5px; cursor: e-resize; }
+.window-edge[data-dir="NorthWest"] { top: 0; left: 0; width: 14px; height: 14px; cursor: nw-resize; }
+.window-edge[data-dir="NorthEast"] { top: 0; right: 0; width: 14px; height: 14px; cursor: ne-resize; }
+.window-edge[data-dir="SouthWest"] { bottom: 0; left: 0; width: 14px; height: 14px; cursor: sw-resize; }
+.window-edge[data-dir="SouthEast"] { bottom: 0; right: 0; width: 14px; height: 14px; cursor: se-resize; }
+
+/* macOS only (contract 2 of the decision): the shell sets
+   .desktop-macos on <body> when isTauriDesktop() && UA macOS.
+   The custom buttons are NOT rendered there; two removals clear
+   the native lights (~80 px wide, ~32 px high): the topbar moves
+   left (5rem) and the rail lowers its logo below the lights
+   (padding-top 2.5rem) — otherwise the logo diamond passes behind the
+   lights (checked on board 05, first pass). */
+.desktop-macos .topbar { padding-left: 5rem; }
+.desktop-macos .rail { padding-top: 2.5rem; }
+.desktop-macos .win-sep,
+.desktop-macos .win-buttons { display: none; }
+
+/* 960 rule (contract 6) — GATE: under .desktop-app only (set by
+   the shell when isTauriDesktop()) — the web does not change by a pixel.
+   Deterministic order of sacrifice:
+   (a) the breadcrumb truncates FIRST (ellipsis, min-width 0);
+   (b) then the interval selector tightens down to 4.5rem;
+   the rest — separator, window buttons, period, Refresh,
+   Auto switch — keeps its intrinsic width (flex: none).
+   Measured arithmetic (16px root, the app's real scale):
+   dashboard worst case = 750px incompressible + crumb 117px = 867px
+   ≤ 920px available at 960: nothing truncates in the real states,
+   the rule is a safety net (defence in depth). */
+.desktop-app .breadcrumb {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.desktop-app .win-sep, .desktop-app .win-buttons, .desktop-app .period-selector,
+.desktop-app .refresh-btn, .desktop-app .auto-refresh-toggle { flex: none; }
+.desktop-app .auto-refresh-interval { flex-shrink: 1; min-width: 4.5rem; }
+
+/* Desktop only: the engine scrollbar goes from 6 to 12px so
+   the East handle (5px) does not capture the whole thumb (the scrollbar
+   lives at the right edge of the window). Accepted, stated in contract 5; the web
+   keeps 6px (base.css, unchanged). */
+.desktop-app ::-webkit-scrollbar { width: 12px; }
+
+/* ================================================================
+   SPEC-030 — THE SCROLLING PORT (the desktop scrollbar no longer
+   crosses the title bar; the web does not move by a pixel)
+   ----------------------------------------------------------------
+   The defect: desktop scrolling was the DOCUMENT's —
+   no height on html/body (no height chain),
+   `.app { min-height: 100vh }`, the sticky topbar only
+   stayed stuck: the scrollbar started at the top of the window and
+   crossed the title bar (6px: the 12px rule of SPEC-028
+   above does not reach the document scrollbar, `html` not being
+   a descendant of `body`).
+
+   The fix is CSS ONLY, zero DOM change (no wrapper)
+   : the height chain `html → body → (#app) → .app →
+   .app-content` makes the content area THE scrolling port —
+   the scrollbar starts under the topbar and under the scan
+   strip (constant 30px slot, SPEC-024, outside the port) and lives at the right edge
+   of the window; the footer leaves the scrolling flow (the port
+   takes the remaining height via the existing `flex: 1` of
+   `.app-content` + `min-height: 0` below) and stays permanently
+   visible — accepted consequence (decision 2 of the spec): the
+   content disappears at the top border of the foot instead of passing
+   under it; the web, itself, keeps scrolling the foot with the
+   document.
+   (SPEC-044 — amendment: the foot is REMOVED, decision 2 of
+   SPEC-030 is moot and accepted; the desktop scrolling port
+   grows by the foot's height, that is the goal. The history
+   above describes the SPEC-030 state, not today's.)
+
+   FLAGGED AMENDMENT (enforceable against the board review) — the
+   right selector is `body.desktop-app`, NOT `.desktop-app body`:
+   the class is set ON `<body>` by the shell (AppShell:
+   `document.body.classList.add("desktop-app")`), a
+   `.desktop-app body` selector would NEVER match (body is not
+   a descendant of itself) — as written in the initial decision,
+   the fix would have been a complete no-op.
+
+   FLAGGED AMENDMENT (enforceable against the board review) — the
+   `#app` link: no height exists on `#app` (index.html
+   does not style it, no `#app` selector elsewhere). Without it,
+   `.app { height: 100% }` lands on a `height: auto` parent,
+   `.app` keeps its content's height and `overflow: hidden`
+   cuts the content without ANY scrollbar (reproduced on a
+   headless Chrome probe during mockup preparation).
+
+   No new scrollbar rule: the 12px rule of SPEC-028
+   above now covers the port (a descendant of
+   `body.desktop-app`) where it did not reach the document
+   scrollbar; the web keeps 6px (base.css). The existing
+   `position: sticky` (`.topbar`, `.rail`) become harmless no-ops
+   under desktop (their container no longer scrolls) — nothing to remove;
+   the stickies internal to the content (`.settings-nav`, SPEC-021)
+   now stick to the port, same behaviour as today at the
+   document level (the sticky follows the closest scrolling ancestor).
+   After the spec, the back-to-top on desktop navigation comes
+   from the DOM: each route renders its own AppShell, the
+   `.app-content` port is recreated at every route change and its
+   `scrollTop` starts at 0 (frozen by the scroll-port.test.tsx test);
+   the router's `scrollTo(0, 0)` (push only, preact-iso)
+   becomes a harmless no-op on desktop and keeps serving
+   the web. The real geometry (thumb starts under the topbar, 12
+   px, thumb catchable right of the East handle at 960px) is
+   NOT proven here: happy-dom does not compute layout —
+   it remains carried by the spec's manual desktop + browser
+   pass (same posture as SPEC-027/028).
+   ================================================================ */
+
+body.desktop-app { height: 100%; overflow: hidden; }
+body.desktop-app #app { height: 100%; }
+body.desktop-app .app { height: 100%; }
+body.desktop-app .app-content { min-height: 0; overflow-y: auto; }

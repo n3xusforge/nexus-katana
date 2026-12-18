@@ -1,0 +1,266 @@
+{
+  "meta": {
+    "fixture": "roadmap-shapes",
+    "window": "1",
+    "capturedAt": "2026-12-14T07:48:55.311Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "5be54829a442dd5a43ba91cb4ab691365950810291a8be2edcaaf462665a657c",
+    "projects": [
+      {
+        "name": "roadmap-shapes · sections",
+        "legacyId": "project_1"
+      },
+      {
+        "name": "roadmap-shapes · brut",
+        "legacyId": "project_2"
+      },
+      {
+        "name": "roadmap-shapes · [X] majuscules",
+        "legacyId": "project_3"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 0,
+          "codeLines": 0,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 0
+        },
+        "projects": [
+          {
+            "id": "roadmap-shapes · sections",
+            "name": "roadmap-shapes · sections",
+            "path": "{{FIXTURES}}/roadmap-shapes",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 0,
+            "codeLines": 0,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 0,
+            "roadmap": {
+              "completionPercent": 75,
+              "doneTasks": 3,
+              "totalTasks": 4,
+              "rawContent": false
+            }
+          },
+          {
+            "id": "roadmap-shapes · brut",
+            "name": "roadmap-shapes · brut",
+            "path": "{{FIXTURES}}/roadmap-shapes",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 0,
+            "codeLines": 0,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 0,
+            "roadmap": {
+              "completionPercent": 0,
+              "doneTasks": 0,
+              "totalTasks": 0,
+              "rawContent": true
+            }
+          },
+          {
+            "id": "roadmap-shapes · [X] majuscules",
+            "name": "roadmap-shapes · [X] majuscules",
+            "path": "{{FIXTURES}}/roadmap-shapes",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 0,
+            "codeLines": 0,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 0,
+            "roadmap": {
+              "completionPercent": 0,
+              "doneTasks": 0,
+              "totalTasks": 0,
+              "rawContent": true
+            }
+          }
+        ],
+        "days": 1
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": 1,
+        "daily": [
+          {
+            "date": 0,
+            "added": 0,
+            "deleted": 0,
+            "commits": 0
+          }
+        ]
+      }
+    },
+    "loc:roadmap-shapes · sections": {
+      "ok": true,
+      "data": {
+        "project_id": "roadmap-shapes · sections",
+        "days": 1,
+        "history": [
+          {
+            "date": 0,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:roadmap-shapes · sections": {
+      "ok": true,
+      "data": {
+        "project_id": "roadmap-shapes · sections",
+        "days": 1,
+        "commits": [],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:roadmap-shapes · brut": {
+      "ok": true,
+      "data": {
+        "project_id": "roadmap-shapes · brut",
+        "days": 1,
+        "history": [
+          {
+            "date": 0,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:roadmap-shapes · brut": {
+      "ok": true,
+      "data": {
+        "project_id": "roadmap-shapes · brut",
+        "days": 1,
+        "commits": [],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:roadmap-shapes · [X] majuscules": {
+      "ok": true,
+      "data": {
+        "project_id": "roadmap-shapes · [X] majuscules",
+        "days": 1,
+        "history": [
+          {
+            "date": 0,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:roadmap-shapes · [X] majuscules": {
+      "ok": true,
+      "data": {
+        "project_id": "roadmap-shapes · [X] majuscules",
+        "days": 1,
+        "commits": [],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    }
+  }
+}

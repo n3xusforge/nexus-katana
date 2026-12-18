@@ -1,0 +1,2215 @@
+/* SPEC-006 — legacy components copied verbatim (cards, tables, charts, modal, filters). */
+/* Dashboard */
+
+/* // Overview cards: only .stat-added / .stat-deleted (below) stay
+   shared with the project cards / tables. The old .dashboard-totals
+   / .stat / .stat-value / .stat-label block was replaced by .overview-* . */
+.stat-added {
+  color: var(--green);
+}
+.stat-deleted {
+  color: var(--red);
+}
+
+/* // Overview — big-number cards (specs/REDESIGN-1a/1c). Fluid grid
+   capped at 5 columns (the 5th is the Composition card); responsive
+   5 → 3 → 2 → 1 through the media queries below. */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.overview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem 1.25rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.overview-card-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Color chip: decorative (the color is redundant with the label and
+   the visual's aria-label). */
+.overview-card-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.overview-card-value {
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.overview-card-value.added {
+  color: var(--green);
+}
+
+.overview-card-value.deleted {
+  color: var(--red);
+}
+
+.overview-card-value.commits {
+  color: var(--orange);
+}
+
+.overview-card-viz {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.overview-card-foot {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sparkline — discreet vertical bars, proportional height. The bars
+   share the width; the height is set inline (token-driven). */
+.sparkline {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 100%;
+  height: 2.5rem;
+}
+
+.spark-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  /* Past bars dimmed; the current bar (.spark-bar-current) goes back to
+     full opacity + halo (REDESIGN-1d). */
+  opacity: 0.55;
+  /* Fluid growth: the height (inline style) and opacity fade instead of
+     jumping when values change (auto-refresh 2i). Pure CSS — the
+     bars are reused across renders (stable keys). Disabled under
+     prefers-reduced-motion by the global rule (transition-duration 0.01ms). */
+  transition: height 0.3s ease-out, opacity 0.3s ease-out;
+}
+
+/* Current bar (last of the series) — full opacity + static halo of its
+   own color. The halo uses `currentColor`: the token color is
+   exposed as `color` by the component, no literal hex here. Static →
+   prefers-reduced-motion friendly. */
+.spark-bar-current {
+  opacity: 1;
+  box-shadow: 0 0 6px currentColor;
+}
+
+/* `// Projects` table (specs/REDESIGN-1b) — replaces the card grid.
+   Fluid CSS grid (no <table>, every row is a whole <a>): the
+   columns are distributed in `minmax`/`auto` and the grid stretches over the
+   whole viewport (fluid layout REDESIGN-1a). role=table/row/cell for accessibility
+   (rows are keyboard-navigable links). */
+
+/* Projects section header (SPEC-057): "//" title + filter
+   tool — the sort meta is removed; the tool is the LAST child,
+   `space-between` pins it to the row's right edge. */
+.projects-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* "// Projects" grid filter (SPEC-048, board 01) — mirror of
+   `.settings-filter` (inset, border, radius-md, magnifier + bare input), set
+   INSIDE the header row as the LAST child: `space-between` pins it
+   to the row's RIGHT EDGE, aligned with the grid (SPEC-057 — the sort
+   meta that used to sit on the right is removed). SPEC-051: the box is
+   no longer permanent — it exists ONLY unfolded (clicking the
+   magnifier button `.projects-filter-toggle` brings it, with auto focus); same
+   tokens, same filtering semantics. When open the right edge is
+   FROZEN (last child) and the box expands TOWARD THE LEFT. */
+.projects-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  padding: 0.4375rem 0.625rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  /* Board width (~24 rem); on a too-narrow row it
+     goes UNDER the title (`.projects-section-head` wrap). */
+  flex: 0 1 24rem;
+  min-width: 0;
+  align-self: center;
+}
+
+.projects-filter svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex: none;
+}
+
+.projects-filter .filter-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+/* Bare field focus: the focus indication is the container's border
+   switching to the accent (SPEC-048, board 01) — not the offset ring of
+   the global :focus-visible (base.css), which drew a second
+   purple rectangle inside the already-bordered box. :focus-within keeps
+   the indication visible while typing (keyboard included). */
+.projects-filter .filter-input:focus-visible {
+  outline: none;
+}
+
+.projects-filter:focus-within {
+  border-color: var(--accent);
+}
+
+/* No-result state (SPEC-048, board 02): the grid makes room for the
+   message, full width (under the column header) — rendered
+   discreet/italic like the Settings reference. */
+.projects-filter-row {
+  grid-column: 1 / -1;
+  display: block;
+}
+
+.projects-filter-none {
+  display: block;
+  margin: 0;
+  padding: 0.9rem 0.75rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.projects-table {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+}
+
+.projects-head,
+.projects-body,
+.projects-total {
+  display: grid;
+  grid-template-columns:
+    minmax(11rem, 2.1fr)
+    minmax(5.25rem, 0.95fr)
+    minmax(7.25rem, 1.55fr)
+    minmax(5.25rem, 0.95fr)
+    minmax(5.25rem, 0.95fr)
+    minmax(4.75rem, 0.85fr)
+    minmax(8.75rem, 1.7fr);
+  align-items: center;
+}
+
+/* Headers: uppercase in --font-mono (theme signature). */
+.projects-head {
+  background-color: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.projects-head-cell {
+  padding: 0.6rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.projects-head-num {
+  text-align: right;
+}
+
+.projects-body {
+  min-width: 0;
+}
+
+/* Project row: the whole link is clickable → detail page. Visible focus (M7). */
+.project-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  transition: background-color 0.15s;
+}
+
+.projects-body > .project-row:last-child {
+  border-bottom: none;
+}
+
+.project-row:hover {
+  background-color: var(--bg-elevated);
+}
+
+.project-row[data-available="false"] {
+  opacity: 0.5;
+}
+
+.project-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.project-cell-num {
+  justify-content: flex-end;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.project-cell-code {
+  min-width: 5.5rem;
+}
+
+.project-cell-roadmap {
+  gap: 0.5rem;
+}
+
+/* Project color chip: stable derivation from the name (cf. projectDotColor).
+   Decorative — the name stays the readable key. */
+.project-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.project-name-text {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Unavailable status (N/A): discreet red chip. */
+.project-status {
+  flex-shrink: 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.status-error {
+  background-color: color-mix(in srgb, var(--red) 12%, transparent);
+  color: var(--red);
+}
+
+/* Roadmap: segmented gauge + %; "text" when the roadmap carries no numbers. */
+.project-cell-roadmap .seg-bar {
+  flex: 1 1 auto;
+  min-width: 4.5rem;
+}
+
+.project-cell-roadmap .roadmap-label {
+  margin-top: 0;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.roadmap-none,
+.cell-empty {
+  color: var(--text-muted);
+}
+
+.cell-zero {
+  color: var(--text-muted);
+}
+
+/* Totals row (footer): bold on surface background, separated from the body. */
+.projects-total {
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--border-hover);
+}
+
+.projects-total-label {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.projects-total-num {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.projects-total .project-cell {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+.projects-total .roadmap-label {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.empty-state {
+  max-width: 32rem;
+  margin: 2rem auto;
+  padding: 3rem 1.5rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty-state h2 {
+  color: var(--text-primary);
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.empty-state code {
+  color: var(--accent);
+}
+
+/* Project detail page */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--accent);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+  transition: opacity 0.15s;
+}
+
+.back-link:hover {
+  opacity: 0.8;
+}
+
+.project-header {
+  margin-bottom: 2rem;
+}
+
+.project-header .refresh-btn {
+  margin-top: 0.75rem;
+}
+
+.project-name {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+}
+
+.project-path {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+
+/* Metrics bar */
+
+/* SPEC-050: FIVE metrics — the current stock then the window's four
+   activity figures (boards 01/02); the ≤640 px threshold drops to
+   2 columns (responsive.css, board 03). */
+.metrics-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.metric-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.metric-value.added {
+  color: var(--green);
+}
+.metric-value.deleted {
+  color: var(--red);
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.25rem;
+}
+
+/* Sections */
+
+.section {
+  margin-bottom: 2rem;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.01em;
+}
+
+/* Tables */
+
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+th {
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  background-color: var(--bg-surface);
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tr:hover td {
+  background-color: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+/* Table dates: never on two lines (the wrapper scrolls) */
+.commits-table td.mono,
+.history-table td.mono {
+  white-space: nowrap;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.added {
+  color: var(--green);
+}
+.deleted {
+  color: var(--red);
+}
+
+.no-data {
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 2rem 0;
+}
+
+.not-found {
+  text-align: center;
+  padding: 4rem 1rem;
+}
+
+.not-found h1 {
+  font-size: 1.5rem;
+  color: var(--red);
+  margin-bottom: 0.5rem;
+}
+
+.not-found code {
+  color: var(--accent);
+}
+
+/* Charts */
+
+.section-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.section-header-row .section-title {
+  margin-bottom: 0;
+}
+
+.chart-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.5rem;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.chart-container {
+  height: 300px;
+  position: relative;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+}
+
+/* Chart.js: on hidpi screens (devicePixelRatio ≥ 2), one resize pass
+   can double the canvas width every round (622 → 1244 → 2488 px)
+   and the grid item (min-width: auto by default) then stretches the
+   `1fr` track and the whole page — the chart "breaks out of its frame", the
+   window scrolls horizontally. The standard clamp cuts the loop: the canvas
+   can no longer exceed its container and the ResizeObserver stabilizes.
+   Observed under dpr 2 emulation (README screenshots, SPEC-037) — hits every
+   real retina/hidpi screen. */
+.chart-container canvas,
+.dashboard-chart-container canvas {
+  max-width: 100%;
+}
+
+.chart-loading,
+.chart-error {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.chart-error {
+  color: var(--red);
+}
+
+/* Code / tests split (specs/tests-code-split.md) — switched to
+   SegmentedBar (REDESIGN-1b): the label stays, the smooth bar is removed. */
+.code-test-split {
+  margin-top: 0.75rem;
+}
+
+.code-test-label {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The dashboard's roadmap gauge is a segmented bar (SegmentedBar). */
+
+.roadmap-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+.roadmap-raw {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Roadmap — detail page */
+
+.roadmap-bar-wide {
+  height: 8px;
+  background-color: var(--bg-elevated);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.roadmap-fill-wide {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--green));
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+
+.roadmap-section {
+  margin-bottom: 1.5rem;
+}
+
+.roadmap-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.roadmap-tasks {
+  list-style: none;
+  padding: 0;
+}
+
+.roadmap-tasks li {
+  padding: 0.35rem 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.task-done {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.task-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1px solid var(--border-hover);
+  border-radius: 3px;
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  margin-top: 0.1rem;
+}
+
+.task-done .task-check {
+  background-color: color-mix(in srgb, var(--green) 15%, transparent);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.roadmap-raw-content {
+  max-height: 500px;
+  overflow-y: auto;
+  background-color: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+}
+
+.roadmap-raw-content pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  line-height: 1.6;
+}
+
+/* Refresh button */
+
+.refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  background-color: var(--bg-elevated);
+  color: var(--accent);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+
+.refresh-btn:hover:not(:disabled) {
+  background-color: var(--bg-surface);
+  border-color: var(--accent);
+}
+
+.refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Segmented spinner (specs/REDESIGN-2i): a ring of N segments spinning
+   during the scan, `SegmentedBar` signature. Each segment is a small radial
+   stroke positioned by `--seg-i`, decreasing opacity → rotation trail.
+   The rotation pivot is the parent element (`.seg-spinner`), the segments do
+   not move individually. */
+.seg-spinner {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--accent);
+  animation: seg-spin 0.8s linear infinite;
+}
+
+.seg-spinner-seg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 2px;
+  height: 50%;
+  /* Pivot at the ring's center (= segment middle): each segment is
+     rotated by i * 360/N and its tip sits flush with the ring's edge. */
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) rotate(calc(var(--seg-i) * 36deg));
+  background-color: currentColor;
+  border-radius: 1px;
+  opacity: calc(1 - var(--seg-i) / 10);
+}
+
+@keyframes seg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Status carried onto the button (end of scan, 2n): the segmented spinner no
+   longer stays in the button; the button itself briefly pulses
+   (colored halo) according to the status, then returns neutral. The animation restarts
+   on every status via `key={status}` on the island side. Color carried by
+   `currentColor` → `color` according to `data-pulse`. */
+.refresh-btn[data-pulse="ok"] {
+  color: var(--green);
+  animation: refresh-pulse 1s ease-out;
+}
+
+.refresh-btn[data-pulse="warn"] {
+  color: var(--orange);
+  animation: refresh-pulse 1s ease-out;
+}
+
+.refresh-btn[data-pulse="error"] {
+  color: var(--red);
+  animation: refresh-pulse 1s ease-out;
+}
+
+@keyframes refresh-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  30% {
+    box-shadow: 0 0 10px 2px currentColor;
+  }
+}
+
+.refresh-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.refresh-msg {
+  display: inline-block;
+  font-size: 0.8rem;
+  color: var(--green);
+  margin-left: 0.5rem;
+}
+
+.refresh-msg-warn {
+  color: var(--orange);
+}
+
+.refresh-msg-error {
+  color: var(--red);
+}
+
+/* Auto-refresh control (specs/REDESIGN-2i): on/off switch + interval
+   selector (60 s / 10 min), in the topbar next to Refresh. State persisted
+   (localStorage) via shell-state. */
+
+.auto-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.auto-refresh-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.55rem;
+  background-color: var(--bg-elevated);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.auto-refresh-toggle:hover {
+  color: var(--text-secondary);
+  border-color: var(--border-hover);
+}
+
+.auto-refresh-toggle.is-on {
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+
+.auto-refresh-switch {
+  position: relative;
+  flex: none;
+  width: 1.5rem;
+  height: 0.8rem;
+  background-color: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.auto-refresh-switch::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 1px;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background-color: var(--text-muted);
+  transform: translateY(-50%);
+  transition: transform 0.15s, background-color 0.15s;
+}
+
+.auto-refresh-toggle.is-on .auto-refresh-switch {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.auto-refresh-toggle.is-on .auto-refresh-switch::after {
+  background-color: var(--bg-base);
+  transform: translate(0.7rem, -50%);
+}
+
+.auto-refresh-interval {
+  padding: 0.3rem 0.4rem;
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+/* SPEC-027: hover extends to .filter-select — a single hover
+   rule for both families, not two. */
+.auto-refresh-interval:hover,
+.filter-select:hover {
+  border-color: var(--border-hover);
+}
+
+/* Period selector */
+
+.period-selector {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.period-btn {
+  padding: 0.3rem 0.65rem;
+  background-color: var(--bg-elevated);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.period-btn:hover {
+  color: var(--text-secondary);
+  border-color: var(--border-hover);
+}
+
+.period-active {
+  background-color: var(--accent);
+  color: var(--bg-base);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.period-active:hover {
+  color: var(--bg-base);
+}
+
+.dashboard-loading {
+  opacity: 0.7;
+  transition: opacity 0.15s;
+}
+
+/* Dashboard activity chart */
+
+.dashboard-chart-container {
+  height: 350px;
+  position: relative;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+}
+
+/* Retryable error banner, shared by DashboardView / CommitTable /
+   CommitFilters / GlobalSearch (`role="alert"` + Retry button). The
+   `.backfill-banner` name is an inheritance: it is today the generic class
+   of error banners, we KEEP it (REDESIGN-2i removed the backfill progress
+   banner, not this one — `.backfill-done/-text/-bar/-fill`, those,
+   are removed). The backfill status now lives on the Refresh button. */
+
+.backfill-banner {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.retry-btn {
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.65rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.retry-btn:hover {
+  background: var(--bg-highlight);
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+/* Segmented bar — "future night" visual signature. Discreet blocks instead
+   of a smooth bar. Token-driven (no literal color). */
+.seg-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 100%;
+}
+
+.seg-block {
+  flex: 1 1 0;
+  height: 0.6rem;
+  border-radius: 1px;
+  background-color: var(--seg-track);
+  /* Fluid fill: the color and opacity fade when a segment
+     lights up / goes off (auto-refresh 2i), instead of snapping. Pure CSS — the
+     blocks are reused across renders (stable keys). Disabled under
+     prefers-reduced-motion by the global rule (transition-duration 0.01ms). */
+  transition: background-color 0.3s ease-out, opacity 0.3s ease-out;
+}
+
+.seg-block-filled {
+  background-color: var(--seg-color, var(--accent));
+  /* Past filled segments slightly dimmed; the last filled one
+     (.seg-block-current) goes back to full opacity + halo (REDESIGN-1d). */
+  opacity: 0.7;
+}
+
+/* Last filled segment — full opacity + static halo of its own color.
+   The halo uses `currentColor`: the token color is exposed as `color`
+   by the component, no literal hex here. Static →
+   prefers-reduced-motion friendly. */
+.seg-block-current {
+  opacity: 1;
+  box-shadow: 0 0 6px currentColor;
+}
+
+/* Commit filters & search */
+
+.export-btn {
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.export-btn:hover {
+  background: var(--bg-highlight);
+  color: var(--text-primary);
+}
+
+/* SPEC-051 — CLOSED magnifier button (the projects filter's collapsed state): the
+   same box as the field (inset, border, radius-md), the rail's
+   glyph (IconSearch, imported: "same glyph as the rail"), a height
+   aligned with the field so the row does not move on click. Active
+   state (`.active`): query running with the magnifier folded —
+   filtering continues and the button switches to the accent (contract 3: a
+   filter you no longer see is a filter you forget). */
+.projects-filter-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  padding: 0.4375rem 0.5rem;
+  color: var(--text-muted);
+  flex: none;
+  align-self: center;
+}
+
+.projects-filter-toggle svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.projects-filter-toggle:hover {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+.projects-filter-toggle.active,
+.projects-filter-toggle.active:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Minimal toast (SPEC-051): desktop CSV export acknowledgment —
+   replaces SPEC-043's inline line (D1-A superseded): the toast lives
+   OUTSIDE the rows, at the window's bottom right, dies alone after
+   ~6 s or on click (the whole toast is clickable; `role="status"` is
+   announced without stealing focus). Rendered by the shell's single
+   ToastHost, ONLY during the toast's life (the web, which produces
+   no toast, NEVER gets the element). App tokens —
+   `--bg-elevated`, `--border`, `--radius-md`, `--shadow` — no invented
+   hex; failure: `--red` text. */
+.toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1100; /* above the window zones and overlays (1000) */
+  max-width: min(30rem, calc(100vw - 2rem));
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.toast-error {
+  color: var(--red);
+}
+
+/* SPEC-047 — dedicated Search view (/search route): form = shared
+   .commit-filters/.filter-select/.filter-input/.filter-btn classes;
+   results GROUPED by project (one box per project, link header +
+   page counter, whole row = link to the project page); kbd
+   help line at the bottom of the page. */
+
+.search-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.search-group {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.search-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+}
+
+.search-group-head a {
+  color: var(--text-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.search-group-head a:hover {
+  text-decoration: underline;
+}
+
+.search-group-count {
+  color: var(--text-muted);
+}
+
+/* The whole row is a link: hash | message | author | date |
+   +ins −del grid (both counts right-aligned, tabular figures). The
+   .search-meta cell disappears (`display: contents`) so author and
+   date stay two grid columns — the ≤640 responsive turns it back into
+   a box (meta on the second line, responsive.css). */
+.search-row {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) minmax(6rem, auto) minmax(9rem, auto) 3.5rem 3.5rem;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+  text-decoration: none;
+  color: var(--text-secondary);
+}
+
+.search-row:last-child {
+  border-bottom: none;
+}
+
+.search-row:hover {
+  background-color: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+
+.search-hash {
+  color: var(--text-secondary);
+}
+
+.search-message {
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-meta {
+  display: contents;
+}
+
+.search-meta-sep {
+  display: none;
+}
+
+.search-author {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-date {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.search-row .num {
+  text-align: right;
+}
+
+.search-empty-help {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-top: -0.5rem;
+  max-width: 36rem;
+}
+
+/* kbd help line, bottom of the page (contract 9) — centered, discreet. */
+.search-help {
+  margin-top: 3rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.search-help-sep {
+  white-space: pre;
+}
+
+.search-help kbd {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.1rem 0.35rem;
+}
+
+.commit-filters {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filter-select,
+.filter-input {
+  background: var(--bg-inset);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.filter-input {
+  flex: 1;
+  min-width: 150px;
+}
+
+.filter-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Text field of the /search view (SPEC-047, board 01): the focus
+   indication is the field's own discreet accent border, not the offset
+   ring of the global :focus-visible (base.css). Scoped to .search-form: the
+   project filters sharing .commit-filters/.filter-input keep
+   the global ring, the contract only covers this field. */
+.search-form .filter-input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.filter-btn {
+  /* was var(--blue) — never defined (transparent background); white on
+  #7aa2f7 = 2.5:1 (WCAG fail), bg-base on accent = 7.5:1 ✓ */
+  background: var(--accent);
+  color: var(--bg-base);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.filter-btn:hover {
+  opacity: 0.85;
+}
+
+.filter-btn-reset {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.filter-btn-reset:hover {
+  color: var(--text-primary);
+}
+
+.commit-count {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 0.5rem 0;
+}
+
+.commit-loading {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  padding: 1rem 0;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.page-btn {
+  background: var(--bg-inset);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.page-btn:hover:not(:disabled) {
+  background: var(--bg-highlight);
+  color: var(--text-primary);
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.page-info {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.section-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.section-header-row .section-title {
+  margin-bottom: 0;
+}
+
+/* README trigger (pilule) + modal viewer */
+
+/* Discreet pill button (specs/FIX-2_readme-discreet-trigger.md) — trigger
+   of the viewer in the detail page header, next to Refresh. */
+.readme-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--bg-elevated);
+  color: var(--accent);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+  margin-right: 0.5rem;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.readme-trigger:hover {
+  background-color: var(--bg-surface);
+  border-color: var(--accent);
+}
+
+.readme-trigger-icon {
+  font-size: 0.85rem;
+}
+
+.readme-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 2vh 2vw;
+  backdrop-filter: blur(2px);
+}
+
+.readme-modal {
+  background-color: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 900px;
+  height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.readme-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  gap: 1rem;
+}
+
+.readme-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.readme-nav-btn {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.6rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  line-height: 1;
+}
+
+.readme-nav-btn:hover:not(:disabled) {
+  background: var(--bg-surface);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.readme-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.readme-breadcrumb {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  padding: 0.25rem 0.5rem;
+  background: var(--bg-inset);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 60vw;
+}
+
+.readme-close-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.readme-close-btn:hover {
+  color: var(--red);
+  background-color: var(--bg-elevated);
+}
+
+.readme-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem 2rem;
+}
+
+.readme-modal-loading,
+.readme-modal-error {
+  text-align: center;
+  color: var(--text-muted);
+  font-style: italic;
+  padding: 3rem 1rem;
+}
+
+.readme-modal-error {
+  color: var(--red);
+}
+
+/* Markdown rendering inside modal */
+
+.markdown-body {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  color: var(--text-primary);
+  font-weight: 600;
+  margin: 1.5em 0 0.6em;
+  line-height: 1.3;
+}
+
+.markdown-body h1 {
+  font-size: 1.6rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3em;
+}
+
+.markdown-body h2 {
+  font-size: 1.3rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3em;
+}
+
+.markdown-body h3 {
+  font-size: 1.12rem;
+}
+
+.markdown-body h4 {
+  font-size: 1rem;
+}
+
+.markdown-body h5,
+.markdown-body h6 {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.markdown-body h1:first-child,
+.markdown-body h2:first-child,
+.markdown-body h3:first-child {
+  margin-top: 0;
+}
+
+.markdown-body p {
+  margin: 0.75em 0;
+}
+
+.markdown-body a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.markdown-body a:hover {
+  opacity: 0.8;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.75em 0;
+  padding-left: 1.6em;
+}
+
+.markdown-body li {
+  margin: 0.25em 0;
+}
+
+.markdown-body li > input[type="checkbox"] {
+  margin-right: 0.4em;
+  accent-color: var(--accent);
+}
+
+.markdown-body blockquote {
+  margin: 0.75em 0;
+  padding: 0.5em 1em;
+  border-left: 3px solid var(--border-hover);
+  color: var(--text-muted);
+  background-color: var(--bg-inset);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+.markdown-body code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: var(--bg-inset);
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-sm);
+  color: var(--green);
+}
+
+.markdown-body pre {
+  margin: 0.75em 0;
+  padding: 1em;
+  background-color: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.markdown-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  margin: 0.75em 0;
+}
+
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.5em 0;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 0.85rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.75em;
+  text-align: left;
+}
+
+.markdown-body th {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.markdown-body td {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .readme-modal {
+    height: 95vh;
+  }
+  .readme-modal-body {
+    padding: 1rem 1.1rem;
+  }
+}
+
+/* SPEC-007 — project management in /settings (route with no legacy
+   counterpart, outside compared screenshots). Only existing tokens: no
+   new design system. */
+
+.settings-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.settings-btn {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.settings-btn:hover:not(:disabled) {
+  background: var(--bg-surface);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.settings-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.settings-btn.primary {
+  background: var(--accent);
+  color: var(--bg-base);
+  border-color: var(--accent);
+}
+
+.settings-btn.primary:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--bg-base);
+  border-color: var(--accent);
+  filter: brightness(1.1);
+}
+
+.settings-btn.danger {
+  color: var(--red);
+}
+
+.settings-btn.danger:hover:not(:disabled) {
+  color: var(--red);
+  border-color: var(--red);
+  background: var(--bg-surface);
+}
+
+.settings-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+/* Source selector (SPEC-008): local OR public GitHub. Same visual
+   language as the `settings-btn` buttons; the chosen state carries aria-pressed. */
+.settings-source-toggle {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-inset);
+}
+
+.settings-source-toggle button {
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 0.3rem 0.875rem;
+  font-size: 0.8rem;
+  font-family: inherit;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.settings-source-toggle button:hover:not(:disabled) {
+  color: var(--text-secondary);
+}
+
+.settings-source-toggle button[aria-pressed="true"] {
+  border-color: var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.settings-source-toggle button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.settings-form-row {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: start;
+}
+
+.settings-form-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  /* SPEC-021 (mockups 04/13): the label breathes above the input
+     (~5 px on a 13 px mockup base ≈ 0.4rem here) — 0.25rem glued
+     the text to the border. */
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.settings-field-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.settings-field-inline > span {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.settings-field > span {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.settings-field .filter-input {
+  width: 100%;
+  flex: none;
+  min-width: 0;
+}
+
+.settings-hint {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin: 0.2rem 0 0.75rem;
+}
+
+.settings-error {
+  color: var(--red);
+  font-size: 0.75rem;
+  font-style: normal;
+}
+
+.settings-error-banner {
+  background: var(--bg-surface);
+  border: 1px solid var(--red);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  padding: 0.5rem 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.settings-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 2vh 2vw;
+  backdrop-filter: blur(2px);
+}
+
+.settings-modal {
+  background-color: var(--bg-base);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 640px;
+  /* SPEC-021: cap calc(100vh - 2rem) (instead of 90vh) — opened
+     with the explorer, the creation modal exceeds a laptop
+     screen's height and must stay fully usable without leaving the
+     window. The body scrolls (.settings-modal-body), the header and
+     footer stay fixed (flex column). */
+  max-height: calc(100vh - 2rem);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+.settings-modal-narrow {
+  max-width: 480px;
+}
+
+.settings-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-close {
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.settings-close:hover {
+  color: var(--red);
+  background-color: var(--bg-elevated);
+}
+
+/* SPEC-021 — vertical rhythm of the modal body (mockups 04/13):
+   the body stacks its blocks with a constant gap (~0.9rem ≈ 12 px on a
+   13 px mockup base), instead of relying on each child's
+   margins — `.settings-field` without margins produced
+   glued blocks, the focus ring touched the next label.
+   The decorative margins of direct children collapse so the
+   gap is not doubled; outside the modal (Settings panes), `.settings-hint`
+   and friends keep their margins. `flex: none` on the children:
+   none compresses below the capped height, the body scrolls
+   as before. */
+.settings-modal-body {
+  padding: 1rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.9rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.settings-modal-body > * {
+  flex: none;
+}
+
+.settings-modal-body > .settings-source-toggle {
+  /* inline-flex: takes back its natural width (a flex item would stretch
+     over the whole body width). */
+  align-self: flex-start;
+}
+
+.settings-modal-body > .settings-linklike {
+  /* text button: natural width, not a whole clickable row. */
+  align-self: flex-start;
+}
+
+.settings-modal-body > .settings-source-toggle,
+.settings-modal-body > .settings-hint,
+.settings-modal-body > .settings-error-banner,
+.settings-modal-body > .settings-more-options,
+.settings-modal-body > .settings-grid-3,
+.settings-modal-body > .settings-picker-head,
+.settings-modal-body > .settings-picker-foot,
+.settings-modal-body > .settings-picker-legend,
+.settings-modal-body > .settings-card,
+.settings-modal-body > .settings-flow,
+.settings-modal-body > .settings-explorer {
+  margin: 0;
+}
+
+.settings-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--border);
+  background-color: var(--bg-surface);
+}
+
+/* Non-blocking warning (SPEC-007 amendment: several projects on
+   the same path are allowed — the form warns, does not block). */
+.settings-hint-warn {
+  color: var(--orange);
+}
+
+/* SPEC-024 — aggregate strip with a CONSTANT slot: the slot ALWAYS exists
+   between the title bar and the content — FIXED height per width
+   step (one line on desktop, TWO reserved at ≤ 640 px where the label
+   wraps onto two lines), transparent outside a scan. 0, 1 or 4 scans: the
+   page never moves by a pixel — pool rotations no longer push
+   the content, a longer label fits INSIDE the reserved slot. */
+.scan-slot {
+  flex: none;
+  height: 30px;
+  border-bottom: 1px solid transparent;
+}
+
+.scan-slot.busy {
+  border-bottom-color: var(--border);
+}
+
+.scan-strip {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  background-color: var(--bg-surface);
+  overflow: hidden;
+}
+
+.scan-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--accent);
+  flex-shrink: 0;
+  animation: scan-progress-pulse 1.2s ease-in-out infinite;
+}
+
+.scan-strip-line {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.scan-strip b {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.scan-strip .of {
+  font-variant-numeric: tabular-nums;
+}
+
+.scan-strip .elapsed {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* At ≤ 640 px the slot reserves TWO lines (the label fits, never
+   clipped) — constant height whatever the number of scans. */
+@media (max-width: 640px) {
+  .scan-slot,
+  .scan-strip {
+    height: 44px;
+  }
+
+  .scan-strip-line {
+    white-space: normal;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* SPEC-048, board 03: the filter goes full width UNDER the title
+     (the sort meta stays on the title's line) — `order` after the meta,
+     basis 100% for the wrap. The grid's 54 rem horizontal scroll
+     (responsive.css) stays verbatim. */
+  .projects-filter {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-dot {
+    animation: none;
+  }
+}
+
+@keyframes scan-progress-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* SPEC-024 — table status chips: the WORD carries the state, never the
+   color alone. EXACT shape of the shipped `.project-status` (uppercase,
+   color-mix 12% background, NO border); N/A keeps the shipped red
+   rendering (`.status-error`) and stays reserved for missing data. */
+.project-status-scanning {
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.project-status-failed {
+  background-color: color-mix(in srgb, var(--red) 12%, transparent);
+  color: var(--red);
+}
+
+/* SPEC-024 — discreet marker of the detail page being scanned
+   (mockup 06: ring + "Scanning — reading history" near the title).
+   The state is said by the WORD; the last scan's figures stay. */
+.project-runmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.project-runmark-ring {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--border-hover);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: runmark-spin 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-runmark-ring {
+    animation: none;
+  }
+}
+
+@keyframes runmark-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- SPEC-027 — THE shared rule of the three selects ---------- */
+/* Set AFTER the existing rules of components.css (same specificity,
+   order casts the deciding vote). The classes and the DOM do not change: this
+   covers .auto-refresh-interval (AutoRefreshControl) and the two
+   .filter-select (CommitFilters, GlobalSearch). The per-class borders/radii/
+   sizes/paddings stay the project's; only the unified
+   color (--bg-elevated/--text-secondary, board 03), the appearance and
+   the chevron come from here — the padding-right reserves the
+   chevron's space. Keyboard focus: nothing to add, the global
+   :focus-visible ring of base.css (accent, offset 2) stays in place; appearance:none
+   does not remove it.
+   Chevron: SVG data-URI whose stroke is the VALUE of the
+   --text-muted token (#8a8a93) — if the token changes, update this
+   line (a single occurrence: grep "chevron"). The mask
+   + currentColor alternative is ruled out: pseudo-elements do not render
+   on <select> and a wrapper would change the DOM. */
+.auto-refresh-interval,
+.filter-select,
+.settings-lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+  /* chevron : stroke = VALEUR du token --text-muted (#8a8a93) */
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 3.5L9 1' fill='none' stroke='%238a8a93' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.45rem center;
+  background-size: 0.55rem auto;
+  padding-right: 1.35rem; /* reserves the chevron's space */
+  cursor: pointer;
+}

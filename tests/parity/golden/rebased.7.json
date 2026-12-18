@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "fixture": "rebased",
+    "window": "7",
+    "capturedAt": "2026-12-14T07:48:49.580Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "efc08b1d9c7ce2e95410978f09c72688b802fe9e7a89c2ed62a583012162724a",
+    "projects": [
+      {
+        "name": "rebased",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 5,
+          "codeLines": 5,
+          "testLines": 0,
+          "added": 2,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 1
+        },
+        "projects": [
+          {
+            "id": "rebased",
+            "name": "rebased",
+            "path": "{{FIXTURES}}/rebased",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 5,
+            "codeLines": 5,
+            "testLines": 0,
+            "added": 2,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": null
+          }
+        ],
+        "days": 7
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": 7,
+        "daily": [
+          {
+            "date": 0,
+            "added": 2,
+            "deleted": 0,
+            "commits": 1
+          }
+        ]
+      }
+    },
+    "loc:rebased": {
+      "ok": true,
+      "data": {
+        "project_id": "rebased",
+        "days": 7,
+        "history": [
+          {
+            "date": 0,
+            "total_lines": 5,
+            "code_lines": 5,
+            "test_lines": 0,
+            "added": 2,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:rebased": {
+      "ok": true,
+      "data": {
+        "project_id": "rebased",
+        "days": 7,
+        "commits": [
+          {
+            "hash": "c1816da",
+            "message": "rebased work",
+            "author": "Ada Lovelace",
+            "date": "2026-01-13T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [
+          {
+            "project_id": "rebased",
+            "project_name": "rebased",
+            "hash": "c1816da",
+            "message": "rebased work",
+            "author": "Ada Lovelace",
+            "date": "2026-01-13T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    }
+  }
+}

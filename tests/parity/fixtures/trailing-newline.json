@@ -1,0 +1,140 @@
+{
+  "name": "trailing-newline",
+  "description": "Fichiers sans \\n final : wc -l compte une ligne de moins que git numstat (SPEC-003).",
+  "traps": [
+    "no-newline.ts : numstat +3 mais wc -l = 2 (pas de \\n final)",
+    "tail.ts : numstat +2 mais wc -l = 1",
+    "LOC total (3) ≠ somme numstat (5) — la parité doit geler cet écart legacy"
+  ],
+  "projects": [
+    {
+      "name": "trailing-newline",
+      "blacklist": [],
+      "tests": [],
+      "roadmapPath": null
+    }
+  ],
+  "dates": {
+    "mode": "relative"
+  },
+  "commits": [
+    {
+      "id": "c1",
+      "day": -2,
+      "time": "10:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "add file without final newline",
+      "files": [
+        {
+          "path": "no-newline.ts",
+          "op": "create",
+          "content": "alpha\nbeta\ngamma"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "day": -1,
+      "time": "11:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "add second partial file",
+      "files": [
+        {
+          "path": "tail.ts",
+          "op": "create",
+          "content": "x\ny"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "headFiles": {
+      "no-newline.ts": {
+        "wcLines": 2
+      },
+      "tail.ts": {
+        "wcLines": 1
+      }
+    },
+    "headTotalWc": 3,
+    "commits": {
+      "c1": {
+        "numstatAdded": 3,
+        "numstatDeleted": 0,
+        "shortstatAdded": 0,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 0
+      },
+      "c2": {
+        "numstatAdded": 2,
+        "numstatDeleted": 0,
+        "shortstatAdded": 2,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 1
+      }
+    },
+    "snapshotDays": [
+      {
+        "day": -2,
+        "added": 3,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 0,
+        "codeLines": 0,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      },
+      {
+        "day": -1,
+        "added": 2,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 3,
+        "codeLines": 3,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      }
+    ],
+    "today": {
+      "totalLines": 3,
+      "codeLines": 3,
+      "testLines": 0,
+      "added": 0,
+      "deleted": 0,
+      "testAdded": 0,
+      "testDeleted": 0,
+      "commits": 0
+    },
+    "aggregateAll": {
+      "totalLines": 3,
+      "codeLines": 3,
+      "testLines": 0,
+      "added": 5,
+      "deleted": 0,
+      "commits": 2,
+      "testAdded": 0,
+      "testDeleted": 0
+    },
+    "commitRows": [
+      {
+        "id": "c2",
+        "insertions": 2,
+        "deletions": 0,
+        "files_changed": 1
+      },
+      {
+        "id": "c1",
+        "insertions": 0,
+        "deletions": 0,
+        "files_changed": 0
+      }
+    ],
+    "authors": [
+      "Ada Lovelace"
+    ]
+  }
+}

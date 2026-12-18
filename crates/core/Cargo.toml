@@ -1,0 +1,66 @@
+[package]
+name = "nexus-core"
+description = "Domain core of nexus-katana: projects, git scanning (CLI oracle), metrics, local/GitHub sources and legacy migration."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# SPEC-003: dependencies declared inline (the branch scope is limited to
+# crates/core; moving them to [workspace.dependencies] is SPEC-012 cleanup,
+# the ranges staying compatible with the pins).
+# - serde/serde_json: legacy DTOs (camelCase) and JSON equality tests;
+# - thiserror: typed errors (SPEC-001 policy, anyhow forbidden in libs);
+# - chrono + chrono-tz: day bounds in the project timezone (IANA, explicit
+#   offset) and day of a commit = author date;
+# - memchr: counting of the 0x0A bytes (exact equivalent of `wc -l`);
+# - ts-rs: TypeScript export of the DTOs (serde-compat reads rename_all
+#   camelCase).
+serde = { version = "1.0", features = ["derive"] }
+serde_json.workspace = true
+thiserror = "2.0"
+# `tracing` (SPEC-001: logs only through tracing) — the GitHub pipeline logs
+# cache events (sweep, eviction) core-side.
+tracing.workspace = true
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+chrono-tz = { version = "0.10", features = ["serde"] }
+memchr = "2.7"
+ts-rs = "12.0"
+# `ureq` (SPEC-008, workspace pin): anonymous HTTP client of
+# `GET /repos/{owner}/{repo}` and OAuth device flow (SPEC-009, src/auth.rs)
+# — justification and usage scope in [workspace.dependencies].
+ureq.workspace = true
+# `keyring` (SPEC-009, workspace pin): the OS keyring behind the
+# `auth::TokenStore` trait — justification, features and usage scope in
+# [workspace.dependencies].
+keyring.workspace = true
+# `globset` deliberately ruled out: the semantics imposed by SPEC-003
+# (anchoring at both ends, a pattern ending with `/` = directory contents,
+# `**` last non-empty segment) matches no stable globset configuration; the
+# dedicated engine of src/glob.rs (~60 lines) implements the contract as
+# closely as possible and remains the single engine for
+# blacklist/tests/roadmap.
+
+# SPEC-029 (Unix only): `killpg` to kill the GROUP of a cancelled or timed
+# out git child — each `git` runs in its own process group
+# (`process_group(0)`, std). The workspace lints forbid `unsafe_code`
+# (forbid): libc is therefore consumed THROUGH `nix`, the safe wrapper
+# already carrying it transitively — the exact need (killing a group)
+# justifies the direct dependency, minimal features (process + signal).
+[target.'cfg(unix)'.dependencies]
+nix = { version = "0.32", default-features = false, features = ["process", "signal"] }
+
+[dev-dependencies]
+# serde_json: exact JSON equality tests of the legacy camelCase DTOs.
+serde_json = "1.0"
+# Throwaway git repositories of the integration tests (no network, no disk
+# outside the temporary directory).
+tempfile = "3.0"
+# SPEC-063: the git shim fixture (the shim unit tests resolve its
+# binary at runtime — see crates/test-support/nexus-git-shim).
+nexus-git-shim = { path = "../test-support/nexus-git-shim" }
+
+[lints]
+workspace = true

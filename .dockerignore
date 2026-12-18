@@ -1,0 +1,19 @@
+# SPEC-011: the Docker image must carry no cruft — no local target/, no
+# git, no dev data. The context stays minimal (Cargo.toml + crates/ + ui/
+# are enough for both build stages).
+.git
+.github
+.dev
+target
+dist
+ui/node_modules
+ui/dist
+**/*.db
+**/*.db-shm
+**/*.db-wal
+.env
+.env.*
+AGENTS.md
+tests
+justfile
+rust-toolchain.toml

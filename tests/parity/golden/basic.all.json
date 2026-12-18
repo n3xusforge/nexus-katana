@@ -1,0 +1,249 @@
+{
+  "meta": {
+    "fixture": "basic",
+    "window": "all",
+    "capturedAt": "2026-12-14T07:48:26.610Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "1420bae13ee0dd3d55eb7c39bea24f4aebb4fe87a5412b87b28e753b6a31f2ea",
+    "projects": [
+      {
+        "name": "basic",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 7,
+          "codeLines": 7,
+          "testLines": 0,
+          "added": 8,
+          "deleted": 1,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 3
+        },
+        "projects": [
+          {
+            "id": "basic",
+            "name": "basic",
+            "path": "{{FIXTURES}}/basic",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 7,
+            "codeLines": 7,
+            "testLines": 0,
+            "added": 8,
+            "deleted": 1,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 3,
+            "roadmap": null
+          }
+        ],
+        "days": null
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": null,
+        "daily": [
+          {
+            "date": -3,
+            "added": 3,
+            "deleted": 0,
+            "commits": 1
+          },
+          {
+            "date": -2,
+            "added": 4,
+            "deleted": 0,
+            "commits": 1
+          },
+          {
+            "date": -1,
+            "added": 1,
+            "deleted": 1,
+            "commits": 1
+          },
+          {
+            "date": 0,
+            "added": 0,
+            "deleted": 0,
+            "commits": 0
+          }
+        ]
+      }
+    },
+    "loc:basic": {
+      "ok": true,
+      "data": {
+        "project_id": "basic",
+        "days": 30,
+        "history": [
+          {
+            "date": -3,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 3,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -2,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 4,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -1,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 1,
+            "deleted": 1,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:basic": {
+      "ok": true,
+      "data": {
+        "project_id": "basic",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "7dc8231",
+            "message": "fix beta",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T14:00:00+01:00",
+            "insertions": 1,
+            "deletions": 1,
+            "files_changed": 1
+          },
+          {
+            "hash": "78350ec",
+            "message": "add util",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T11:00:00+01:00",
+            "insertions": 4,
+            "deletions": 0,
+            "files_changed": 2
+          },
+          {
+            "hash": "7790025",
+            "message": "init app",
+            "author": "Ada Lovelace",
+            "date": "2026-12-11T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -1,
+            "count": 1
+          },
+          {
+            "date": -2,
+            "count": 1
+          },
+          {
+            "date": -3,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 3,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [
+          {
+            "project_id": "basic",
+            "project_name": "basic",
+            "hash": "7dc8231",
+            "message": "fix beta",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T14:00:00+01:00",
+            "insertions": 1,
+            "deletions": 1,
+            "files_changed": 1
+          },
+          {
+            "project_id": "basic",
+            "project_name": "basic",
+            "hash": "78350ec",
+            "message": "add util",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T11:00:00+01:00",
+            "insertions": 4,
+            "deletions": 0,
+            "files_changed": 2
+          },
+          {
+            "project_id": "basic",
+            "project_name": "basic",
+            "hash": "7790025",
+            "message": "init app",
+            "author": "Ada Lovelace",
+            "date": "2026-12-11T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 3,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    }
+  }
+}

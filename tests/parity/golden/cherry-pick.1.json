@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "fixture": "cherry-pick",
+    "window": "1",
+    "capturedAt": "2026-12-14T07:48:38.052Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "e6c62adfd815c9afb3f84e4b0931f46576395d909a76a66543c6d592f46f5c8b",
+    "projects": [
+      {
+        "name": "cherry-pick",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 4,
+          "codeLines": 4,
+          "testLines": 0,
+          "added": 2,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 1
+        },
+        "projects": [
+          {
+            "id": "cherry-pick",
+            "name": "cherry-pick",
+            "path": "{{FIXTURES}}/cherry-pick",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 4,
+            "codeLines": 4,
+            "testLines": 0,
+            "added": 2,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": null
+          }
+        ],
+        "days": 1
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": 1,
+        "daily": [
+          {
+            "date": 0,
+            "added": 2,
+            "deleted": 0,
+            "commits": 1
+          }
+        ]
+      }
+    },
+    "loc:cherry-pick": {
+      "ok": true,
+      "data": {
+        "project_id": "cherry-pick",
+        "days": 1,
+        "history": [
+          {
+            "date": 0,
+            "total_lines": 4,
+            "code_lines": 4,
+            "test_lines": 0,
+            "added": 2,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:cherry-pick": {
+      "ok": true,
+      "data": {
+        "project_id": "cherry-pick",
+        "days": 1,
+        "commits": [
+          {
+            "hash": "dbe4925",
+            "message": "picked work",
+            "author": "Ada Lovelace",
+            "date": "2026-01-19T15:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [
+          {
+            "project_id": "cherry-pick",
+            "project_name": "cherry-pick",
+            "hash": "dbe4925",
+            "message": "picked work",
+            "author": "Ada Lovelace",
+            "date": "2026-01-19T15:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    }
+  }
+}

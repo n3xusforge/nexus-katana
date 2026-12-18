@@ -1,0 +1,129 @@
+[package]
+name = "nexus-cli"
+description = "The `nexus` binary: serve (HTTP API), scan, doctor and GitHub login."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+# SPEC-011: the homebrew formula (cargo-dist publish job) wants a homepage;
+# single value from the root [workspace.package]. The `redundant_homepage`
+# lint (homepage == repository) is allowed in the root manifest's
+# `[workspace.lints.cargo]`: the field is required by the formula template,
+# the identical value is intentional.
+homepage.workspace = true
+
+# SPEC-011 — Debian package (cargo-deb, `packages-linux` job of the release
+# workflow; cargo-dist does not build .deb). `depends`: `$auto` lets
+# cargo-deb compute the shlibs (libc6…), `git` is REQUIRED by the git
+# oracle (SPEC-002 — the tool scans through the git CLI). Phase v1:
+# unsigned (signing strategy SPEC-011 — Linux: unsigned, documented).
+[package.metadata.deb]
+maintainer = "n3xuscode <369309415+n3xuscode@users.noreply.github.com>"
+# D3-B (decision 2026-12-12): the package also ships the Tauri GUI —
+# WebKitGTK runtime added to the dependencies (Debian/Ubuntu names;
+# libgtk-3-0 still resolves on Debian ≥ 13 through libgtk-3-0t64's
+# Provides). $auto (dpkg-shlibdeps resolution of the embedded binaries)
+# already covers webkit/gtk; the explicit list documents the contract and
+# does not depend on the resolver engine.
+depends = "$auto, git, libwebkit2gtk-4.1-0, libgtk-3-0"
+section = "devel"
+priority = "optional"
+extended-description = """\
+Self-hosted development metrics dashboard. Scans local and GitHub git \
+repositories and builds a per-day history of lines of code, code-vs-tests \
+split and commit activity. The `nexus` binary ships the HTTP API, the \
+SQLite store and the single-page dashboard (served on port 8311). \
+The `nexus-desktop` binary is the Tauri desktop app of the same project \
+(it embeds the server in-process on an ephemeral loopback port); the \
+desktop entry "Nexus // Katana" installed by this package launches it. \
+The git CLI is a hard dependency: repository scanning goes through it \
+(oracle git)."""
+# NB: asset paths relative to the crate (cargo-deb convention) — the
+# workspace target/ sits two levels above crates/cli. D3-B: both binaries,
+# the versioned desktop entry and the 7 hicolor icons (same dests as the
+# PKGBUILD — single source: packaging/).
+assets = [
+    ["../../target/dist/nexus", "usr/bin/", "755"],
+    ["../../target/dist/nexus-desktop", "usr/bin/", "755"],
+    ["../../packaging/nexus-katana.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/icons/hicolor/16x16/apps/nexus-katana.png", "usr/share/icons/hicolor/16x16/apps/", "644"],
+    ["../../packaging/icons/hicolor/24x24/apps/nexus-katana.png", "usr/share/icons/hicolor/24x24/apps/", "644"],
+    ["../../packaging/icons/hicolor/32x32/apps/nexus-katana.png", "usr/share/icons/hicolor/32x32/apps/", "644"],
+    ["../../packaging/icons/hicolor/48x48/apps/nexus-katana.png", "usr/share/icons/hicolor/48x48/apps/", "644"],
+    ["../../packaging/icons/hicolor/64x64/apps/nexus-katana.png", "usr/share/icons/hicolor/64x64/apps/", "644"],
+    ["../../packaging/icons/hicolor/128x128/apps/nexus-katana.png", "usr/share/icons/hicolor/128x128/apps/", "644"],
+    ["../../packaging/icons/hicolor/256x256/apps/nexus-katana.png", "usr/share/icons/hicolor/256x256/apps/", "644"],
+]
+
+# SPEC-011 — RPM package (cargo-generate-rpm, same `packages-linux` job);
+# same git dependency (git oracle), same lack of signature in phase v1.
+# `requires` is a dependency → version-constraint table (cargo-generate-rpm
+# ≥ 0.14 syntax); "*" = any version. D3-B: GUI runtime added — Fedora names
+# (gtk3, webkit2gtk4.1; openSUSE ships webkit2gtk-4.1 under a neighboring
+# name, the v1 rpm targets Fedora first).
+[package.metadata.generate-rpm]
+assets = [
+    { source = "../../target/dist/nexus", dest = "/usr/bin/nexus", mode = "755" },
+    { source = "../../target/dist/nexus-desktop", dest = "/usr/bin/nexus-desktop", mode = "755" },
+    { source = "../../packaging/nexus-katana.desktop", dest = "/usr/share/applications/nexus-katana.desktop", mode = "644" },
+    { source = "../../packaging/icons/hicolor/16x16/apps/nexus-katana.png", dest = "/usr/share/icons/hicolor/16x16/apps/nexus-katana.png", mode = "644" },
+    { source = "../../packaging/icons/hicolor/24x24/apps/nexus-katana.png", dest = "/usr/share/icons/hicolor/24x24/apps/nexus-katana.png", mode = "644" },
+    { source = "../../packaging/icons/hicolor/32x32/apps/nexus-katana.png", dest = "/usr/share/icons/hicolor/32x32/apps/nexus-katana.png", mode = "644" },
+    { source = "../../packaging/icons/hicolor/48x48/apps/nexus-katana.png", dest = "/usr/share/icons/hicolor/48x48/apps/nexus-katana.png", mode = "644" },
+    { source = "../../packaging/icons/hicolor/64x64/apps/nexus-katana.png", dest = "/usr/share/icons/hicolor/64x64/apps/nexus-katana.png", mode = "644" },
+    { source = "../../packaging/icons/hicolor/128x128/apps/nexus-katana.png", dest = "/usr/share/icons/hicolor/128x128/apps/nexus-katana.png", mode = "644" },
+    { source = "../../packaging/icons/hicolor/256x256/apps/nexus-katana.png", dest = "/usr/share/icons/hicolor/256x256/apps/nexus-katana.png", mode = "644" },
+]
+
+[package.metadata.generate-rpm.requires]
+git = "*"
+gtk3 = "*"
+# QUOTED key: in TOML, a bare key with a dot (`webkit2gtk4.1`) is a
+# segmented key (nested table) — cargo-generate-rpm would reject it.
+"webkit2gtk4.1" = "*"
+
+[[bin]]
+name = "nexus"
+path = "src/main.rs"
+
+[dependencies]
+nexus-api = { path = "../api" }
+nexus-core = { path = "../core" }
+nexus-store = { path = "../store" }
+# SPEC-001: versions pinned in [workspace.dependencies].
+clap.workspace = true
+# `chrono` (SPEC-009): epoch deadline of the device flow in `nexus login`
+# (the rest of the crate goes through nexus-api).
+chrono.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+# `anyhow` tolerated in the CLI only (SPEC-001 policy): runtime errors are
+# displayed then exit with code 1, never propagated.
+anyhow.workspace = true
+
+# SPEC-040 (decision D2-A): the ksni tray only lives on Linux
+# (StatusNotifierItem) — Windows/macOS: documented no-op (contract 1),
+# no DBus dependency anywhere else.
+[target.'cfg(target_os = "linux")'.dependencies]
+ksni.workspace = true
+# SPEC-040: decoding of the embedded tray PNGs — Linux only since the
+# tray module (decoder + tests) is compiled on Linux only (363f6b9,
+# SPEC-063 audit item 3).
+png.workspace = true
+
+[target.'cfg(windows)'.dev-dependencies]
+# SPEC-063: the windows console-ctrl delivery of the CLI tests (the
+# detached fixture crate — see crates/test-support/nexus-win-ctrl).
+nexus-win-ctrl = { path = "../test-support/nexus-win-ctrl" }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+# Throwaway databases/directories of the CLI tests (no network, no disk
+# outside the temporary directory).
+tempfile.workspace = true
+# Setting KV body in the auth tests (SPEC-009).
+serde_json.workspace = true

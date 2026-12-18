@@ -1,0 +1,28 @@
+[package]
+name = "nexus-win-ctrl"
+description = "SPEC-063: the windows console-ctrl delivery for the TEST harnesses (the GenerateConsoleCtrlEvent FFI lives HERE, detached from the workspace's unsafe_code=forbid lints — the product crates stay clean)."
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# SPEC-063 (lead decision, route 1): a WORKSPACE MEMBER detached from
+# the workspace lints — the `unsafe` console FFI lives HERE (its
+# surface: GenerateConsoleCtrlEvent and nothing else), the product
+# crates keep forbid(unsafe_code) untouched.
+
+[dependencies]
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_System_Console",
+] }
+
+# SPEC-063 (lead decision, route 1): the [lints] table is DELIBERATELY
+# EMPTY — the workspace lints (unsafe_code = forbid) DO NOT APPLY to
+# this member: it exists to host the single justified `unsafe`
+# exception (see src/lib.rs — the invariant and the one-call FFI
+# surface). An empty table also silences the missing-[lints] manifest
+# warning.
+
+[lints]
+

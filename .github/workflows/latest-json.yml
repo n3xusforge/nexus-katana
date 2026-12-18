@@ -1,0 +1,131 @@
+# ===========================================================================
+# SPEC-055 — the latest.json feed of the desktop updater (SPEC-053/054).
+#
+# SEPARATE from release.yml/desktop-release.yml BY DESIGN: it runs
+# AFTER a release workflow completed (workflow_run) and reads the
+# state from the GitHub API — no cross-workflow race, and it covers
+# BOTH cases of the SPEC-055 contract 4:
+#   - a desktop release: the feed describes THIS release;
+#   - a CLI-only release: the feed RE-PUBLISHES the last desktop
+#     release's state (the CLI/desktop misalignment is tolerated and
+#     assumed — the updater must never be sent to a release without
+#     desktop artifacts).
+#
+# The feed describes the LAST RELEASE carrying desktop artifacts (the
+# discriminator: an updater asset — .app.tar.gz / .AppImage /
+# *-setup.exe). The script (scripts/latest-json.sh) is a pure function;
+# this workflow does the discovery and the attachment.
+# ===========================================================================
+name: latest-json
+
+on:
+  workflow_run:
+    workflows: ["Release", "desktop-release"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to (re)publish (default: the last desktop release)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: latest-json
+  cancel-in-progress: false
+
+jobs:
+  feed:
+    name: regenerate latest.json (SPEC-055)
+    # Only on a successful release run, or an explicit dispatch.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # --- the last release carrying DESKTOP artifacts -------------------
+      - name: Find the last desktop release
+        id: desktop
+        run: |
+          set -euo pipefail
+          requested="${{ inputs.tag || '' }}"
+          tag=""
+          if [ -n "$requested" ]; then
+            gh release view "$requested" --json assets \
+              --jq '.assets[].name' | grep -E '\.app\.tar\.gz$|\.AppImage$|-setup\.exe$' >/dev/null \
+              || { echo "::error::release $requested carries no desktop updater artifact"; exit 1; }
+            tag="$requested"
+          else
+            for rel in $(gh release list --limit 30 --json tagName \
+                          --jq '.[] | .tagName'); do
+              if gh release view "$rel" --json assets \
+                   --jq '.assets[].name' \
+                   | grep -qE '\.app\.tar\.gz$|\.AppImage$|-setup\.exe$'; then
+                tag="$rel"
+                break
+              fi
+            done
+          fi
+          if [ -z "$tag" ]; then
+            echo "::error::no release with desktop artifacts in the last 30 releases — the feed has nothing to describe"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "the feed describes release $tag"
+
+      # --- the release state (the feed's inputs) --------------------------
+      - name: Read the release state
+        id: state
+        run: |
+          set -euo pipefail
+          tag="${{ steps.desktop.outputs.tag }}"
+          gh release download "$tag" --dir sigs \
+            --pattern '*.app.tar.gz.sig' \
+            --pattern '*.AppImage.sig' \
+            --pattern '*-setup.exe.sig'
+          gh release download "$tag" --dir sigs \
+            --pattern '*.app.tar.gz' \
+            --pattern '*.AppImage' \
+            --pattern '*-setup.exe'
+          # names + dates straight from the API (no guessing)
+          gh release view "$tag" --json body,publishedAt,assets \
+            --jq '{body: .body, publishedAt: .publishedAt,
+                   assets: [.assets[].name]}' > release-state.json
+          jq -r '.body' release-state.json > notes.txt
+          jq -r '.publishedAt' release-state.json > pub-date.txt
+          echo "assets:"; jq -r '.assets[]' release-state.json
+
+      # --- compose + attach ------------------------------------------------
+      - name: Generate and attach latest.json (the SPEC-055 contract)
+        env:
+          TAG: ${{ steps.desktop.outputs.tag }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          tarball="$(ls sigs/*.app.tar.gz)"
+          nsis="$(ls sigs/*-setup.exe)"
+          appimage="$(ls sigs/*.AppImage)"
+          repo="${GITHUB_REPOSITORY}"
+          base="https://github.com/$repo/releases/download/$TAG"
+          scripts/latest-json.sh \
+            --version "$version" \
+            --notes-file notes.txt \
+            --pub-date "$(cat pub-date.txt)" \
+            --sig-tarball sigs/"$(basename "$tarball").sig" \
+            --url-tarball "$base/$(basename "$tarball")" \
+            --sig-nsis sigs/"$(basename "$nsis").sig" \
+            --url-nsis "$base/$(basename "$nsis")" \
+            --sig-appimage sigs/"$(basename "$appimage").sig" \
+            --url-appimage "$base/$(basename "$appimage")" \
+            --out latest.json
+          echo "--- latest.json ---"; cat latest.json
+          # The updater endpoint serves /releases/latest/download/latest.json:
+          # attach to THE DESKTOP RELEASE (not latest — a CLI-only release
+          # must never shadow the desktop feed, contract 4).
+          gh release upload "$TAG" latest.json --clobber

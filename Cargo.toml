@@ -1,0 +1,164 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/store", "crates/api", "crates/cli", "crates/desktop", "crates/test-support/nexus-win-ctrl"]
+# crates/types and the rest of ui/ arrive with their spec
+# (see .dev/specs/ — README, registry and design specs, outside git).
+# SPEC-005: crates/api (axum) and crates/cli (the `nexus` binary); the ts-rs
+# DTOs stay in nexus-core/nexus-api until nexus-types exists.
+
+[workspace.package]
+version = "0.3.0"
+edition = "2024"
+# Real floor of the workspace: sqlx 0.9.1 requires rustc >= 1.94 (MSRV verified
+# via cargo metadata) — 1.85 was no longer tenable once a crate consumes sqlx.
+rust-version = "1.94"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/n3xusforge/nexus-katana"
+homepage = "https://github.com/n3xusforge/nexus-katana"
+
+# Versions pinned once here: the crates do `dep.workspace = true`
+# (never a local version). Every new dependency is justified in the
+# spec of the crate using it — see .dev/specs/ (one spec per crate).
+[workspace.dependencies]
+anyhow = "1.0.105"
+axum = "0.8.9"
+chrono = "0.4.45"
+chrono-tz = "0.10.4"
+clap = { version = "4.6.10", features = ["derive"] }
+memchr = "2.8.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+# SPEC-018: strong ETag of UI files — SHA-256 of the content (first 16
+# bytes in hex). Already in the tree (0.10.9 via tauri): no new
+# package in Cargo.lock, the crate only adds the `Sha256::digest` call.
+sha2 = "0.10.9"
+sqlx = "0.9.1"
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["full"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+tokio-stream = { version = "0.1.19", features = ["sync"] }
+futures-core = "0.3.34"
+ts-rs = "12.0.1"
+# `ureq` (SPEC-008): the HTTP client of the anonymous `GET
+# /repos/{owner}/{repo}` call (default_branch resolution, rate-limit
+# detection via X-RateLimit-Remaining/Retry-After) and of the OAuth device flow
+# (SPEC-009: /login/device/code + /login/oauth/access_token). Blocking,
+# rustls TLS included by default, ~no extra tree beyond rustls —
+# consistent with the synchronous style of nexus-core (the git CLI calls
+# already are). The transport lives only in crates/core/src/sources/
+# github.rs and crates/core/src/auth.rs. Feature `json` (additive, SPEC-009):
+# `send_json` of the device flow requests (JSON body + Accept: application/json,
+# GitHub docs "You can also receive the response in different formats").
+ureq = { version = "3.1.4", features = ["json"] }
+# `keyring` (SPEC-009, pin 3.6.3 — last 3.x, stable `Entry::new` API):
+# the OS keyring (service `nexus-katana`, entry `github`). Explicit
+# features (the crate has NONE by default): `sync-secret-service`
+# = Secret Service D-Bus (the Linux desktop keyring; pure Rust zbus,
+# no system lib), `crypto-rust` = encryption of the D-Bus session
+# without a system OpenSSL. macOS/Windows will add their native features
+# when their target lands (SPEC-011). `Entry::new` is lazy: a
+# machine without a keyring fails only at the first operation, with an
+# explicit error (SPEC-009: no file fallback). Usage confined to
+# crates/core/src/auth.rs.
+keyring = { version = "3.6.3", features = ["sync-secret-service", "crypto-rust"] }
+# SPEC-040 — tray icon of `nexus serve` (D2-A decision: pure Rust ksni).
+# `ksni` implements StatusNotifierItem on DBus WITHOUT a GTK loop or a system
+# lib (pure Rust zbus already in the tree via
+# tauri-plugin-single-instance); the service thread only receives
+# thread-safe actions (spawn of an OS binary, `Shutdown::trigger`).
+# Feature `tokio` by default = the runtime already present in the CLI.
+# Consumed under `[target.'cfg(target_os = "linux")'.dependencies]` of
+# crates/cli — outside Linux: documented no-op (one log line).
+ksni = "0.3.9"
+# SPEC-040: decoding of the tray icon PNGs embedded via `include_bytes!`
+# (24/32 exports of packaging/icons/tray/) into ARGB32 pixels for the
+# SNI API. Reference pure-Rust decoder (image-rs), no encoding
+# features (decoding only); no system lib.
+png = "0.18.1"
+
+# SPEC-010: the desktop app (in-process server, ephemeral port). The Tauri
+# window loads the SAME SPA served by nexus-api — no CSS nor desktop
+# route. MSRV of pinned versions: tauri 2.13.0 → 1.92, dialog 2.9.0 →
+# 1.94 (= workspace floor, verified), single-instance 2.5.5, updater
+# 2.14.1 → 1.90. `tauri-plugin-updater` is PRESENT but DISABLED (no
+# signature nor feed before SPEC-011: no update network call).
+tauri = "2.13.0"
+tauri-build = "2.8.0"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-single-instance = "2.5.5"
+tauri-plugin-updater = "2.14.1"
+
+# Mandatory membership: every crate declares `[lints] workspace = true`.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+# priority = -1 to satisfy clippy::lint_groups_priority (overridable group)
+unused = { level = "deny", priority = -1 }
+
+# The versions above are pinned ahead of their specs: the
+# [workspace.dependencies] entries not yet consumed by a member are wanted.
+# SPEC-063 (wave 17): the CARGO lints below (redundant_homepage,
+# unused_workspace_dependencies) are honored by the NEWER cargo — the
+# older toolchains (the runners' stable/MSRV) warn "unused manifest
+# key" on every manifest: HARMLESS, the intent is documented here.
+[workspace.lints.cargo]
+unused_workspace_dependencies = "allow"
+# SPEC-011: the cargo-dist Homebrew formula expects a homepage —
+# `homepage` == `repository` is wanted in [workspace.package], the lint
+# `redundant_homepage` is therefore allowed here (a single declaration,
+# the crates inherit `[lints] workspace = true`).
+redundant_homepage = "allow"
+
+# The profile `cargo dist build` uses (SPEC-011): release + thin LTO
+# (`dist init` default) + stripped symbols — the SPEC-013 budget covers
+# the "release, stripped" binary (< 20 MB), the archive contains it.
+[profile.dist]
+inherits = "release"
+lto = "thin"
+strip = true
+
+# SPEC-011-distribution: cargo-dist becomes the release pipeline
+# generator. `cargo dist generate` FILLS .github/workflows/release.yml (it
+# replaces the bootstrap placeholder) from this section.
+#
+# Targets: the SPEC-011 table (5 platforms, .tar.xz everywhere except
+# .zip Windows — formats set by the cli binary's `archive-format`).
+# The `nexus` binary (nexus-cli) is auto-included (the only `[[bin]]` of the
+# workspace with dist = true; the desktop app, nexus-desktop, is excluded:
+# its bundles go through `tauri build`, a dedicated step of the release
+# workflow (SPEC-010/011), not through the cargo-dist archives).
+#
+# CHANNELS — state of the freeze (SPEC-012): the GitHub CI is disabled and the
+# repository is private, so NOTHING publishes until the repository is open
+# source. `publish-jobs = ["homebrew"]` (formula generated toward the
+# n3xusforge/homebrew-tap tap) and the GitHub release only run when a v* tag is
+# pushed — which will only happen after the open-source flip (no tag pushed
+# during the freeze). Scoop, winget, .deb/.rpm and AppImage are NOT
+# cargo-dist outputs: they are explicit steps of the release workflow,
+# hand-maintained in the "packages-linux" job of release.yml.
+#
+# Table `[workspace.metadata.dist]` (not the `[dist]` alias): the root
+# manifest is a virtual workspace, without [package] — the [dist] alias only
+# applies to a root manifest that is also a package.
+[workspace.metadata.dist]
+cargo-dist-version = "0.34.0"
+ci = ["github"]
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+]
+installers = ["shell", "powershell", "homebrew"]
+tap = "n3xusforge/homebrew-tap"
+publish-jobs = ["homebrew"]
+pr-run-mode = "plan"
+# `allow-dirty`: release.yml contains the hand-maintained block (packages,
+# budgets, Docker — explicit steps outside cargo-dist). Without this key,
+# `dist plan`/`dist build` refuse any build while the file differs
+# from the pure generation ("out of date contents"). It is the documented
+# mechanism for hand-edited CI: the generated part stays identical,
+# only the added part shifts the checksum.
+allow-dirty = ["ci"]

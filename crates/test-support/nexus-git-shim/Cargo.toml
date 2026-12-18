@@ -1,0 +1,17 @@
+[package]
+name = "nexus-git-shim"
+description = "SPEC-063: the cross-platform git shim FIXTURE (the test harnesses' `git` stand-in: logs argv NUL-separated + the audited env keys or the full environment, then runs the real git) — a workspace member so every test crate can resolve its binary path."
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "nexus_git_shim"
+path = "src/lib.rs"
+
+[[bin]]
+name = "nexus-git-shim"
+path = "src/main.rs"
+
+[lints]
+workspace = true

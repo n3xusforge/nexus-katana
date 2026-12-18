@@ -1,0 +1,4 @@
+# The sqlx checksums of the migrations must be stable from one platform to
+# another (docs.rs/sqlx/0.9.1 sqlx::migrate!: "Platform-specific Line
+# Endings"): SQL files are always checked out with LF.
+*.sql text eol=lf

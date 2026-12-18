@@ -1,0 +1,20 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main-capability",
+  "description": "Main window of nexus desktop (SPEC-010). The window navigates to the in-process server http://127.0.0.1:<ephemeral port>: IPC access from this remote origin is opened here (URLPattern patterns `remote.urls`), with the default core permissions and the native dialog (SPEC-007: pick_directory).",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["http://127.0.0.1:*"]
+  },
+  "permissions": [
+    "core:default",
+    "dialog:default",
+    "updater:default",
+    "allow-desktop-commands",
+    "core:window:allow-start-dragging",
+    "core:window:allow-start-resize-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close"
+  ]
+}

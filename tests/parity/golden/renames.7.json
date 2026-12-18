@@ -1,0 +1,249 @@
+{
+  "meta": {
+    "fixture": "renames",
+    "window": "7",
+    "capturedAt": "2026-12-14T07:48:52.437Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "abda5c1032de47db41ba480addc235cee7b4e802890fbd5d37a9c3ce019f6be2",
+    "projects": [
+      {
+        "name": "renames",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 8,
+          "codeLines": 8,
+          "testLines": 0,
+          "added": 9,
+          "deleted": 1,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 3
+        },
+        "projects": [
+          {
+            "id": "renames",
+            "name": "renames",
+            "path": "{{FIXTURES}}/renames",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 8,
+            "codeLines": 8,
+            "testLines": 0,
+            "added": 9,
+            "deleted": 1,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 3,
+            "roadmap": null
+          }
+        ],
+        "days": 7
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": 7,
+        "daily": [
+          {
+            "date": -3,
+            "added": 7,
+            "deleted": 0,
+            "commits": 1
+          },
+          {
+            "date": -2,
+            "added": 0,
+            "deleted": 0,
+            "commits": 1
+          },
+          {
+            "date": -1,
+            "added": 2,
+            "deleted": 1,
+            "commits": 1
+          },
+          {
+            "date": 0,
+            "added": 0,
+            "deleted": 0,
+            "commits": 0
+          }
+        ]
+      }
+    },
+    "loc:renames": {
+      "ok": true,
+      "data": {
+        "project_id": "renames",
+        "days": 7,
+        "history": [
+          {
+            "date": -3,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 7,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -2,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -1,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 2,
+            "deleted": 1,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 8,
+            "code_lines": 8,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:renames": {
+      "ok": true,
+      "data": {
+        "project_id": "renames",
+        "days": 7,
+        "commits": [
+          {
+            "hash": "6045c14",
+            "message": "rename comp + edit both",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T14:00:00+01:00",
+            "insertions": 2,
+            "deletions": 1,
+            "files_changed": 2
+          },
+          {
+            "hash": "db466bf",
+            "message": "rename old-name",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T11:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "hash": "4d299d5",
+            "message": "seed files",
+            "author": "Ada Lovelace",
+            "date": "2026-12-11T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -1,
+            "count": 1
+          },
+          {
+            "date": -2,
+            "count": 1
+          },
+          {
+            "date": -3,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 3,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [
+          {
+            "project_id": "renames",
+            "project_name": "renames",
+            "hash": "6045c14",
+            "message": "rename comp + edit both",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T14:00:00+01:00",
+            "insertions": 2,
+            "deletions": 1,
+            "files_changed": 2
+          },
+          {
+            "project_id": "renames",
+            "project_name": "renames",
+            "hash": "db466bf",
+            "message": "rename old-name",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T11:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "project_id": "renames",
+            "project_name": "renames",
+            "hash": "4d299d5",
+            "message": "seed files",
+            "author": "Ada Lovelace",
+            "date": "2026-12-11T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 3,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    }
+  }
+}

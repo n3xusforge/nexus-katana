@@ -1,0 +1,169 @@
+{
+  "meta": {
+    "fixture": "submodule",
+    "window": "all",
+    "capturedAt": "2026-12-14T07:48:58.215Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "d8a506e7f2962bed1640af7f8a534631a7c832010f485a4490c751c496503e44",
+    "projects": [
+      {
+        "name": "submodule",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 3,
+          "codeLines": 3,
+          "testLines": 0,
+          "added": 4,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 1
+        },
+        "projects": [
+          {
+            "id": "submodule",
+            "name": "submodule",
+            "path": "{{FIXTURES}}/submodule",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 3,
+            "codeLines": 3,
+            "testLines": 0,
+            "added": 4,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": null
+          }
+        ],
+        "days": null
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": null,
+        "daily": [
+          {
+            "date": -2,
+            "added": 4,
+            "deleted": 0,
+            "commits": 1
+          },
+          {
+            "date": 0,
+            "added": 0,
+            "deleted": 0,
+            "commits": 0
+          }
+        ]
+      }
+    },
+    "loc:submodule": {
+      "ok": true,
+      "data": {
+        "project_id": "submodule",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 4,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:submodule": {
+      "ok": true,
+      "data": {
+        "project_id": "submodule",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "ddfb20e",
+            "message": "add vendored lib",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [
+          {
+            "project_id": "submodule",
+            "project_name": "submodule",
+            "hash": "ddfb20e",
+            "message": "add vendored lib",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    }
+  }
+}

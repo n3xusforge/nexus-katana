@@ -1,0 +1,196 @@
+{
+  "name": "renames",
+  "description": "Renommages : `git mv` simple (similarité 100 %) et renommage avec accolades (`src/comp{A => B}.ts`) + édition dans le même commit.",
+  "traps": [
+    "rename pur : numstat `old => new` avec 0/0 → 0 ajouté/supprimé mais files_changed = 1",
+    "accolades : `src/comp{A => B}.ts` → le legacy résout le NOUVEAU chemin (numstatNewPath)",
+    "les additions/deletions sont attribuées au nouveau chemin (ici src/compB.ts)"
+  ],
+  "projects": [
+    {
+      "name": "renames",
+      "blacklist": [],
+      "tests": [],
+      "roadmapPath": null
+    }
+  ],
+  "dates": {
+    "mode": "relative"
+  },
+  "commits": [
+    {
+      "id": "c1",
+      "day": -3,
+      "time": "10:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "seed files",
+      "files": [
+        {
+          "path": "old-name.ts",
+          "op": "create",
+          "content": "function a() {}\nfunction b() {}\nfunction c() {}\nfunction d() {}\n"
+        },
+        {
+          "path": "src/compA.ts",
+          "op": "create",
+          "content": "export const a = 1;\nexport const b = 2;\nexport const c = 3;\n"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "day": -2,
+      "time": "11:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "rename old-name",
+      "renames": [
+        {
+          "from": "old-name.ts",
+          "to": "renamed.ts"
+        }
+      ],
+      "files": []
+    },
+    {
+      "id": "c3",
+      "day": -1,
+      "time": "14:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "rename comp + edit both",
+      "renames": [
+        {
+          "from": "src/compA.ts",
+          "to": "src/compB.ts"
+        }
+      ],
+      "files": [
+        {
+          "path": "src/compB.ts",
+          "op": "append",
+          "content": "export const d = 4;\n"
+        },
+        {
+          "path": "renamed.ts",
+          "op": "replace",
+          "find": "function b() {}\n",
+          "replaceWith": "function b2() {}\n"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "headFiles": {
+      "renamed.ts": {
+        "wcLines": 4
+      },
+      "src/compB.ts": {
+        "wcLines": 4
+      }
+    },
+    "headTotalWc": 8,
+    "commits": {
+      "c1": {
+        "numstatAdded": 7,
+        "numstatDeleted": 0,
+        "shortstatAdded": 0,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 0
+      },
+      "c2": {
+        "numstatAdded": 0,
+        "numstatDeleted": 0,
+        "shortstatAdded": 0,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 1
+      },
+      "c3": {
+        "numstatAdded": 2,
+        "numstatDeleted": 1,
+        "shortstatAdded": 2,
+        "shortstatDeleted": 1,
+        "shortstatFiles": 2
+      }
+    },
+    "snapshotDays": [
+      {
+        "day": -3,
+        "added": 7,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 0,
+        "codeLines": 0,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      },
+      {
+        "day": -2,
+        "added": 0,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 7,
+        "codeLines": 7,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      },
+      {
+        "day": -1,
+        "added": 2,
+        "deleted": 1,
+        "commitCount": 1,
+        "totalLines": 7,
+        "codeLines": 7,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      }
+    ],
+    "today": {
+      "totalLines": 8,
+      "codeLines": 8,
+      "testLines": 0,
+      "added": 0,
+      "deleted": 0,
+      "testAdded": 0,
+      "testDeleted": 0,
+      "commits": 0
+    },
+    "aggregateAll": {
+      "totalLines": 8,
+      "codeLines": 8,
+      "testLines": 0,
+      "added": 9,
+      "deleted": 1,
+      "commits": 3,
+      "testAdded": 0,
+      "testDeleted": 0
+    },
+    "commitRows": [
+      {
+        "id": "c3",
+        "insertions": 2,
+        "deletions": 1,
+        "files_changed": 2
+      },
+      {
+        "id": "c2",
+        "insertions": 0,
+        "deletions": 0,
+        "files_changed": 1
+      },
+      {
+        "id": "c1",
+        "insertions": 0,
+        "deletions": 0,
+        "files_changed": 0
+      }
+    ],
+    "authors": [
+      "Ada Lovelace"
+    ]
+  }
+}

@@ -1,0 +1,1390 @@
+/* SPEC-021 — Settings page in side navigation: two columns (11rem
+   navigation column + active pane max 720px), a single section rendered
+   at a time. 4/8/12/16/24 spacing grid, one border per group,
+   existing tokens only — no new color, font or
+   dependency. The classes shared with the rest of the app keep their
+   names (project-dot, settings-btn, settings-field, filter-input,
+   settings-hint, table-wrapper…); the new ones are prefixed
+   `settings-`. The classes made dead by SPEC-020 (settings-panel*,
+   settings-header*) are removed. */
+
+/* --- The grid: navigation + pane --- */
+
+.settings-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem; /* 24px */
+  min-height: 0;
+}
+
+.settings-pane {
+  flex: 1;
+  min-width: 0;
+}
+
+/* --- SPEC-045 — the Language pane's select: the dark SPEC-027
+   pattern (shared rule in components.css, selector added to the
+   same rule — one single place sets the native appearance) + the
+   field's width, like the pane's inputs. The DOM is the native select:
+   the OS draws the open list. --- */
+.settings-lang-select {
+  width: 100%;
+  max-width: 30rem;
+  font-size: 0.8125rem;
+  padding: 0.45rem 1.35rem 0.45rem 0.625rem;
+  border-radius: var(--radius-md);
+}
+
+/* --- SPEC-062 — the language switch screen does not move. The Language
+   pane is the ONLY pane displayed at the moment of a language switch,
+   so its geometry is locked across locales BY CONSTRUCTION, in EM (the
+   slot follows the effective font size: the guarantee also holds under
+   a forced minimum font size):
+   - the sub and the help live in a 2-line slot (min-height 3em = 2 ×
+     the line-height 1.5 inherited from html): at worst the text
+     truncates IN its slot (-webkit-line-clamp, ellipsis) and the field
+     below never moves; the full text stays in `title`;
+   - the field's label is a guaranteed single line — the
+     `.settings-nav-label` pattern (SPEC-061) extended to the pane's
+     content;
+   - the select is already stable by construction (width 100%,
+     max-width 30rem above, endogenous labels).
+   Scoped to `.settings-language` (LanguagePane.tsx wraps the pane):
+   the other panes keep their content-driven height — they are static
+   rendering per locale, out of this contract. The measured proof
+   (switch live, zero delta across the five locales, the round trip and
+   the forced pass) lives in .dev/specs/assets/spec-62/acceptance/. --- */
+.settings-language .settings-pane-sub,
+.settings-language .settings-hint {
+  min-height: 3em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.settings-language .settings-field > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Navigation column (caption + entries) --- */
+
+.settings-nav {
+  width: 11rem; /* 176px — sized to host the future
+                   "Appearance" entry without resizing (spec: Themes
+                   reserved, not implemented) */
+  flex: none;
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-inset);
+}
+
+.settings-nav-caption {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  padding: 0 0.5rem 0.625rem;
+  /* SPEC-061 — the caption (`set.title`) stays on one line in the
+     five languages, same guarantee as the entries' label. */
+  white-space: nowrap;
+}
+
+.settings-nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.settings-nav a:hover {
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+}
+
+.settings-nav a[aria-current="page"] {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+/* SPEC-061 — the label lives in a single-line slot: nowrap + hidden +
+   ellipsis + `min-width: 0` (the app's truncation pattern, e.g.
+   `.settings-project-source`): a language switch can never move a
+   row's height or position — at worst (forced minimum font size) the
+   label truncates IN its row, never wraps. Standard rendering never
+   truncates: the widest of the 30 labels measures 103.5px in a
+   138px row (spec §B). */
+.settings-nav-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Project counter: chip on the right; red when ≥ 1 project is in
+   error (SPEC-021), absent while loading. */
+.settings-nav-count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-inset);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.settings-nav-count.err {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+/* --- Active pane's header: the page's single h1 --- */
+
+.settings-pane-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.settings-pane-head-text {
+  min-width: 0;
+}
+
+.settings-pane-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.settings-pane-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  max-width: 60ch;
+}
+
+.settings-pane-head-actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* --- SPEC-044 — About pane: static identity block -------------------
+   The pane follows the common pattern (PaneHeader + one bordered card like the
+   other panes); the new classes are prefixed `settings-
+   about-`. No network call, no control: a read-only
+   visit (same posture as Advanced). SPEC-042 fluidity: no
+   new `max-width` on a page container — the only measure is
+   the description's (60ch, exception (b): reading). Label/Value
+   rows in an `auto + 1fr` grid: the labels column sizes itself
+   to the longest of them, the value takes the rest — nothing to
+   rewrite under 640px. */
+
+.settings-about-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+/* The typographic signature's `//`, discreet — same gesture as the
+   breadcrumb and the section titles (.section-slash). */
+.settings-about-slash {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.settings-about-version {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.625rem;
+  margin-top: 0.625rem;
+}
+
+/* The version chip: mono, accent token — same template as the
+   nav's and project rows' chips, never a hardcoded
+   color. */
+.settings-about-version-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.22rem 0.45rem;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.settings-about-desc {
+  margin: 0.875rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  max-width: 60ch; /* text measure: reading (SPEC-042, exception (b)) */
+}
+
+.settings-about-rows {
+  margin: 1rem 0 0;
+  border-top: 1px solid var(--border);
+}
+
+.settings-about-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.125rem 1rem;
+  align-items: baseline;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-about-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.settings-about-row dt {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+}
+
+.settings-about-row dd {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.settings-about-row dd a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.settings-about-row dd a:hover {
+  text-decoration: underline;
+}
+
+.settings-about-note {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+/* --- Ghost buttons (row menu, modal footers): transparent
+   until hover. Placed AFTER `.settings-btn.danger` (components.css)
+   so `ghost danger` (the menu's Delete…) is red ONLY on hover. */
+.settings-btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+
+.settings-btn.ghost:hover:not(:disabled) {
+  background: var(--bg-surface);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+.settings-btn.ghost.danger:hover:not(:disabled) {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+/* Discreet in-text link (Load more, Add a public repository by
+   name…, ← My repositories). */
+.settings-linklike {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--accent);
+  cursor: pointer;
+  text-align: left;
+}
+
+.settings-linklike:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.settings-linklike:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* --- Form grids (modals, import) --- */
+
+.settings-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+}
+
+.settings-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
+  margin-top: 0.75rem;
+}
+
+/* --- Projects filter (shown from 6 on) --- */
+
+.settings-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  padding: 0.4375rem 0.625rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-bottom: 0.625rem;
+}
+
+.settings-filter svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex: none;
+}
+
+.settings-filter .filter-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+/* Bare field focus: container border in the accent, not the offset
+   ring of the global :focus-visible (base.css) — mirror of
+   `.projects-filter` (same box, same treatment). */
+.settings-filter .filter-input:focus-visible {
+  outline: none;
+}
+
+.settings-filter:focus-within {
+  border-color: var(--accent);
+}
+
+.settings-filter-none {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  padding: 0.75rem 0;
+  margin: 0;
+}
+
+/* --- Projects list --- */
+
+/* NO `overflow: hidden` here: it clipped the `⋯` menu rendered
+   inside the row (absolute in `.settings-kebab-anchor`). The rows'
+   backgrounds (hover, empty state) stay inside the rounded corners without it:
+   the extreme rows carry the radius. */
+.settings-list {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+}
+
+.settings-list > :first-child {
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
+}
+
+.settings-list > :last-child {
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+}
+
+.settings-project-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem; /* 12px */
+  padding: 0.625rem 0.75rem;
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+
+.settings-project-row:first-child {
+  border-top: none;
+}
+
+.settings-project-row:hover {
+  background: var(--bg-elevated);
+}
+
+/* Loading skeletons: one line per expected project. */
+.settings-project-row .sk-line {
+  flex: 1;
+}
+
+.settings-project-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-project-name {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  min-width: 0;
+}
+
+.settings-project-name > .settings-project-name-text,
+.settings-project-name {
+  overflow: hidden;
+}
+
+/* `local` / `github · <ref>` chip next to the name (mockup 01). */
+.settings-chip {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  padding: 0.14rem 0.32rem;
+  background: var(--bg-inset);
+  flex-shrink: 0;
+}
+
+.settings-project-source {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-project-row .settings-actions {
+  flex-shrink: 0;
+}
+
+/* A project row's right group: age (or red error) + menu. */
+.settings-project-side {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+/* The last scan's age (or the error message, in its place). */
+.settings-project-when {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 24ch;
+}
+
+.settings-project-when.err {
+  color: var(--red);
+}
+
+/* SPEC-023 — a row's three scan states (mockups 03/04/06):
+   glyph + word, NEVER the color alone. */
+
+/* In progress: spinning ring (the glyph carries the state) + "Scanning —
+   <step>" + elapsed time when `scan.started` was seen in session. */
+.settings-project-scan {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.settings-project-scan-text {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.settings-project-scan-time {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.scan-ring {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  border: 2px solid var(--border-hover);
+  border-top-color: var(--accent);
+  flex-shrink: 0;
+  animation: scan-ring-spin 0.9s linear infinite;
+}
+
+@keyframes scan-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-ring {
+    animation: none;
+    border-top-color: var(--accent);
+  }
+}
+
+/* Failed: `failed` chip + ⚠ glyph + message truncated in CSS
+   (`.settings-project-when`'s 24ch — the data stays whole in
+   `title`, never truncated server-side). */
+.settings-chip.failed {
+  color: var(--red);
+  border-color: var(--red);
+  flex-shrink: 0;
+}
+
+.settings-project-warn {
+  color: var(--orange);
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+/* `⋯` menu: discreet button + popover (Edit project… / Delete…), closed
+   on outside click and on Escape (component). */
+.settings-kebab-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.settings-kebab {
+  width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-family: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.settings-kebab:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-hover);
+  color: var(--text-primary);
+}
+
+.settings-menu {
+  position: absolute;
+  right: 0;
+  top: 1.875rem;
+  z-index: 20;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  padding: 0.1875rem;
+  min-width: 8.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Flip (component, after measuring): not enough room below the
+   button to the window's bottom edge, and no more room above —
+   the menu opens above the line. */
+.settings-menu.up {
+  top: auto;
+  bottom: 1.875rem;
+}
+
+.settings-menu .settings-btn {
+  border-radius: var(--radius-sm);
+  justify-content: flex-start;
+}
+
+/* Empty state: one inviting sentence + the button, NO empty frame
+   (mockup 02) — the content is centered INSIDE the bordered list. */
+.settings-empty {
+  padding: 1.625rem 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.settings-empty-title {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.settings-empty-sub {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.settings-empty .settings-btn {
+  margin-top: 0.75rem;
+}
+
+/* Red dot of a project in error (the color IS the state: no
+   "ok" badge doubles it — only the error gets a word). */
+.project-dot.err {
+  background-color: var(--red) !important;
+}
+
+/* --- Status cards (GitHub connected / not connected) and device flow --- */
+
+.settings-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  padding: 0.875rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.settings-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.settings-state-text {
+  min-width: 0;
+}
+
+.settings-state-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.settings-state-dot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex: none;
+}
+
+.settings-state-dot.on {
+  background: var(--green);
+}
+
+.settings-state-dot.waiting {
+  background: var(--orange);
+}
+
+.settings-state-sub {
+  margin: 0.3125rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* The device flow (link + code + poll) lives in the status card — never
+   in a modal; the code is readable large (mockup 08). */
+.settings-flow {
+  border-top: 1px solid var(--border);
+  margin-top: 0.875rem;
+  padding-top: 0.875rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.settings-flow-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.settings-flow-code {
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+}
+
+.settings-flow-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* GitHub mode doc: collapsed <details> (SPEC-015 texts untouched). */
+.settings-doc {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.5625rem 0.6875rem;
+  margin-top: 1rem;
+  background: var(--bg-inset);
+}
+
+.settings-doc summary {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  list-style: none;
+}
+
+.settings-doc summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-doc summary::before {
+  content: "+";
+  color: var(--text-muted);
+  margin-right: 0.4375rem;
+}
+
+.settings-doc[open] > summary::before {
+  content: "\2212"; /* − */
+}
+
+/* --- Storage: totals + quota gauge --- */
+
+.settings-tot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.settings-tot-big {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.settings-tot-meta {
+  margin: 0;
+}
+
+.settings-gauge {
+  height: 0.25rem;
+  border-radius: 0.1875rem;
+  background: var(--border);
+  overflow: hidden;
+  margin-bottom: 0.375rem;
+}
+
+.settings-gauge > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* --- Repository selector (creation modal, GitHub connected) --- */
+
+.settings-picker-head {
+  display: grid;
+  grid-template-columns: 1.6fr 0.9fr;
+  gap: 0.75rem 1rem;
+  align-items: end;
+  margin-bottom: 0.25rem;
+}
+
+.settings-picker-search {
+  margin: 0;
+}
+
+.settings-picker-connected {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-align: right;
+  padding-bottom: 0.5625rem;
+}
+
+.settings-picker-legend {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin: 0.875rem 0 0.375rem;
+}
+
+.settings-picklist {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-inset);
+  max-height: 13rem;
+  overflow-y: auto;
+}
+
+.settings-pickrow {
+  display: flex;
+  align-items: center;
+  gap: 0.5625rem;
+  padding: 0.5rem 0.625rem;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+}
+
+.settings-pickrow:last-child {
+  border-bottom: none;
+}
+
+.settings-pickrow:hover:not(:disabled) {
+  background: var(--bg-elevated);
+}
+
+.settings-pickrow.sel {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+  color: var(--text-primary);
+}
+
+.settings-pickname {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-pickmeta {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.settings-radio {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-hover);
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.settings-pickrow.sel .settings-radio {
+  border-color: var(--accent);
+}
+
+.settings-pickrow.sel .settings-radio::after {
+  content: "";
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.settings-picker-foot {
+  margin-top: 0.875rem;
+}
+
+/* Path field row + Browse… (mockup 15). */
+.settings-path-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.settings-path-row .filter-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-path-row .settings-btn {
+  flex: none;
+}
+
+/* "More options": the creation modal's collapse (mockup 04). */
+.settings-more-options {
+  margin-top: 0.875rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.settings-more-options summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.settings-more-options summary::-webkit-details-marker {
+  display: none;
+}
+
+.settings-more-options summary::before {
+  content: "⌄";
+  margin-right: 0.3125rem;
+}
+
+.settings-more-options[open] summary::before {
+  content: "⌃";
+}
+
+.settings-more-options .settings-grid-3 {
+  margin-top: 0.75rem;
+}
+
+/* "GitHub is not connected" card in the modal (mockup 13). */
+.settings-connect-card {
+  padding: 0.75rem 0.875rem;
+}
+
+/* --- Folder explorer (browser, inside the modal) --- */
+
+.settings-explorer {
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-md);
+  background: var(--bg-inset);
+  margin-top: 0.5625rem;
+  overflow: hidden;
+  outline: none;
+}
+
+.settings-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1875rem;
+  padding: 0.4375rem 0.625rem;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+
+.settings-crumb {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.settings-crumb:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+.settings-crumbs > span:last-child .settings-crumb {
+  color: var(--text-primary);
+  cursor: default;
+}
+
+.settings-dirs {
+  max-height: 9.25rem; /* ~8 lines */
+  overflow-y: auto;
+}
+
+.settings-drow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: inherit;
+}
+
+.settings-drow:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.settings-drow.sel {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  color: var(--text-primary);
+}
+
+.settings-drow-ico {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  width: 0.75rem;
+  flex: none;
+}
+
+.settings-drow-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.settings-efoot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+/* --- Responsive (SPEC-021): under 640px, the column becomes a horizontal
+   scrolling strip glued under the rail; the pane takes the whole
+   width; a row's status+menu group moves to its own line,
+   right-aligned. --- */
+
+@media (max-width: 640px) {
+  .settings-layout {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .settings-nav {
+    position: sticky;
+    /* under the rail bar (sticky top:0) and the title bar */
+    top: 4.9rem;
+    z-index: 30;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.5rem 0.625rem 0;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--bg-inset);
+    overflow-x: auto;
+  }
+
+  .settings-nav-caption {
+    /* the caption gives way to the scrolling strip */
+    display: none;
+  }
+
+  .settings-nav a {
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    padding: 0.3125rem 0.5625rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  .settings-nav a[aria-current="page"] {
+    box-shadow: inset 0 -2px 0 var(--accent);
+    background: transparent;
+    border-color: transparent;
+  }
+
+  .settings-nav-count {
+    margin-left: 0.25rem;
+  }
+
+  .settings-pane {
+    width: 100%;
+  }
+
+  .settings-pane-inner {
+    max-width: none;
+    padding-top: 1rem;
+  }
+
+  .settings-pane-head {
+    flex-direction: column;
+  }
+
+  .settings-pane-head-actions {
+    width: 100%;
+  }
+
+  .settings-pane-head-actions .settings-btn.primary {
+    width: 100%;
+  }
+
+  /* Project row: the identity fills the first line; the age +
+     menu group, too wide, moves below — right-aligned (mockup 12). */
+  .settings-project-row {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  /* Mockup 06 (SPEC-023): the identity occupies the WHOLE first row
+     (flex-basis 100%) — the right group (age, error or scan
+     line + ⋯ menu) ALWAYS drops to the bottom row, right-
+     aligned, with no punched-through row. The wrap alone left the browser
+     to decide: at 360 px the scan line stayed on the first row
+     and clipped the source chip. */
+  .settings-project-identity {
+    flex-basis: 100%;
+  }
+
+  .settings-project-side {
+    margin-left: auto;
+  }
+
+  /* Nothing is cut: if the name + source chip exceed the
+     width (360 px), the chip goes UNDER the name instead of being
+     clipped ("github · mai" no longer exists). */
+  .settings-project-name {
+    flex-wrap: wrap;
+  }
+
+  .settings-grid-2,
+  .settings-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-picker-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .settings-picker-connected {
+    display: none;
+  }
+
+  /* Storage: keep columns at their natural width — the table
+     scrolls horizontally inside its wrapper instead of squashing. */
+  .settings-pane .table-wrapper table {
+    min-width: 42rem;
+  }
+
+  .settings-pane .table-wrapper th,
+  .settings-pane .table-wrapper td {
+    white-space: nowrap;
+  }
+}
+
+/* --- SPEC-022: GitHub card states --------------------------------
+   "installation pending" chip (orange), error INSIDE the card
+   (role="alert"), card footer after a hairline (installation link),
+   actions stacked on the right (Install + Check again, Replace +
+   Disconnect), device flow code large. */
+
+.settings-chip.pending {
+  color: var(--orange);
+  border-color: color-mix(in srgb, var(--orange) 40%, transparent);
+}
+
+.settings-card-error {
+  margin: 0.625rem 0 0;
+  font-size: 0.78rem;
+  font-style: normal;
+  color: var(--red);
+}
+
+.settings-card-foot {
+  border-top: 1px solid var(--border);
+  margin-top: 0.8125rem;
+  padding-top: 0.6875rem;
+}
+
+.settings-card-foot .settings-hint {
+  margin: 0;
+}
+
+.settings-side-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  flex-shrink: 0;
+}
+
+.settings-flow-code-lg {
+  display: inline-block;
+  margin-top: 0.5625rem;
+  font-size: 1.25rem;
+  letter-spacing: 0.12em;
+  color: var(--text-primary);
+  font-weight: 600;
+  user-select: all;
+}
+
+/* SPEC-023 — the New project modal's STEPS view (mockups 01/02):
+   five live steps with glyph (✓ done / spinning ring / ○ to come)
+   and real durations; the single action closes without losing the tracking. */
+.settings-scan-head {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 0.25rem;}
+
+.settings-scan-steps {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  overflow: hidden;
+}
+
+/* The selected-repository block of the steps/failure views (mockups 01/02): the
+   target stays displayed above the steps. A single line — without the
+   max height nor the full picker's scrolling. */
+.settings-scan-repo {
+  max-height: none;
+  overflow-y: visible;
+  margin-bottom: 0.75rem;
+}
+
+.settings-scan-step {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.8rem;
+}
+
+.settings-scan-step + .settings-scan-step {
+  border-top: 1px solid var(--border);
+}
+
+.settings-scan-glyph {
+  width: 1.1rem;
+  text-align: center;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  font-size: 0.8rem;
+}
+
+.settings-scan-step .settings-scan-glyph:empty::before {
+  /* The in-progress step: the RING (same glyph as the list — the word and
+     the glyph carry the state, never the color alone). */
+  content: "";
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  border: 2px solid var(--border-hover);
+  border-top-color: var(--accent);
+  animation: scan-ring-spin 0.9s linear infinite;
+  vertical-align: middle;
+}
+
+.settings-scan-step.done .settings-scan-glyph {
+  color: var(--green, var(--accent));
+}
+
+.settings-scan-step.failed .settings-scan-glyph,
+.settings-scan-step.failed .settings-scan-label {
+  color: var(--red);
+}
+
+.settings-scan-label {
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.settings-scan-step:not(.done):not(.failed):not(.running) .settings-scan-label {
+  color: var(--text-muted);
+}
+
+.settings-scan-meta {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.settings-scan-step.failed .settings-scan-meta {
+  color: var(--red);
+}
+
+/* The COMPLETE failure message in user language (role="alert" card —
+   mockup 02): never truncated, never a setting identifier. */
+.settings-scan-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border: 1px solid var(--red);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--red) 8%, transparent);
+  color: var(--text-primary);
+  padding: 0.65rem 0.8rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.settings-scan-alert::before {
+  content: "⚠";
+  color: var(--orange);
+  flex-shrink: 0;
+}
+
+/* SPEC-023 — the Storage meta line (mockup 07): N scans running ·
+   tmp X (Y directories), full glyph during a scan, ring after. */
+.settings-storage-scan-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.scan-meta-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  flex-shrink: 0;
+}
+
+.scan-meta-dot.active {
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.scan-meta-dot.idle {
+  border-radius: 50%;
+  border: 1.5px solid var(--text-muted);
+}

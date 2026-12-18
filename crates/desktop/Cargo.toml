@@ -1,0 +1,62 @@
+[package]
+name = "nexus-desktop"
+description = "Desktop app of nexus-katana (Tauri v2): embeds nexus-api in-process on an ephemeral loopback port, native lock file for serve/desktop cohabitation, dialog and single-instance plugins."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "nexus_desktop"
+path = "src/lib.rs"
+
+[[bin]]
+name = "nexus-desktop"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+# Allowed dependency arrows (SPEC-001): desktop → api, core (the standard
+# per-OS data directory comes from MirrorManager::default_root).
+# No business logic here: the crate COMPOSES nexus_api::server::serve.
+nexus-api = { path = "../api" }
+nexus-core = { path = "../core" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+# SPEC-026: NO tracing-subscriber dependency here — log init has a single
+# owner, `nexus_desktop::run()` via `nexus_api::logging::init`; a subscriber
+# set up in main.rs installed a second global dispatcher and panicked at
+# startup.
+tauri.workspace = true
+tauri-plugin-dialog.workspace = true
+tauri-plugin-single-instance.workspace = true
+# SPEC-010: present but DISABLED — never registered in the builder, so no
+# network update call until SPEC-011 defines the feed and signing keys.
+tauri-plugin-updater.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio.workspace = true
+# SPEC-029 (integration test `shutdown_clean.rs`, case 3): pre-write a
+# `running` run into the TEMPORARY database before launching the binary and
+# read its status back after the boot → SIGINT cycle (the boot sweep closes
+# it as `cancelled`, SPEC-023 §4). Dev-dependency only — the crate runtime
+# goes through the `nexus_api::nexus_store` re-export (arrows SPEC-001).
+nexus-store = { path = "../store" }
+
+# SPEC-010/011: the desktop binary is NOT a cargo-dist archive — the
+# windowed app ships as `tauri build` bundles (.app/.msi/AppImage), a
+# dedicated step of the hand-maintained "packages-linux"/"desktop" job of
+# the release workflow. `dist = false` removes nexus-desktop from the
+# cargo-dist plan (auto-inclusion only keeps nexus-cli's `nexus` binary).
+[package.metadata.dist]
+dist = false
+
+[lints]
+workspace = true

@@ -1,0 +1,120 @@
+{
+  "name": "tests-globs",
+  "description": "PROJECT_TESTS (tests/**, **/*.test.ts) : décomposition code/tests du snapshot du jour ; le backfill historique ne reclassifie pas (code=total, tests=0, testAdded=0).",
+  "traps": [
+    "aujourd'hui : codeLines=10, testLines=7, totalLines=17 (décomposition réelle)",
+    "added du jour inclut LES LIGNES DE TESTS (le legacy ne filtre que la blacklist) : +17, dont testAdded=7 sur le snapshot du jour",
+    "jour historique : codeLines=totalLines (reconstruction), testLines=0, testAdded=0 malgré 7 lignes de tests (écart assumé 3)",
+    "commit ligne (shortstat non filtré) : 17/0/3"
+  ],
+  "projects": [
+    {
+      "name": "tests-globs",
+      "blacklist": [],
+      "tests": [
+        "tests/**",
+        "**/*.test.ts"
+      ],
+      "roadmapPath": null
+    }
+  ],
+  "dates": {
+    "mode": "relative"
+  },
+  "commits": [
+    {
+      "id": "c1",
+      "day": -2,
+      "time": "10:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "app and tests",
+      "files": [
+        {
+          "path": "src/app.ts",
+          "op": "create",
+          "content": "const a1 = 1;\nconst a2 = 2;\nconst a3 = 3;\nconst a4 = 4;\nconst a5 = 5;\nconst a6 = 6;\nconst a7 = 7;\nconst a8 = 8;\nconst a9 = 9;\nconst a10 = 10;\n"
+        },
+        {
+          "path": "tests/app.test.ts",
+          "op": "create",
+          "content": "test t1;\ntest t2;\ntest t3;\ntest t4;\n"
+        },
+        {
+          "path": "src/util.test.ts",
+          "op": "create",
+          "content": "test u1;\ntest u2;\ntest u3;\n"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "headFiles": {
+      "src/app.ts": {
+        "wcLines": 10
+      },
+      "tests/app.test.ts": {
+        "wcLines": 4,
+        "tests": true
+      },
+      "src/util.test.ts": {
+        "wcLines": 3,
+        "tests": true
+      }
+    },
+    "headTotalWc": 17,
+    "commits": {
+      "c1": {
+        "numstatAdded": 17,
+        "numstatDeleted": 0,
+        "shortstatAdded": 17,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 3
+      }
+    },
+    "snapshotDays": [
+      {
+        "day": -2,
+        "added": 17,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 0,
+        "codeLines": 0,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      }
+    ],
+    "today": {
+      "totalLines": 17,
+      "codeLines": 10,
+      "testLines": 7,
+      "added": 0,
+      "deleted": 0,
+      "testAdded": 0,
+      "testDeleted": 0,
+      "commits": 0
+    },
+    "aggregateAll": {
+      "totalLines": 17,
+      "codeLines": 10,
+      "testLines": 7,
+      "added": 17,
+      "deleted": 0,
+      "commits": 1,
+      "testAdded": 0,
+      "testDeleted": 0
+    },
+    "commitRows": [
+      {
+        "id": "c1",
+        "insertions": 0,
+        "deletions": 0,
+        "files_changed": 0
+      }
+    ],
+    "authors": [
+      "Ada Lovelace"
+    ]
+  }
+}

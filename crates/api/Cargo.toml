@@ -1,0 +1,48 @@
+[package]
+name = "nexus-api"
+description = "HTTP API of nexus-katana: axum routes mirroring the legacy surface (parity SPEC-002), project management, scan orchestration, SSE and Host guard."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+nexus-core = { path = "../core" }
+nexus-store = { path = "../store" }
+# SPEC-001: versions pinned in [workspace.dependencies], the crate only does
+# `dep.workspace = true`.
+axum.workspace = true
+chrono.workspace = true
+chrono-tz.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+# SPEC-013: subscriber INITIALIZATION lives in nexus-api (`logging`), shared
+# by `nexus-cli` (stdout only) and `nexus-desktop` (stdout + `logs/nexus.log`
+# file with rotation) — anti-secret filter applied on output.
+tracing-subscriber.workspace = true
+# + feature `serde-json-impl` (additive to the pin): `TS` for
+# `serde_json::Value`, used by the `Settings` DTO of the `/api/settings` KV.
+ts-rs = { workspace = true, features = ["serde-json-impl"] }
+# `tokio-stream` (new workspace pin, justified SPEC-005): broadcast → Stream
+# adapter of the SSE route `/api/events`; heartbeats themselves come from
+# axum's `Sse::keep_alive` (15 s default, SPEC-005).
+tokio-stream.workspace = true
+# `futures-core` (already in the tree via axum/tokio-stream): the `Stream`
+# trait of the `Events::stream` signature.
+futures-core.workspace = true
+# SPEC-018: content hash (strong ETag) — see the pin justification in the
+# root [workspace.dependencies].
+sha2.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+# SPEC-063: the git shim fixture (the harnesses resolve its binary at
+# runtime — see crates/test-support/nexus-git-shim).
+nexus-git-shim = { path = "../test-support/nexus-git-shim" }
+
+[lints]
+workspace = true

@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "fixture": "blacklist-edge",
+    "window": "1",
+    "capturedAt": "2026-12-14T07:48:32.358Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "ece782f812679cc107833330b6b30a80846cc0be85fceb32612b9dde84daa766",
+    "projects": [
+      {
+        "name": "blacklist-edge",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 6,
+          "codeLines": 6,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 0
+        },
+        "projects": [
+          {
+            "id": "blacklist-edge",
+            "name": "blacklist-edge",
+            "path": "{{FIXTURES}}/blacklist-edge",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 6,
+            "codeLines": 6,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 0,
+            "roadmap": null
+          }
+        ],
+        "days": 1
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": 1,
+        "daily": [
+          {
+            "date": 0,
+            "added": 0,
+            "deleted": 0,
+            "commits": 0
+          }
+        ]
+      }
+    },
+    "loc:blacklist-edge": {
+      "ok": true,
+      "data": {
+        "project_id": "blacklist-edge",
+        "days": 1,
+        "history": [
+          {
+            "date": 0,
+            "total_lines": 6,
+            "code_lines": 6,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:blacklist-edge": {
+      "ok": true,
+      "data": {
+        "project_id": "blacklist-edge",
+        "days": 1,
+        "commits": [],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    }
+  }
+}

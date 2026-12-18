@@ -1,0 +1,21 @@
+pkgbase = nexus-katana
+	pkgdesc = Self-hosted development metrics dashboard (CLI + desktop app Tauri, SQLite store, embedded SPA)
+	pkgver = 0.3.0
+	pkgrel = 1
+	url = https://github.com/n3xusforge/nexus-katana
+	arch = x86_64
+	license = MIT
+	makedepends = rustup
+	makedepends = npm
+	makedepends = webkit2gtk-4.1
+	makedepends = gtk3
+	depends = git
+	depends = glibc
+	depends = gcc-libs
+	depends = webkit2gtk-4.1
+	depends = gtk3
+	options = !lto
+	source = nexus-katana-0.3.0.tar.gz
+	sha256sums = SKIP
+
+pkgname = nexus-katana

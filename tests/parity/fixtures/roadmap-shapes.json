@@ -1,0 +1,223 @@
+{
+  "name": "roadmap-shapes",
+  "description": "Formes de roadmap : sectionnée classique, sans checkbox (mode brut), uniquement des [X] majuscules (non reconnues → mode brut).",
+  "traps": [
+    "ROADMAP.md : tâches AVANT la première ## ignorées ; `- [X]` majuscule non reconnu ; totalTasks=4, doneTasks=3, percent=75",
+    "docs/ROADMAP-RAW.md : aucune checkbox → mode brut (sections=[], totalTasks=0, percent=0, rawContent=true)",
+    "docs/ROADMAP-UPPER.md : uniquement `- [X]` → le test de présence (regex [ x] minuscule) échoue → mode brut",
+    "tout est .md → LOC=0, added filtré=0, mais commitCount=1 et ligne commit shortstat=22/0/3"
+  ],
+  "projects": [
+    {
+      "name": "roadmap-shapes · sections",
+      "blacklist": [],
+      "tests": [],
+      "roadmapPath": null
+    },
+    {
+      "name": "roadmap-shapes · brut",
+      "blacklist": [],
+      "tests": [],
+      "roadmapPath": "docs/ROADMAP-RAW.md"
+    },
+    {
+      "name": "roadmap-shapes · [X] majuscules",
+      "blacklist": [],
+      "tests": [],
+      "roadmapPath": "docs/ROADMAP-UPPER.md"
+    }
+  ],
+  "dates": {
+    "mode": "relative"
+  },
+  "commits": [
+    {
+      "id": "c1",
+      "day": -2,
+      "time": "10:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "roadmaps",
+      "files": [
+        {
+          "path": "ROADMAP.md",
+          "op": "create",
+          "content": "# Roadmap sectionnée\n\nTâches avant la première section (ignorées) :\n- [x] orpheline-faite\n- [ ] orpheline-à-faire\n\n## Alpha\n- [x] alpha-une\n- [ ] alpha-deux\n\n## Beta\n- [x] beta-trois\n- [x] beta-quatre\n- [X] beta-cinq-majuscule\n"
+        },
+        {
+          "path": "docs/ROADMAP-RAW.md",
+          "op": "create",
+          "content": "# Notes brutes\n\n- item un\n- item deux\n"
+        },
+        {
+          "path": "docs/ROADMAP-UPPER.md",
+          "op": "create",
+          "content": "# Upper\n\n## Done\n- [X] only-upper\n"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "headFiles": {
+      "ROADMAP.md": {
+        "wcLines": 14,
+        "blacklisted": true
+      },
+      "docs/ROADMAP-RAW.md": {
+        "wcLines": 4,
+        "blacklisted": true
+      },
+      "docs/ROADMAP-UPPER.md": {
+        "wcLines": 4,
+        "blacklisted": true
+      }
+    },
+    "headTotalWc": 22,
+    "headTotalWcNote": "wc BRUT ; today.totalLines = 0 (tout est .md → blacklist intégrée)",
+    "commits": {
+      "c1": {
+        "numstatAdded": 0,
+        "numstatDeleted": 0,
+        "shortstatAdded": 22,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 3
+      }
+    },
+    "perProject": {
+      "roadmap-shapes · sections": {
+        "roadmap": {
+          "completionPercent": 75,
+          "doneTasks": 3,
+          "totalTasks": 4,
+          "rawContent": false
+        },
+        "today": {
+          "totalLines": 0,
+          "codeLines": 0,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 0
+        },
+        "snapshotDays": [
+          {
+            "day": -2,
+            "added": 0,
+            "deleted": 0,
+            "commitCount": 1,
+            "totalLines": 0,
+            "codeLines": 0,
+            "testLines": 0,
+            "testAdded": 0,
+            "testDeleted": 0
+          }
+        ],
+        "aggregateAll": {
+          "totalLines": 0,
+          "codeLines": 0,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "commits": 1,
+          "testAdded": 0,
+          "testDeleted": 0
+        }
+      },
+      "roadmap-shapes · brut": {
+        "roadmap": {
+          "completionPercent": 0,
+          "doneTasks": 0,
+          "totalTasks": 0,
+          "rawContent": true
+        },
+        "today": {
+          "totalLines": 0,
+          "codeLines": 0,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 0
+        },
+        "snapshotDays": [
+          {
+            "day": -2,
+            "added": 0,
+            "deleted": 0,
+            "commitCount": 1,
+            "totalLines": 0,
+            "codeLines": 0,
+            "testLines": 0,
+            "testAdded": 0,
+            "testDeleted": 0
+          }
+        ],
+        "aggregateAll": {
+          "totalLines": 0,
+          "codeLines": 0,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "commits": 1,
+          "testAdded": 0,
+          "testDeleted": 0
+        }
+      },
+      "roadmap-shapes · [X] majuscules": {
+        "roadmap": {
+          "completionPercent": 0,
+          "doneTasks": 0,
+          "totalTasks": 0,
+          "rawContent": true
+        },
+        "today": {
+          "totalLines": 0,
+          "codeLines": 0,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 0
+        },
+        "snapshotDays": [
+          {
+            "day": -2,
+            "added": 0,
+            "deleted": 0,
+            "commitCount": 1,
+            "totalLines": 0,
+            "codeLines": 0,
+            "testLines": 0,
+            "testAdded": 0,
+            "testDeleted": 0
+          }
+        ],
+        "aggregateAll": {
+          "totalLines": 0,
+          "codeLines": 0,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "commits": 1,
+          "testAdded": 0,
+          "testDeleted": 0
+        }
+      }
+    },
+    "commitRows": [
+      {
+        "id": "c1",
+        "insertions": 0,
+        "deletions": 0,
+        "files_changed": 0
+      }
+    ],
+    "authors": [
+      "Ada Lovelace"
+    ]
+  }
+}

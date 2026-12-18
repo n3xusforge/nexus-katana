@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "fixture": "binary-files",
+    "window": "1",
+    "capturedAt": "2026-12-14T07:48:29.518Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "959cfb461c5a604b03cb9565bbf3890e75582635122d5abdee5363c79b6fa022",
+    "projects": [
+      {
+        "name": "binary-files",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 9,
+          "codeLines": 9,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 0
+        },
+        "projects": [
+          {
+            "id": "binary-files",
+            "name": "binary-files",
+            "path": "{{FIXTURES}}/binary-files",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 9,
+            "codeLines": 9,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 0,
+            "roadmap": null
+          }
+        ],
+        "days": 1
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": 1,
+        "daily": [
+          {
+            "date": 0,
+            "added": 0,
+            "deleted": 0,
+            "commits": 0
+          }
+        ]
+      }
+    },
+    "loc:binary-files": {
+      "ok": true,
+      "data": {
+        "project_id": "binary-files",
+        "days": 1,
+        "history": [
+          {
+            "date": 0,
+            "total_lines": 9,
+            "code_lines": 9,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:binary-files": {
+      "ok": true,
+      "data": {
+        "project_id": "binary-files",
+        "days": 1,
+        "commits": [],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    }
+  }
+}

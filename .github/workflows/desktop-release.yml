@@ -1,0 +1,381 @@
+# ===========================================================================
+# SPEC-035 + SPEC-055 — the desktop release chain, unified (matrix + if).
+#
+# One matrix job, three legs (macOS universal / Windows NSIS / Linux
+# AppImage), TWO modes unified by if-conditions (the SPEC-055 addendum —
+# the lead decision 2026-12-18, the first-tag derisking):
+#
+#   - PUSH of a tag v* (dry_run = false by construction): the full path
+#     PLUS the GitHub Release: the gate validates tag == workspace
+#     version and creates the release (the Gatekeeper note for macOS),
+#     the bundles + updater artifacts + .sig are uploaded to it.
+#   - WORKFLOW_DISPATCH (dry_run defaults to TRUE): the FULL path runs
+#     (SPA, tauri build, SIGNING, updater artifacts, artifact scan) but
+#     NOTHING is published — no release, no tag touch; everything lands
+#     as workflow artifacts (actions/upload-artifact) for inspection,
+#     latest.json included (generated from the real .sig contents of the
+#     three legs). THE FIRST TAG ONLY ADDS THE PUBLICATION.
+#
+# SPEC-055 deltas over SPEC-035 (the veille version):
+#   - SIGNING: the secrets TAURI_SIGNING_PRIVATE_KEY (the minisign key,
+#     written to a runner TEMP FILE — the content never sits in a step
+#     env, never echoed) + TAURI_SIGNING_PRIVATE_KEY_PASSWORD; the
+#     updater artifacts (.app.tar.gz/.exe/.AppImage + .sig) exist only
+#     with the key present;
+#   - the macOS ad-hoc signature (identity `-`, tauri does it at build):
+#     verified in the log — no Apple account, no notarization (backlog);
+#   - PRIVACY (contract 10): RUSTFLAGS --remap-path-prefix on every CI
+#     build (the runner paths → /usr/src/… neutral — variables, never a
+#     literal personal path) + the scan-artefact step BEFORE any upload
+#     (the forbidden patterns = 0, the /home/you UI placeholder exempt);
+#   - --locked on every cargo build;
+#   - the linux AppImage leg MOVED HERE from release.yml (the desktop
+#     chain owns every desktop bundle + its .sig; release.yml keeps
+#     .deb/.rpm).
+# ===========================================================================
+name: desktop-release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: build+sign+scan, upload INSPECTION artifacts, publish nothing"
+        required: false
+        type: boolean
+        default: true
+      tag:
+        description: "Target tag (optional in dry run, required meaning in tag mode)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  attestations: write
+  id-token: write
+
+concurrency:
+  group: desktop-release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: gate (tag == workspace version; the release exists in tag mode)
+    runs-on: ubuntu-22.04
+    outputs:
+      dry: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      tag: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: checkout (the tag input when given, else the pushed/current ref)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - name: tag == workspace version (SPEC-044 single source, explicit fail)
+        # Validated in BOTH modes: on push (the pushed tag) and on
+        # dispatch (the tag INPUT, against the checked-out ref's
+        # Cargo.toml). A dispatch without a tag input validates nothing
+        # (no tag exists to mismatch) — the version comes from the
+        # workspace for the build naming.
+        env:
+          EVENT: ${{ github.event_name }}
+          TAG_INPUT: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          expected_tag=""
+          if [ "$EVENT" = "push" ]; then
+            expected_tag="$GITHUB_REF_NAME"
+          elif [ -n "$TAG_INPUT" ]; then
+            expected_tag="$TAG_INPUT"
+          else
+            echo "dispatch without a tag input — the gate is satisfied (no tag to mismatch)"
+            exit 0
+          fi
+          tag_version="${expected_tag#v}"
+          version="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
+          if [ "$tag_version" != "$version" ]; then
+            echo "::error::the tag $expected_tag does not match the workspace version $version (SPEC-055: the tag MUST equal the version)"
+            exit 1
+          fi
+          echo "gate: tag $expected_tag == workspace version $version"
+      - name: create the release (tag mode only — with the macOS Gatekeeper note)
+        if: ${{ github.event_name == 'push' }}
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/gatekeeper-notes.md" <<'EOF'
+          ## Desktop installation notes (macOS)
+
+          The macOS app is signed ad-hoc (no Apple Developer certificate, no
+          notarization — SPEC-055, backlog). At the FIRST launch: right-click
+          the app → Open, or allow it in System Settings → Privacy & Security.
+          This friction is known and accepted for v1.
+
+          ## Updater
+
+          The desktop app self-updates through the signed latest.json feed
+          (SPEC-053/054).
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "the release exists already (the CLI chain may have created it) — merging the macOS note if absent"
+            if ! gh release view "$TAG" --json body --jq .body | grep -q 'Desktop installation notes'; then
+              gh release view "$TAG" --json body --jq .body > "$RUNNER_TEMP/body.md"
+              cat "$RUNNER_TEMP/gatekeeper-notes.md" >> "$RUNNER_TEMP/body.md"
+              gh release edit "$TAG" --notes-file "$RUNNER_TEMP/body.md"
+            fi
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/gatekeeper-notes.md"
+          fi
+
+  desktop:
+    name: desktop bundle ${{ matrix.bundles }} (${{ matrix.os }})
+    needs: [gate]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: universal-apple-darwin
+            rust_targets: "aarch64-apple-darwin,x86_64-apple-darwin"
+            # SPEC-055 (the dry-run 2 fix): the updater artifact macOS
+            # (.app.tar.gz + .sig — the feed's darwin entries) is produced
+            # BY THE APP BUNDLE in Tauri v2; with --bundles dmg alone the
+            # bundler consumed the .app as the DMG's intermediate and the
+            # feed had nothing to sign. app,dmg yields the .app
+            # (bundle/macos), the updater artifact + .sig, AND the dmg.
+            bundles: app,dmg
+            artifact: desktop-macos
+          - os: windows-latest
+            target: ""
+            rust_targets: ""
+            bundles: nsis
+            artifact: desktop-windows
+          - os: ubuntu-22.04
+            target: ""
+            rust_targets: ""
+            bundles: appimage
+            artifact: desktop-linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      # SPEC-055 contract 10: every OFFICIAL build remaps the runner
+      # paths to neutral /usr/src/… (VARIABLES — the runner's own homes —
+      # never a literal personal path). The same discipline as the
+      # PKGBUILD. Computed in a step (the job-level env context cannot
+      # read the runner environment).
+      - name: Compute the privacy remap RUSTFLAGS (SPEC-055 contract 10)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+          rustup_home="${RUSTUP_HOME:-$HOME/.rustup}"
+          remap="--remap-path-prefix=$GITHUB_WORKSPACE=/usr/src/nexus-katana --remap-path-prefix=$cargo_home=/usr/src/cargo-registry --remap-path-prefix=$rustup_home=/usr/src/rust-stdlib"
+          echo "RUSTFLAGS=$remap" >> "$GITHUB_ENV"
+          echo "remap computed: $remap"
+      - name: checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - name: enable windows longpaths
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        run: git config --system core.longpaths true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+      - uses: Swatinem/rust-cache@v2
+      # SPEC-055 + SPEC-032: the Tauri v2 system libraries of the Linux
+      # leg (the AppImage bundling links gtk/webkit and the bundler needs
+      # the appindicator/rsvg/xdo extras). The list comes from SPEC-032
+      # (the canonical documented set) COMPLETED with the bundling extras
+      # (appindicator, rsvg, xdo, patchelf) — installed in ONE shot so
+      # the build never iterates package by package.
+      - name: Install the Tauri system libraries (Linux leg, SPEC-032 + bundling extras)
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libdbus-1-dev pkg-config libgtk-3-dev libcairo2-dev libsoup-3.0-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf
+      # SPEC-016: the SPA BEFORE any build (the nexus-api build script
+      # embeds ui/dist) + the failure guard. bash everywhere: the same
+      # three steps on every leg.
+      - name: Build the dashboard SPA (ui/dist, SPEC-016)
+        shell: bash
+        run: |
+          npm ci --prefix ui --no-audit --no-fund
+          npm run build --prefix ui
+          test -f ui/dist/index.html
+      - name: Sync the dashboard SPA into the desktop bundle
+        shell: bash
+        run: |
+          rm -rf crates/desktop/dist
+          mkdir -p crates/desktop/dist
+          cp -r ui/dist/. crates/desktop/dist/
+      # SPEC-055: the minisign key NEVER sits in a step env and is NEVER
+      # echoed — it goes to a runner temp FILE, tauri reads the path;
+      # the file is removed at the job's end (always()). The password
+      # stays in env (tauri reads it from there) — masked, never printed.
+      - name: Write the signing key to a runner temp file (never echoed)
+        env:
+          TAURI_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$TAURI_KEY" > "$RUNNER_TEMP/tauri-signing.key"
+          echo "TAURI_SIGNING_PRIVATE_KEY=$RUNNER_TEMP/tauri-signing.key" >> "$GITHUB_ENV"
+          echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$TAURI_PASSWORD" >> "$GITHUB_ENV"
+          echo "the signing key file is in place (the content never printed)"
+      - name: Install tauri-cli
+        shell: bash
+        run: cargo install tauri-cli --locked
+      - name: Build desktop bundle (${{ matrix.bundles }}) with updater artifacts
+        # --locked: the Cargo.lock is authoritative (SPEC-055 garde-fou).
+        # createUpdaterArtifacts (SPEC-053) produces the updater artifact
+        # + .sig NEXT to the bundle because the signing env is present.
+        shell: bash
+        run: >
+          cargo tauri build --bundles ${{ matrix.bundles }} ${{ matrix.target != '' && format('--target {0}', matrix.target) || '' }} -- --profile dist --locked
+      # SPEC-055 contract 2: the macOS ad-hoc signature (identity `-`)
+      # happens at build; the log NAMES it (no Apple account, no
+      # notarization — the friction documented in the release notes).
+      - name: Verify the macOS ad-hoc signature
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The discovery is DELIBERATELY depth-free: the previous attempt
+          # placed -maxdepth 6 AFTER -name, which BSD find (macOS)
+          # rejects outright (the option after a test), so find failed
+          # and the .app looked absent while the build had succeeded.
+          app="$(find target -type d -name '*.app' | head -1)"
+          if [ -z "$app" ]; then
+            echo "::error::no .app bundle found under target — the bundle tree follows"
+            find target -maxdepth 8 -path '*bundle*' | head -40 || true
+            exit 1
+          fi
+          echo "the .app: $app"
+          codesign -dv "$app" 2>&1 | sed -n '1,8p'
+          codesign -dv "$app" 2>&1 | grep -q 'Signature=adhoc' \
+            || { echo "::error::the macOS app is not ad-hoc signed"; exit 1; }
+      # SPEC-055 contract 10: the scan-artefact BEFORE any upload — the
+      # forbidden identity patterns and personal /home/ paths = 0 on the
+      # raw binaries (the bundles wrap these exact bytes; the /home/you
+      # UI placeholder is exempt — generic, no identity).
+      - name: Scan the binaries (no personal /home/ paths — SPEC-055 contract 10)
+        shell: bash
+        run: |
+          set -euo pipefail
+          hits=0
+          while IFS= read -r -d '' bin; do
+            # SPEC-055 (the user decision 2026-12-18): the build must not
+            # embed personal /home/ paths — the real vector is the build
+            # path (debuginfo, panic locations). The identity-pattern
+            # scan was REPLACED by this /home/-only scan: the
+            # pre-publication sweeps proved the tree clean and the
+            # pattern list itself would have published the names. The
+            # /home/you UI placeholder is exempt (generic, no identity).
+            if grep -a '/home/' "$bin" 2>/dev/null | grep -qv '/home/you/'; then
+              echo "::error::embedded personal /home/ path in $bin"; hits=1
+            fi
+          done < <(find target -type f \( -name 'nexus' -o -name 'nexus-desktop' -o -name 'nexus.exe' -o -name 'nexus-desktop.exe' \) 2>/dev/null || true)
+          if [ "$hits" -ne 0 ]; then
+            echo "::error::scan-artefact FAILED — nothing is uploaded"; exit 1
+          fi
+          echo "scan-artefact: no personal /home/ paths"
+      - name: Remove the signing key (always, even on failure)
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/tauri-signing.key"
+      # --- the mode split (unified by if) --------------------------------
+      - name: Upload the INSPECTION artifacts (dry run)
+        if: ${{ needs.gate.outputs.dry == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            target/**/dist/bundle/dmg/*.dmg
+            target/**/dist/bundle/macos/*.app.tar.gz
+            target/**/dist/bundle/macos/*.app.tar.gz.sig
+            target/**/dist/bundle/nsis/*.exe
+            target/**/dist/bundle/nsis/*.exe.sig
+            target/**/dist/bundle/appimage/*.AppImage
+            target/**/dist/bundle/appimage/*.AppImage.sig
+          if-no-files-found: error
+      - name: Attest build provenance (SPEC-035, tag mode)
+        if: ${{ needs.gate.outputs.dry != 'true' }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            target/**/dist/bundle/dmg/*.dmg
+            target/**/dist/bundle/macos/*.app.tar.gz
+            target/**/dist/bundle/nsis/*.exe
+            target/**/dist/bundle/appimage/*.AppImage
+      - name: Upload the bundles + updater artifacts + signatures to the release (tag mode)
+        if: ${{ needs.gate.outputs.dry != 'true' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.gate.outputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          files="$(find target -path '*dist/bundle/dmg/*.dmg' -o -path '*dist/bundle/macos/*.app.tar.gz' -o -path '*dist/bundle/macos/*.app.tar.gz.sig' -o -path '*dist/bundle/nsis/*.exe' -o -path '*dist/bundle/nsis/*.exe.sig' -o -path '*dist/bundle/appimage/*.AppImage' -o -path '*dist/bundle/appimage/*.AppImage.sig' 2>/dev/null || true)"
+          if [ -z "$files" ]; then
+            echo "::error::no bundle to upload"; exit 1
+          fi
+          # shellcheck disable=SC2086
+          gh release upload "$TAG" $files --clobber
+
+  # SPEC-055 (the addendum's dry-run): latest.json generated from the
+  # REAL .sig contents of the three legs — the full chain is validated
+  # WITHOUT a tag. In dry run the feed lands as an inspection artifact;
+  # in tag mode the dedicated latest-json workflow (workflow_run) is the
+  # single writer — this job publishes nothing there.
+  feed-dry:
+    name: latest.json (dry-run inspection)
+    needs: [gate, desktop]
+    if: ${{ always() && needs.gate.outputs.dry == 'true' && needs.desktop.result == 'success' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download the legs' artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: desktop-*
+          path: legs
+          merge-multiple: false
+      - name: Generate latest.json (the real .sig contents, deterministic)
+        run: |
+          set -euo pipefail
+          version="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
+          tag="v$version"
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/$tag"
+          find legs -type f | sort
+          tarball="$(find legs -name '*.app.tar.gz' | head -1)"
+          nsis="$(find legs -name '*-setup.exe' | head -1)"
+          appimage="$(find legs -name '*.AppImage' | head -1)"
+          scripts/latest-json.sh \
+            --version "$version" \
+            --notes-file <(printf '%s' "dry-run feed for $tag (inspection artifact — no release was published)") \
+            --pub-date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --sig-tarball "$tarball.sig" \
+            --url-tarball "$base/$(basename "$tarball")" \
+            --sig-nsis "$nsis.sig" \
+            --url-nsis "$base/$(basename "$nsis")" \
+            --sig-appimage "$appimage.sig" \
+            --url-appimage "$base/$(basename "$appimage")" \
+            --out latest.json
+          echo "--- latest.json ---"; cat latest.json
+      - name: Upload the inspection feed
+        uses: actions/upload-artifact@v7
+        with:
+          name: latest-json-dry
+          path: latest.json

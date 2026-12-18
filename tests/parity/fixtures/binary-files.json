@@ -1,0 +1,177 @@
+{
+  "name": "binary-files",
+  "description": "Fichiers binaires (PNG, WOFF, blob brut) : numstat `-` → 0/0 ; le LOC compte les octets \\n même dans les binaires.",
+  "traps": [
+    "logo.png / font.woff : exclus du LOC par la blacklist d'extensions intégrée (*.png, *.woff) — parité attendue",
+    "data/blob.bin : PAS exclus (extension inconnue) → numstat `- -` = 0/0 mais wc compte ses octets \\n (3 au HEAD)",
+    "files_changed compte les binaires (4 puis 2 fichiers) alors qu'added n'en compte aucune ligne"
+  ],
+  "projects": [
+    {
+      "name": "binary-files",
+      "blacklist": [],
+      "tests": [],
+      "roadmapPath": null
+    }
+  ],
+  "dates": {
+    "mode": "relative"
+  },
+  "commits": [
+    {
+      "id": "c1",
+      "day": -2,
+      "time": "10:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "add assets and blob",
+      "files": [
+        {
+          "path": "assets/logo.png",
+          "op": "create",
+          "binary": true,
+          "base64": "iVBORw0KGgpJSERSLWZha2UtY2h1bmsKYm9keQo=",
+          "comment": "magie PNG (89 50 4E 47 0D 0A 1A 0A) + 4 octets \\n — exclu du LOC (*.png)"
+        },
+        {
+          "path": "fonts/font.woff",
+          "op": "create",
+          "binary": true,
+          "base64": "d09GRgAAAABmYWtlCg==",
+          "comment": "magie wOFF + NULs + 1 octet \\n — exclu du LOC (*.woff)"
+        },
+        {
+          "path": "data/blob.bin",
+          "op": "create",
+          "binary": true,
+          "base64": "QQpBAEIKQwBECkUARgo=",
+          "comment": "décodé : 'A\\nA\\0B\\nC\\0D\\nE\\0F\\n' → 4 octets \\n, 3 NUL → binaire pour git"
+        },
+        {
+          "path": "src/main.ts",
+          "op": "create",
+          "content": "const a = 1;\nconst b = 2;\nconst c = 3;\nconst d = 4;\nconst e = 5;\n"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "day": -1,
+      "time": "11:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "shrink blob, grow main",
+      "files": [
+        {
+          "path": "data/blob.bin",
+          "op": "write",
+          "binary": true,
+          "base64": "QQpBAEIKQwBECkUARgBHAEg=",
+          "comment": "décodé : 'A\\nA\\0B\\nC\\0D\\nE\\0F\\0G\\0H' → 3 octets \\n"
+        },
+        {
+          "path": "src/main.ts",
+          "op": "append",
+          "content": "const f = 6;\n"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "headFiles": {
+      "assets/logo.png": {
+        "wcLines": 4,
+        "blacklisted": true
+      },
+      "fonts/font.woff": {
+        "wcLines": 1,
+        "blacklisted": true
+      },
+      "data/blob.bin": {
+        "wcLines": 3
+      },
+      "src/main.ts": {
+        "wcLines": 6
+      }
+    },
+    "headTotalWc": 14,
+    "headTotalWcNote": "wc BRUT de tous les fichiers HEAD ; today.totalLines = 9 après blacklist legacy (*.png, *.woff exclus)",
+    "commits": {
+      "c1": {
+        "numstatAdded": 5,
+        "numstatDeleted": 0,
+        "shortstatAdded": 0,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 0
+      },
+      "c2": {
+        "numstatAdded": 1,
+        "numstatDeleted": 0,
+        "shortstatAdded": 1,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 2
+      }
+    },
+    "snapshotDays": [
+      {
+        "day": -2,
+        "added": 5,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 0,
+        "codeLines": 0,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      },
+      {
+        "day": -1,
+        "added": 1,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 5,
+        "codeLines": 5,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      }
+    ],
+    "today": {
+      "totalLines": 9,
+      "codeLines": 9,
+      "testLines": 0,
+      "added": 0,
+      "deleted": 0,
+      "testAdded": 0,
+      "testDeleted": 0,
+      "commits": 0
+    },
+    "aggregateAll": {
+      "totalLines": 9,
+      "codeLines": 9,
+      "testLines": 0,
+      "added": 6,
+      "deleted": 0,
+      "commits": 2,
+      "testAdded": 0,
+      "testDeleted": 0
+    },
+    "commitRows": [
+      {
+        "id": "c2",
+        "insertions": 1,
+        "deletions": 0,
+        "files_changed": 2
+      },
+      {
+        "id": "c1",
+        "insertions": 0,
+        "deletions": 0,
+        "files_changed": 0
+      }
+    ],
+    "authors": [
+      "Ada Lovelace"
+    ]
+  }
+}

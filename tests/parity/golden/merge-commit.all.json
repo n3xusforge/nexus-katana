@@ -1,0 +1,231 @@
+{
+  "meta": {
+    "fixture": "merge-commit",
+    "window": "all",
+    "capturedAt": "2026-12-14T07:48:43.839Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "eb7719399669e7db958c5fc276d13bf91518025b03c494f75abff2347ce552c9",
+    "projects": [
+      {
+        "name": "merge-commit",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 7,
+          "codeLines": 7,
+          "testLines": 0,
+          "added": 7,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 3
+        },
+        "projects": [
+          {
+            "id": "merge-commit",
+            "name": "merge-commit",
+            "path": "{{FIXTURES}}/merge-commit",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 7,
+            "codeLines": 7,
+            "testLines": 0,
+            "added": 7,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 3,
+            "roadmap": null
+          }
+        ],
+        "days": null
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": null,
+        "daily": [
+          {
+            "date": -3,
+            "added": 3,
+            "deleted": 0,
+            "commits": 1
+          },
+          {
+            "date": -2,
+            "added": 4,
+            "deleted": 0,
+            "commits": 2
+          },
+          {
+            "date": 0,
+            "added": 0,
+            "deleted": 0,
+            "commits": 0
+          }
+        ]
+      }
+    },
+    "loc:merge-commit": {
+      "ok": true,
+      "data": {
+        "project_id": "merge-commit",
+        "days": 30,
+        "history": [
+          {
+            "date": -3,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 3,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -2,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 4,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:merge-commit": {
+      "ok": true,
+      "data": {
+        "project_id": "merge-commit",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "8e9e927",
+            "message": "main work",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "hash": "138a280",
+            "message": "feature work",
+            "author": "Grace Hopper",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "hash": "3a918f9",
+            "message": "base",
+            "author": "Ada Lovelace",
+            "date": "2026-12-11T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -2,
+            "count": 2
+          },
+          {
+            "date": -3,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 3,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace",
+          "Grace Hopper"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [
+          {
+            "project_id": "merge-commit",
+            "project_name": "merge-commit",
+            "hash": "8e9e927",
+            "message": "main work",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "project_id": "merge-commit",
+            "project_name": "merge-commit",
+            "hash": "138a280",
+            "message": "feature work",
+            "author": "Grace Hopper",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "project_id": "merge-commit",
+            "project_name": "merge-commit",
+            "hash": "3a918f9",
+            "message": "base",
+            "author": "Ada Lovelace",
+            "date": "2026-12-11T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 3,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace",
+          "Grace Hopper"
+        ]
+      }
+    }
+  }
+}

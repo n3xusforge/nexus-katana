@@ -1,0 +1,135 @@
+/* SPEC-006 — legacy breakpoints copied verbatim: 980 / 640 / 420 px. */
+@media (max-width: 640px) {
+  /* Mobile: the table scrolls horizontally (the wrapper has overflow-x),
+     the body keeps a fixed content width so as not to crush the
+     numeric columns. */
+  .projects-head,
+  .projects-body,
+  .projects-total {
+    min-width: 54rem;
+  }
+  .projects-head {
+    position: sticky;
+    left: 0;
+    /* opacity 1 required for position:sticky to be effective in the
+       scrollable container (the wrapper has overflow-x). */
+    background-color: var(--bg-elevated);
+  }
+}
+
+/* Responsive */
+
+@media (max-width: 980px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+  .app-content {
+    padding: 1.5rem 1.25rem;
+  }
+  /* Overview: 4 → 2 columns (specs/REDESIGN-1h). */
+  .overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  /* The rail becomes a sticky horizontal top bar. */
+  .app {
+    flex-direction: column;
+  }
+  .rail {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .rail-logo {
+    margin-bottom: 0;
+  }
+  .rail-spacer {
+    flex: 1;
+  }
+  .topbar {
+    top: 2.75rem; /* under the sticky rail bar */
+    padding: 0.5rem 1rem;
+    /* SPEC-050 (board 03, 360 px): the period selector falls back
+       UNDER the breadcrumb — the topbar switches to two lines (dashboard
+       pattern), the controls take the whole line on the left. */
+    flex-wrap: wrap;
+  }
+  .topbar-controls {
+    width: 100%;
+    margin-left: 0;
+  }
+  .breadcrumb {
+    font-size: 0.78rem;
+  }
+  .app-content {
+    padding: 1.25rem 1rem;
+  }
+  .metrics-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .project-name {
+    font-size: 1.5rem;
+  }
+  /* Overview: stays 2 columns (specs/REDESIGN-1h). */
+  .overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  /* Overview: 2 → 1 column on very small screens (specs/REDESIGN-1h). */
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* SPEC-047 — mobile Search view (board 04, 360 px): the scope
+   select goes full width (then input + button on one line —
+   .commit-filters' wrap takes care of that), and the rows tighten
+   onto TWO lines: hash | message | +ins −del on line 1, meta
+   "author · date" on line 2. Scoped to .search-form/.search-row: the
+   project page filter (CommitFilters) does not move. */
+@media (max-width: 640px) {
+  .search-form .filter-select {
+    width: 100%;
+  }
+  .search-row:not(.search-row-skeleton) {
+    grid-template-columns: 4rem minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "hash message ins del"
+      "meta meta meta meta";
+    row-gap: 0.15rem;
+  }
+  .search-row .search-hash {
+    grid-area: hash;
+  }
+  .search-row .search-message {
+    grid-area: message;
+  }
+  .search-row .num.stat-added {
+    grid-area: ins;
+  }
+  .search-row .num.stat-deleted {
+    grid-area: del;
+  }
+  /* The meta cell becomes a box again: author · date, second line. */
+  .search-row .search-meta {
+    grid-area: meta;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+  .search-row .search-meta-sep {
+    display: inline;
+  }
+}

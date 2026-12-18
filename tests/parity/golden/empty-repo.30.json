@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "fixture": "empty-repo",
+    "window": "30",
+    "capturedAt": "2026-12-14T07:48:40.957Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "e0105bddcd467e67472054fdcafb3e4c126dafed2b1b1c6dea36b94c61eaa840",
+    "projects": [
+      {
+        "name": "empty-repo",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 0,
+          "codeLines": 0,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 0
+        },
+        "projects": [
+          {
+            "id": "empty-repo",
+            "name": "empty-repo",
+            "path": "{{FIXTURES}}/empty-repo",
+            "available": false,
+            "hasReadme": false,
+            "totalLines": 0,
+            "codeLines": 0,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 0,
+            "roadmap": null
+          }
+        ],
+        "days": 30
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": 30,
+        "daily": []
+      }
+    },
+    "loc:empty-repo": {
+      "ok": true,
+      "data": {
+        "project_id": "empty-repo",
+        "days": 30,
+        "history": []
+      }
+    },
+    "commits:empty-repo": {
+      "ok": true,
+      "data": {
+        "project_id": "empty-repo",
+        "days": 30,
+        "commits": [],
+        "daily_counts": [],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": []
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": []
+      }
+    },
+    "csvProjects": "project,commits_1d,commits_3d,commits_7d,commits_30d,commits_all,plus_1d,plus_3d,plus_7d,plus_30d,plus_all,minus_1d,minus_3d,minus_7d,minus_30d,minus_all,loc,tests,code_share\nempty-repo,,,,,,,,,,,,,,,,,,\n"
+  }
+}

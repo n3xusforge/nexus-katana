@@ -1,0 +1,210 @@
+{
+  "meta": {
+    "fixture": "trailing-newline",
+    "window": "30",
+    "capturedAt": "2026-12-14T07:49:03.948Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "bab50a5fdfe77bd32c7968fe5271a40140861df463bb9c31d27d6576532091e3",
+    "projects": [
+      {
+        "name": "trailing-newline",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 3,
+          "codeLines": 3,
+          "testLines": 0,
+          "added": 5,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 2
+        },
+        "projects": [
+          {
+            "id": "trailing-newline",
+            "name": "trailing-newline",
+            "path": "{{FIXTURES}}/trailing-newline",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 3,
+            "codeLines": 3,
+            "testLines": 0,
+            "added": 5,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 2,
+            "roadmap": null
+          }
+        ],
+        "days": 30
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": 30,
+        "daily": [
+          {
+            "date": -2,
+            "added": 3,
+            "deleted": 0,
+            "commits": 1
+          },
+          {
+            "date": -1,
+            "added": 2,
+            "deleted": 0,
+            "commits": 1
+          },
+          {
+            "date": 0,
+            "added": 0,
+            "deleted": 0,
+            "commits": 0
+          }
+        ]
+      }
+    },
+    "loc:trailing-newline": {
+      "ok": true,
+      "data": {
+        "project_id": "trailing-newline",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 3,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -1,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 2,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:trailing-newline": {
+      "ok": true,
+      "data": {
+        "project_id": "trailing-newline",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "193cae8",
+            "message": "add second partial file",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "hash": "0b1f923",
+            "message": "add file without final newline",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -1,
+            "count": 1
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 2,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [
+          {
+            "project_id": "trailing-newline",
+            "project_name": "trailing-newline",
+            "hash": "193cae8",
+            "message": "add second partial file",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "project_id": "trailing-newline",
+            "project_name": "trailing-newline",
+            "hash": "0b1f923",
+            "message": "add file without final newline",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 2,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "csvProjects": "project,commits_1d,commits_3d,commits_7d,commits_30d,commits_all,plus_1d,plus_3d,plus_7d,plus_30d,plus_all,minus_1d,minus_3d,minus_7d,minus_30d,minus_all,loc,tests,code_share\ntrailing-newline,0,2,2,2,2,0,5,5,5,5,0,0,0,0,0,3,0,100%\n"
+  }
+}

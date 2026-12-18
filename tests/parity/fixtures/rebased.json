@@ -1,0 +1,138 @@
+{
+  "name": "rebased",
+  "description": "Commit rebasé : author date conservée (janvier), committer date = date de capture (« rebase aujourd'hui »).",
+  "traps": [
+    "dayHead au jour AUTEUR (2026-01-13) → un snapshot existe ce jour, mais dayDiff borne par COMMITTER date → added=0, commitCount=0",
+    "le rebase est compté AUJOURD'HUI par le legacy (committer date) : snapshot du jour added=2, commits=1",
+    "« all » retombe à 30 jours sur commits/loc → les snapshots de janvier disparaissent (écart assumé 2)"
+  ],
+  "projects": [
+    {
+      "name": "rebased",
+      "blacklist": [],
+      "tests": [],
+      "roadmapPath": null
+    }
+  ],
+  "dates": {
+    "mode": "pinned",
+    "pinnedCommitterDays": [
+      0
+    ]
+  },
+  "commits": [
+    {
+      "id": "c1",
+      "date": "2026-01-12T10:00:00+01:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "keep work",
+      "files": [
+        {
+          "path": "keep.ts",
+          "op": "create",
+          "content": "keep one\nkeep two\nkeep three\n"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "authorDate": "2026-01-13T11:00:00+01:00",
+      "committedDay": 0,
+      "committedTime": "12:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "rebased work",
+      "files": [
+        {
+          "path": "moved.ts",
+          "op": "create",
+          "content": "moved one\nmoved two\n"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "headFiles": {
+      "keep.ts": {
+        "wcLines": 3
+      },
+      "moved.ts": {
+        "wcLines": 2
+      }
+    },
+    "headTotalWc": 5,
+    "commits": {
+      "c1": {
+        "numstatAdded": 3,
+        "numstatDeleted": 0,
+        "shortstatAdded": 0,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 0
+      },
+      "c2": {
+        "numstatAdded": 2,
+        "numstatDeleted": 0,
+        "shortstatAdded": 2,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 1
+      }
+    },
+    "snapshotDays": [
+      {
+        "day": "2026-01-12",
+        "added": 3,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 0,
+        "codeLines": 0,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      },
+      {
+        "day": "2026-01-13",
+        "added": 0,
+        "deleted": 0,
+        "commitCount": 0,
+        "totalLines": 3,
+        "codeLines": 3,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      }
+    ],
+    "today": {
+      "totalLines": 5,
+      "codeLines": 5,
+      "testLines": 0,
+      "added": 2,
+      "deleted": 0,
+      "testAdded": 0,
+      "testDeleted": 0,
+      "commits": 1
+    },
+    "aggregateAll": {
+      "totalLines": 5,
+      "codeLines": 5,
+      "testLines": 0,
+      "added": 5,
+      "deleted": 0,
+      "commits": 2,
+      "testAdded": 0,
+      "testDeleted": 0
+    },
+    "commitRows": [
+      {
+        "id": "c2",
+        "insertions": 2,
+        "deletions": 0,
+        "files_changed": 1,
+        "today": true
+      }
+    ],
+    "authors": [
+      "Ada Lovelace"
+    ]
+  }
+}

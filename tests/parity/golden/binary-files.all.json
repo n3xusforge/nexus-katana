@@ -1,0 +1,209 @@
+{
+  "meta": {
+    "fixture": "binary-files",
+    "window": "all",
+    "capturedAt": "2026-12-14T07:48:29.529Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "959cfb461c5a604b03cb9565bbf3890e75582635122d5abdee5363c79b6fa022",
+    "projects": [
+      {
+        "name": "binary-files",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 9,
+          "codeLines": 9,
+          "testLines": 0,
+          "added": 6,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 2
+        },
+        "projects": [
+          {
+            "id": "binary-files",
+            "name": "binary-files",
+            "path": "{{FIXTURES}}/binary-files",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 9,
+            "codeLines": 9,
+            "testLines": 0,
+            "added": 6,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 2,
+            "roadmap": null
+          }
+        ],
+        "days": null
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": null,
+        "daily": [
+          {
+            "date": -2,
+            "added": 5,
+            "deleted": 0,
+            "commits": 1
+          },
+          {
+            "date": -1,
+            "added": 1,
+            "deleted": 0,
+            "commits": 1
+          },
+          {
+            "date": 0,
+            "added": 0,
+            "deleted": 0,
+            "commits": 0
+          }
+        ]
+      }
+    },
+    "loc:binary-files": {
+      "ok": true,
+      "data": {
+        "project_id": "binary-files",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 5,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -1,
+            "total_lines": 5,
+            "code_lines": 5,
+            "test_lines": 0,
+            "added": 1,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 9,
+            "code_lines": 9,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:binary-files": {
+      "ok": true,
+      "data": {
+        "project_id": "binary-files",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "0e2f0b2",
+            "message": "shrink blob, grow main",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T11:00:00+01:00",
+            "insertions": 1,
+            "deletions": 0,
+            "files_changed": 2
+          },
+          {
+            "hash": "87a4928",
+            "message": "add assets and blob",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -1,
+            "count": 1
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 2,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [
+          {
+            "project_id": "binary-files",
+            "project_name": "binary-files",
+            "hash": "0e2f0b2",
+            "message": "shrink blob, grow main",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T11:00:00+01:00",
+            "insertions": 1,
+            "deletions": 0,
+            "files_changed": 2
+          },
+          {
+            "project_id": "binary-files",
+            "project_name": "binary-files",
+            "hash": "87a4928",
+            "message": "add assets and blob",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 2,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    }
+  }
+}

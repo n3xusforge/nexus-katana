@@ -1,0 +1,53 @@
+# SPEC-034 — RustSec advisories gate: any vulnerability or yanked crate in
+# the locked graph fails `cargo deny check advisories` (`just deny` recipe
+# + step of the `rust` job in ci.yml).
+# An unmaintained crate warns without blocking.
+# Flip OSS (2026-12-15): the license gate lands ([licenses] at the end
+# of the file — `cargo deny check advisories licenses`) and closes the
+# explicit debt of SPEC-034; bans/sources stay out of the gate.
+[advisories]
+version = 2
+yanked = "deny"
+# Scope of unmaintained crate detection: all (reported, without blocking —
+# only vulnerabilities and yanked crates fail the gate).
+unmaintained = "all"
+# SPEC-034: documented debt — unmaintained crates, no safe migration
+# available as of 2026-12-11. Each entry is to be removed once an update
+# becomes possible.
+ignore = [
+    # chrono / chrono-tz: migration to jiff/time = dedicated effort
+    # (chronotope/chrono#1768).
+    "RUSTSEC-2026-0543", # chrono
+    "RUSTSEC-2026-0555", # chrono-tz
+    # zbus* family: merged into zbus 6, reported through
+    # tauri-plugin-single-instance — blocking until tauri migrates
+    # (z-galaxy/zbus#2043).
+    "RUSTSEC-2026-0370", # zvariant
+    "RUSTSEC-2026-0371", # zbus_names
+    "RUSTSEC-2026-0372", # zvariant_derive
+]
+[licenses]
+version = 2
+allow = [
+    # our own crates (workspace.package.license at the flip)
+    "GPL-3.0-or-later",
+    "MIT",
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "CC0-1.0",
+    "MIT-0",
+    "Unlicense",
+    "BSL-1.0",
+    "MPL-2.0",
+    "LGPL-2.1-or-later",
+    # CDLA-Permissive-2.0 EXCEPTION: webpki-roots 1.0.12 +
+    # webpki-root-certs 1.0.12 — the Mozilla root certificates,
+    # which are DATA under a permissive data license (non-OSI).
+    # Zero-CDLA alternative if ever needed: move rustls back to
+    # its native roots (documented, not chosen at the flip).
+    "CDLA-Permissive-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+]
