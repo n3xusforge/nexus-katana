@@ -2,7 +2,7 @@
 
 Versions prior to the first public release are archived internally.
 
-## [Unreleased]
+## [0.3.1] — 2026-12-18
 
 ### Added
 - Release chain (SPEC-055): the workflows run since the OSS flip —

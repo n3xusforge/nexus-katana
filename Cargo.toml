@@ -7,7 +7,7 @@ members = ["crates/core", "crates/store", "crates/api", "crates/cli", "crates/de
 # DTOs stay in nexus-core/nexus-api until nexus-types exists.
 
 [workspace.package]
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
 # Real floor of the workspace: sqlx 0.9.1 requires rustc >= 1.94 (MSRV verified
 # via cargo metadata) — 1.85 was no longer tenable once a crate consumes sqlx.
