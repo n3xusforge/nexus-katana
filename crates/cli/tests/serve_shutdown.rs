@@ -52,21 +52,83 @@ fn spawn_serve(data_dir: &Path) -> Child {
         .expect("spawn nexus serve")
 }
 
-/// Waits (max 10 s) for the lock to appear and returns it (it carries
-/// the REAL port of the server — SPEC-010).
-fn wait_for_lock(data_dir: &Path) -> nexus_api::lock::LockEntry {
+/// Waits (max 30s — SPEC-063 hygiene, run 50452323437: the serve
+/// processes start right after http_contract's 85 tests hammered the
+/// 2-vCPU runner; the spawn + store migrations outlasted the old 10s)
+/// for the lock to appear and returns it (it carries the REAL port of
+/// the server — SPEC-010). On timeout the panic carries the serve's
+/// OWN words (the captured stdout/stderr) and the process state: a
+/// crash names itself, a live-but-lockless serve names the deadline.
+fn wait_for_lock(data_dir: &Path, child: &mut Child) -> nexus_api::lock::LockEntry {
     let path = lock::lock_path(data_dir);
-    let deadline = Instant::now() + Duration::from_secs(10);
+    let deadline = Instant::now() + Duration::from_secs(30);
     loop {
         match lock::read_lock(&path) {
             Ok(Some(entry)) => return entry,
             Ok(None) if Instant::now() < deadline => {
                 std::thread::sleep(Duration::from_millis(50));
             }
-            Ok(None) => panic!("nexus.lock never appeared under {}", data_dir.display()),
+            Ok(None) => panic!(
+                "nexus.lock never appeared under {} — {}",
+                data_dir.display(),
+                serve_startup_diagnosis(child)
+            ),
             Err(error) => panic!("nexus.lock unreadable while serve runs: {error}"),
         }
     }
+}
+
+/// The startup diagnosis carried by the timeout's panic: the serve's
+/// captured stdout/stderr and the process state. The drain is BOUNDED
+/// (2s per pipe) — a live serve holds its pipes open, a bare
+/// `read_to_end` would hang the panic itself.
+fn serve_startup_diagnosis(child: &mut Child) -> String {
+    let state = match child.try_wait().expect("try_wait the serve") {
+        Some(status) => format!("process EXITED: {status}"),
+        None => "process still running".to_string(),
+    };
+    let mut report = format!("serve startup diagnosis: {state}");
+    // `ChildStdout` and `ChildStderr` are distinct types: the pipes are
+    // unified behind the trait object so one drain serves both.
+    use std::io::Read as _;
+    let pipes = [
+        (
+            "stdout",
+            child
+                .stdout
+                .take()
+                .map(|p| Box::new(p) as Box<dyn std::io::Read + Send>),
+        ),
+        (
+            "stderr",
+            child
+                .stderr
+                .take()
+                .map(|p| Box::new(p) as Box<dyn std::io::Read + Send>),
+        ),
+    ];
+    for (name, pipe) in pipes {
+        let Some(mut pipe) = pipe else {
+            report.push_str(&format!("\n{name}: not captured"));
+            continue;
+        };
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut buffer = Vec::new();
+            let _ = pipe.read_to_end(&mut buffer);
+            let _ = tx.send(buffer);
+        });
+        match rx.recv_timeout(Duration::from_secs(2)) {
+            Ok(bytes) if bytes.is_empty() => report.push_str(&format!("\n{name}: EMPTY")),
+            Ok(bytes) => {
+                report.push_str(&format!("\n{name}:\n{}", String::from_utf8_lossy(&bytes)))
+            }
+            Err(_) => report.push_str(&format!(
+                "\n{name}: no output within 2s (the live serve holds the pipe open)"
+            )),
+        }
+    }
+    report
 }
 
 /// Sends a Unix signal to the EXACT pid of the server (no `unsafe`,
@@ -146,8 +208,8 @@ fn sse_sees_eof(mut stream: TcpStream) -> bool {
 /// stream closed on the client side.
 fn assert_bounded_stop(signal_name: &str) {
     let data = tempfile::tempdir().expect("tempdir");
-    let child = spawn_serve(data.path());
-    let entry = wait_for_lock(data.path());
+    let mut child = spawn_serve(data.path());
+    let entry = wait_for_lock(data.path(), &mut child);
     let sse = open_sse(entry.port);
 
     signal(&child, signal_name);
