@@ -37,6 +37,18 @@
 # ci-gate job of desktop-release.yml).
 # SPEC-066: the pull_request trigger is REMOVED — a PR's validation is
 # ci.yml's job; the dist chain only serves tag pushes and dispatches.
+# SPEC-066 AMENDMENT (2026-12-19, the REAL re-tag run — the desktop
+# publish uploaded onto the DRAFT release, the host job published at
+# 05:00 and replaced the desktop assets): (a) the desktop chain's
+# ci-gate now ALSO waits for THIS workflow's `host` job on the tag SHA
+# (the CLI chain publishes FIRST — see desktop-release.yml); (b) the
+# publish-homebrew-formula override `if: false` below must be
+# RE-APPLIED after every regeneration (GENERATED job — the channel is
+# not provisioned: no homebrew-tap repository, no HOMEBREW_TAP_TOKEN);
+# (c) the budgets gh call names its repo (-R) — checkout-less fix,
+# hand-maintained block; (d) the docker-image job is disabled
+# (`if: false`, hand-maintained block — the channel is not
+# provisioned, ENOENT /Cargo.toml on the live run).
 # Wave 27 (SPEC-032): the Linux apt step of build-local-artifacts — the
 # generated job never installs system deps (`matrix.packages_install`
 # is empty), yet `dist build` compiles the whole workspace with
@@ -518,7 +530,14 @@ jobs:
       PLAN: ${{ needs.plan.outputs.val }}
       GITHUB_USER: "axo bot"
       GITHUB_EMAIL: "admin+bot@axo.dev"
-    if: ${{ !fromJson(needs.plan.outputs.val).announcement_is_prerelease || fromJson(needs.plan.outputs.val).publish_prereleases }}
+    # SPEC-066 amendment (the real re-tag run): DISABLED — the channel
+    # is NOT provisioned: there is no n3xusforge/homebrew-tap
+    # repository and no HOMEBREW_TAP_TOKEN secret, the job failed live
+    # on the tap checkout. Re-enable (this `if` + the token) the day
+    # the tap becomes a wanted channel. NOTE: this job is cargo-dist
+    # GENERATED — `dist generate` wipes this override, re-apply it
+    # after every regeneration (see the banner at the top).
+    if: false
     steps:
       - uses: actions/checkout@v6
         with:
@@ -687,7 +706,12 @@ jobs:
     needs:
       - plan
       - host
-    if: ${{ !github.event.pull_request }}
+    # SPEC-066 amendment (the real re-tag run): DISABLED — the channel
+    # is NOT provisioned: the docker build context broke live
+    # (ENOENT /Cargo.toml — the image build never had a correct
+    # checkout context). Revise the job (context, base image, push
+    # target) when the ghcr image channel is wanted again.
+    if: false
     runs-on: "ubuntu-22.04"
     permissions:
       contents: read
@@ -746,7 +770,10 @@ jobs:
       TAG: ${{ needs.plan.outputs.tag }}
     steps:
       - name: Download the Linux x86_64 archive from the release
-        run: gh release download "${TAG}" --pattern 'nexus-cli-x86_64-unknown-linux-gnu.tar.xz' --dir dist-check
+        # SPEC-066 amendment: the same checkout-less fix as the desktop
+        # publish — gh resolves the repository from the cwd, and this
+        # job never checks out (it failed live on the v0.3.1 re-tag).
+        run: gh release download -R "$GITHUB_REPOSITORY" "${TAG}" --pattern 'nexus-cli-x86_64-unknown-linux-gnu.tar.xz' --dir dist-check
       # SPEC-013 budgets, measured and printed in the release summary;
       # the job fails on the first exceeded budget (no massaging).
       - name: Check binary (< 20 MB) and archive (< 12 MB) budgets
