@@ -2,6 +2,14 @@
 
 Versions prior to the first public release are archived internally.
 
+## [Unreleased]
+
+### Changed
+- The SPEC-013 binary budget is 24 MB (was 20 MB): the first effective
+  measurement of the gate (v0.3.1) landed at 22.0 MB stripped — the
+  growth follows the 0.3.x feature wave; the gate keeps watching for a
+  NEW overshoot.
+
 ## [0.3.1] — 2026-12-18
 
 ### Added
