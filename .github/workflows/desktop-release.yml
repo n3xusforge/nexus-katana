@@ -407,6 +407,11 @@ jobs:
   # latest-json workflow stays the single writer (contract 6).
   publish:
     name: publish (release + bundles + updater artifacts + .sig)
+    # SPEC-066 fix: this job has NO checkout (it only downloads the legs'
+    # artifacts) — so every gh call MUST name its repo explicitly
+    # (-R "$GITHUB_REPOSITORY"), or gh resolves the repository from the
+    # cwd and dies with "fatal: not a git repository" (seen live on the
+    # v0.3.1 re-tag run).
     needs: [gate, ci-gate, desktop]
     if: ${{ success() && github.event_name == 'push' }}
     runs-on: ubuntu-22.04
@@ -451,15 +456,15 @@ jobs:
           The desktop app self-updates through the signed latest.json feed
           (SPEC-053/054).
           EOF
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          if gh release view -R "$GITHUB_REPOSITORY" "$TAG" >/dev/null 2>&1; then
             echo "the release exists already (the CLI chain may have created it) — merging the macOS note if absent"
-            if ! gh release view "$TAG" --json body --jq .body | grep -q 'Desktop installation notes'; then
-              gh release view "$TAG" --json body --jq .body > "$RUNNER_TEMP/body.md"
+            if ! gh release view -R "$GITHUB_REPOSITORY" "$TAG" --json body --jq .body | grep -q 'Desktop installation notes'; then
+              gh release view -R "$GITHUB_REPOSITORY" "$TAG" --json body --jq .body > "$RUNNER_TEMP/body.md"
               cat "$RUNNER_TEMP/gatekeeper-notes.md" >> "$RUNNER_TEMP/body.md"
-              gh release edit "$TAG" --notes-file "$RUNNER_TEMP/body.md"
+              gh release edit -R "$GITHUB_REPOSITORY" "$TAG" --notes-file "$RUNNER_TEMP/body.md"
             fi
           else
-            gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/gatekeeper-notes.md"
+            gh release create -R "$GITHUB_REPOSITORY" "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/gatekeeper-notes.md"
           fi
       - name: Upload the bundles + updater artifacts + .sig (--clobber, atomic point)
         shell: bash
@@ -474,7 +479,7 @@ jobs:
           # legs, so the inspection artifacts (and the dry run) stay
           # byte-identical to SPEC-055.
           # -exec ... + : one gh call, any filename safe (no word split)
-          find release-assets -type f ! -name 'linuxdeploy*' -exec gh release upload "$TAG" --clobber {} +
+          find release-assets -type f ! -name 'linuxdeploy*' -exec gh release upload -R "$GITHUB_REPOSITORY" "$TAG" --clobber {} +
           echo "publish: the release $TAG now carries every desktop asset (bundles + updater artifacts + .sig)"
 
   # SPEC-055 (the addendum's dry-run): latest.json generated from the
