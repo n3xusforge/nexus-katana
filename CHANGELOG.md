@@ -126,6 +126,35 @@ Versions prior to the first public release are archived internally.
   before the POST, `wait_run_created` after the 202) before its settle.
 
 
+- Test harness, windows-runner determinism (the stale-settle family
+  caught across runs 50431725026 / 50434595696 / 50436768941): every
+  scan observation in the api http contract now rests on a
+  deterministic signal instead of a scheduling lottery. Rescan
+  triggers are followed by the run's creation as the freshness proof
+  (baseline `run_count` before the POST, `wait_run_created` after the
+  202, then the settle — necessarily that job's close); rescan POSTs
+  tolerate the end-of-race 409 (a job tail writes its `ok` a few
+  micro-cycles before releasing the lock); the I3 sampler witnesses
+  the wave in the store (`count_running_scan_runs`, the query behind
+  `activeScans`, read in the database); `wait_all_settled`'s deadline
+  is 240s and its failure carries BOTH the projects list and storage;
+  the disconnect test's break gestures are receipted by the run row
+  (a gesture swallowed by the RST-before-dispatch race is retried
+  instead of burning the deadline against a job that never existed),
+  its SSE witness subscribes after that receipt, and
+  `collect_events_shared`'s capture cap is 60s (the clone-sleep
+  fixture alone is 10s + the 900-file numstat pass under the 2-vCPU
+  contention — 20s left less than 2x the sleep; healthy runs stop at
+  the predicate, so nothing healthy pays the difference). Test
+  harness only — no product change. Run 50438711602 completed the
+  diagnosis: the disconnect GESTURE itself was swallowed before
+  dispatch (the RST of an immediate drop discards the request bytes
+  before the descheduled serve parses them — "no run written past 1"
+  across the whole deadline); the gesture now holds the connection
+  ~200ms before the break, which still lands before any response byte
+  is read and mid-job, and the run receipt retries any gesture still
+  swallowed.
+
 ### Changed
 - Release chain (SPEC-066): a `v*` tag push now builds NOTHING until
   `ci.yml` is green on the tag's commit — both release workflows gained

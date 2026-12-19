@@ -2401,9 +2401,16 @@ async fn collect_events_shared(
         // never opened its run — e.g. the POST hit 409 on a lock the
         // settle believed free — or the connection died before any
         // byte: the reason, returned to the caller, names which).
-        let _ = tokio::time::timeout(Duration::from_secs(20), read).await;
+        // Run 50436768941: the cap is 60s — a witness watching a job's
+        // END needs the job's whole life AFTER the (now deterministic)
+        // start: the disconnect fixture's clone-sleep alone is 10s, the
+        // 900-file numstat pass follows, and under the 2-vCPU
+        // contention single tests ran past 60s — 20s left less than 2x
+        // the sleep. Healthy runs are unaffected: the predicate stops
+        // the capture at the event.
+        let _ = tokio::time::timeout(Duration::from_secs(60), read).await;
         if how.is_empty() {
-            how = format!("the 20s capture cap fired after {} event(s)", events.len());
+            how = format!("the 60s capture cap fired after {} event(s)", events.len());
             eprintln!("collect_events: {how}");
         }
         let _ = done_tx.send((events, how));
@@ -5878,7 +5885,11 @@ async fn scan_refresh_is_202_and_progresses_via_sse() {
     ready.await.expect("SSE ready");
 
     // 202 ScanAccepted — the outcome no longer lives in the response.
+    // SPEC-033: the settle witnesses are deterministic from the run's
+    // creation (the running switch and the 409's window both follow it).
+    let runs_before = run_count(&db_path, &id).await;
     let accepted = scan_accepted(port, &id).await;
+    wait_run_created(&db_path, &id, runs_before).await;
     assert_eq!(
         accepted["data"]["projectId"],
         id.as_str(),
@@ -6122,7 +6133,98 @@ async fn client_disconnect_mid_scan_job_still_completes() {
     // find the lock FREE (otherwise 409, no job, no done).
     wait_all_settled(port).await;
 
-    // SSE reader BEFORE the break: the LIVE witness of the job's end.
+    // Grace after the settle: the creation job's lock is released
+    // a few micro-cycles after the `ok` status — the POST below must
+    // find the lock FREE (otherwise 409, no job, no done).
+    wait_all_settled(port).await;
+
+    // The database of the SUBPROCESS, read in place (WAL tolerates the
+    // concurrent reader — the github_sources pattern): the run rows are
+    // the honest RECEIPT of the break gestures below.
+    let db_path = dir.path().join("nexus.db");
+    let store = Store::open(&db_path)
+        .await
+        .expect("store (gesture receipts)");
+    let numeric_id: i64 = id.parse().expect("numeric id");
+    let runs_before = store
+        .scan_runs_for_project(numeric_id)
+        .await
+        .expect("runs before the breaks")
+        .len();
+
+    // POST sent then connection BROKEN even before reading the
+    // response: hyper abandons the HANDLER's future — the job, on its side, was
+    // already spawned and no longer depends on the connection.
+    // SPEC-063 (wave 18): ONE attempt can land on a lock the settle
+    // believed free (a job tail outlasting the settled DB state under
+    // the windows load — the dispatcher answers 409 to the dead socket
+    // and NO job exists: the capture stayed empty for 4 waves). The
+    // break is REPEATED until the job actually starts.
+    // Run 50436768941 (windows, suite under contention): a gesture can
+    // also be swallowed BEFORE the dispatch — the client's RST (the
+    // deliberate break) beats hyper's request parse, no handler runs,
+    // NO job exists, and the status stayed `ok` for the whole deadline
+    // (the capture logged "the cap fired after 0 event(s)"). The
+    // gesture's receipt is now the RUN ROW: the dispatcher spawns the
+    // job whatever the socket's fate, and the job writes its run at
+    // start (SPEC-024). Each gesture is retried until ITS run exists —
+    // the receipt, not a guess, ends the loop.
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(60);
+    loop {
+        {
+            use tokio::io::AsyncWriteExt;
+            let mut stream = tokio::net::TcpStream::connect(("127.0.0.1", port))
+                .await
+                .expect("connect");
+            let request = format!(
+                "POST /api/projects/{id}/scan HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: 0\r\n\r\n"
+            );
+            stream.write_all(request.as_bytes()).await.expect("write");
+            // Hold the connection ~200ms before the break: run
+            // 50438711602 (windows, suite under contention) proved the
+            // gesture swallowed BEFORE the dispatch — the RST of an
+            // immediate drop discards the request bytes before the
+            // descheduled serve process parses them ("no run written
+            // past 1" across the whole deadline: systematic, not a
+            // lottery). The hold lets the parse + dispatch land; the
+            // break STILL happens before any byte of the response is
+            // read, and MID-JOB (the clone-sleep runs ≥10s) — the
+            // SPEC-023 §4 property is intact. The run receipt below
+            // stays the arbiter: a gesture still swallowed is retried.
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            drop(stream);
+        }
+        // The gesture's receipt: the run row of THIS gesture (bounded —
+        // the dispatch and the run's opening are milliseconds away; past
+        // it, the gesture was swallowed by the RST race and the break is
+        // repeated).
+        let receipt_deadline = tokio::time::Instant::now() + Duration::from_secs(10);
+        let mut received = 0_usize;
+        while tokio::time::Instant::now() < receipt_deadline {
+            let runs = store
+                .scan_runs_for_project(numeric_id)
+                .await
+                .expect("runs after the break")
+                .len();
+            if runs > runs_before {
+                received = runs;
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        if received > 0 {
+            break;
+        }
+        let (_, raw) = get(port, &format!("/api/projects/{id}")).await;
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "the scan job never started despite the repeated breaks (no run written past {runs_before}): {raw}"
+        );
+    }
+
+    // SSE reader AFTER the run's creation (the receipt above): the LIVE
+    // witness of the job's end — its 60s cap now measures a job really
+    // in flight, not a start that never happened.
     // SPEC-063 (wave 18): the capture no longer GATES the test — under
     // the windows runner its death (or a 409 storm on a lock the settle
     // believed free) produced an empty capture that concluded from
@@ -6136,47 +6238,6 @@ async fn client_disconnect_mid_scan_job_still_completes() {
     })
     .await;
     _ready.await.expect("SSE ready");
-
-    // POST sent then connection BROKEN even before reading the
-    // response: hyper abandons the HANDLER's future — the job, on its side, was
-    // already spawned and no longer depends on the connection.
-    // SPEC-063 (wave 18): ONE attempt can land on a lock the settle
-    // believed free (a job tail outlasting the settled DB state under
-    // the windows load — the dispatcher answers 409 to the dead socket
-    // and NO job exists: the capture stayed empty for 4 waves). The
-    // break is REPEATED until the job actually starts (the project
-    // flips to `running`) — every attempt is the FULL gesture (connect,
-    // write, drop without reading); a 409 attempt is harmless (the
-    // verdict goes to the dead socket).
-    let deadline = tokio::time::Instant::now() + Duration::from_secs(60);
-    loop {
-        {
-            use tokio::io::AsyncWriteExt;
-            let mut stream = tokio::net::TcpStream::connect(("127.0.0.1", port))
-                .await
-                .expect("connect");
-            let request = format!(
-                "POST /api/projects/{id}/scan HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: 0\r\n\r\n"
-            );
-            stream.write_all(request.as_bytes()).await.expect("write");
-            // Deliberate BREAK: the socket goes away without reading the response.
-            drop(stream);
-        }
-        // The job started (the run opening wrote `running`)?
-        tokio::time::sleep(Duration::from_millis(200)).await;
-        let (_, raw) = get(port, &format!("/api/projects/{id}")).await;
-        let status = parse_json(&raw)["data"]["status"]
-            .as_str()
-            .unwrap_or_default()
-            .to_string();
-        if status == "running" {
-            break;
-        }
-        assert!(
-            tokio::time::Instant::now() < deadline,
-            "the scan job never started despite the repeated breaks (status {status}): {raw}"
-        );
-    }
 
     // The job finishes anyway — the DATABASE truth gates the test now:
     // status leaves `running`, activeScans 0. SPEC-063: the deadline is
@@ -6248,7 +6309,7 @@ async fn client_disconnect_mid_scan_job_still_completes() {
 /// scan (the lock is taken at the request by the job), then 204 after.
 #[tokio::test]
 async fn delete_project_during_scan_is_409() {
-    let (port, _cache_unused, _db) = spawn_server_isolated().await;
+    let (port, _cache_unused, db_path) = spawn_server_isolated().await;
     let repo = create_big_repo("deletable", 900);
     let repo_path = repo.path.to_string_lossy().to_string();
     let body = format!(r#"{{"path":{repo_path:?}, "name":"deletable"}}"#);
@@ -6263,9 +6324,15 @@ async fn delete_project_during_scan_is_409() {
     // path) — the 409's firing window is wide.
     append_commit(&repo.path, "more work", "four\nfive\n");
     // In-flight job (big repository): the delete is refused. SPEC-033:
-    // wait for the `running` switch (written BY THE JOB) before firing —
-    // otherwise the DELETE leaves before the job's registration and passes (204).
+    // the start signal is the RUN'S CREATION (written at the job's
+    // start) — the `running` switch follows it and lasts the whole
+    // 900-file numstat pass; observing it from a deterministic point
+    // makes the DELETE's firing window airtight (otherwise the DELETE
+    // could leave before the job's registration and pass (204), or the
+    // running observation could race a fast close).
+    let runs_before = run_count(&db_path, &id).await;
     let _accepted = scan_accepted(port, &id).await;
+    wait_run_created(&db_path, &id, runs_before).await;
     wait_project_running(port, &id).await;
     let (status, raw) = http_request(
         port,
