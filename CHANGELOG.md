@@ -153,6 +153,10 @@ Versions prior to the first public release are archived internally.
   dispatch builds and publishes nothing and checks no CI gate (no tag);
   the version gate (tag == workspace version) now runs after the CI
   gate.
+  The windows leg of `ci.yml` now runs its test harness at 2 threads —
+  the runner's contention between the harness, the spawned servers and
+  the git children produced five different timing flakes across five
+  consecutive runs.
 
 ## [0.3.0] — first public release
 

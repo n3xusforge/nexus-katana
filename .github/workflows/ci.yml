@@ -124,9 +124,20 @@ jobs:
       - name: build the cli binary (the api e2e harness spawns it)
         if: runner.os == 'Windows'
         run: cargo build -p nexus-cli
+      - name: test (windows — harness capped at 2 threads, SPEC-066)
+        # SPEC-066: the windows runner shares 4 vCPU between the test
+        # harness, the spawned servers and the git children; five
+        # different timing flakes fell across five consecutive runs
+        # (rescan settle, I3 sampler, pool deadline, msrv stale-settle,
+        # disconnect dispatch). The harness at 2 threads cuts the
+        # contention; the COMPLETE failure inventory per OS is kept
+        # (--no-fail-fast, SPEC-063).
+        if: ${{ runner.os == 'Windows' }}
+        run: cargo test --all --no-fail-fast -- --test-threads 2
       - name: test
         # SPEC-063: one run = the COMPLETE failure inventory per OS —
         # a failing suite never masks the ones after it.
+        if: ${{ runner.os != 'Windows' }}
         run: cargo test --all --no-fail-fast
 
   # SPEC-012: MSRV proof. Compiles and tests with EXACTLY the rust-version
