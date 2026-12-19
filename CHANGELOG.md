@@ -126,6 +126,34 @@ Versions prior to the first public release are archived internally.
   before the POST, `wait_run_created` after the 202) before its settle.
 
 
+### Changed
+- Release chain (SPEC-066): a `v*` tag push now builds NOTHING until
+  `ci.yml` is green on the tag's commit — both release workflows gained
+  a CI gate (the root `ci-gate` job of `desktop-release.yml`, the same
+  poll at the top of the `plan` job of `Release`): the run's conclusion
+  is queried through the API every 30 s for at most 60 min; failure,
+  cancellation or absence at the deadline stops the chain at the gate —
+  nothing builds, nothing publishes. The desktop legs no longer upload
+  anything to the release themselves: in BOTH modes they produce
+  inspection artifacts, and one `publish` job — reached only when the
+  version gate, the CI gate and ALL three legs succeeded — creates or
+  updates the release (the macOS Gatekeeper note if absent) and uploads
+  the bundles + updater artifacts + `.sig` in one shot, so a partial
+  release is impossible (the v0.3.1 finding: AppImage + setup.exe went
+  public while the DMG and the CLI archives were cancelled by the arm64
+  capacity). The build-provenance attestation stays in the legs (the
+  provenance must reference the run that actually built the bytes);
+  a release without any `.sig` is refused. The publication excludes the
+  bundler's own tooling (the `linuxdeploy*.AppImage` intermediates that
+  went public on v0.3.1), and both CI gates read the runs API through an
+  explicit `actions: read` scope — an explicit workflow-level
+  `permissions:` block leaves every unlisted scope at none, so the
+  gate's API call would take a silent 403 and every tag would die at
+  the deadline. Dry runs are unchanged: a
+  dispatch builds and publishes nothing and checks no CI gate (no tag);
+  the version gate (tag == workspace version) now runs after the CI
+  gate.
+
 ## [0.3.0] — first public release
 
 ### Added

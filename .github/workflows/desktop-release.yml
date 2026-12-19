@@ -5,16 +5,37 @@
 # AppImage), TWO modes unified by if-conditions (the SPEC-055 addendum —
 # the lead decision 2026-12-18, the first-tag derisking):
 #
-#   - PUSH of a tag v* (dry_run = false by construction): the full path
-#     PLUS the GitHub Release: the gate validates tag == workspace
-#     version and creates the release (the Gatekeeper note for macOS),
-#     the bundles + updater artifacts + .sig are uploaded to it.
 #   - WORKFLOW_DISPATCH (dry_run defaults to TRUE): the FULL path runs
 #     (SPA, tauri build, SIGNING, updater artifacts, artifact scan) but
 #     NOTHING is published — no release, no tag touch; everything lands
 #     as workflow artifacts (actions/upload-artifact) for inspection,
 #     latest.json included (generated from the real .sig contents of the
-#     three legs). THE FIRST TAG ONLY ADDS THE PUBLICATION.
+#     three legs). A dispatch checks NO ci gate (there is no tag to
+#     check — SPEC-066 contract 5).
+#   - PUSH of a tag v* (dry_run = false by construction): the SAME full
+#     path, SERIAL and ATOMIC (SPEC-066 — the lead + user decision
+#     2026-12-19, the v0.3.1 finding): NOTHING builds until ci.yml is
+#     green on the tag SHA (the root ci-gate job), the legs upload
+#     INSPECTION ARTIFACTS ONLY (no jambe ever touches the release),
+#     and ONE publish job — only when the gate, the ci-gate and ALL the
+#     legs succeeded — creates/updates the release and uploads the
+#     bundles + updater artifacts + .sig in one shot. A partial release
+#     is impossible (v0.3.1: AppImage + setup.exe went public while the
+#     DMG and the CLI archives were cancelled).
+#
+# SPEC-066 deltas over SPEC-055:
+#   - the root ci-gate job: polls the conclusion of the `ci` workflow
+#     run on the tag SHA (API, GITHUB_TOKEN), 30 s poll, 60 min
+#     deadline; success → the builds start; failure/cancelled/absent at
+#     the deadline → the chain stops AT THE GATE (nothing built,
+#     nothing published). It precedes the tag==version gate. In
+#     dispatch mode the job PASSES THROUGH immediately (no tag) — a
+#     pass-through, not a skip, so the needs chain stays intact;
+#   - the release CREATION moved from the gate job to the publish job;
+#   - the build-provenance ATTESTATION stays IN THE LEGS (not in
+#     publish, documented choice): the attestation must reference the
+#     run and the runner that actually built the bytes — publish only
+#     re-uploads files downloaded from the legs' artifacts.
 #
 # SPEC-055 deltas over SPEC-035 (the veille version):
 #   - SIGNING: the secrets TAURI_SIGNING_PRIVATE_KEY (the minisign key,
@@ -60,14 +81,85 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # SPEC-066 — the ROOT gate: a tag push builds NOTHING until ci.yml is
+  # green on the tag SHA (the commit the tag points to — GITHUB_SHA on
+  # a tag push). Poll 30 s, deadline 60 min (the macOS leg of ci.yml
+  # may wait for the arm64 capacity — the gate waits with it, within
+  # the deadline; at the deadline the ritual is: re-run the ci workflow
+  # when the capacity returns, then re-run the failed release jobs —
+  # the gate re-checks). failure/cancelled/absent at the deadline ⇒
+  # THIS job fails and nothing else runs (the needs chain).
+  # Dispatch mode: no tag exists, no gate to apply — the job passes
+  # through immediately (a SKIP would skip every dependent job through
+  # the needs semantics, the dry run included — hence a pass-through).
+  ci-gate:
+    name: ci-gate (the ci workflow must be green on the tag SHA)
+    runs-on: ubuntu-22.04
+    # SPEC-066 follow-up: the workflow-level `permissions:` block above
+    # is EXPLICIT, so every scope it does not list is NONE — without
+    # `actions: read` the runs API answers 403, the poll swallows the
+    # error (2>/dev/null || true) and EVERY tag would die at the 60 min
+    # deadline (the dry runs would stay green: no gate there). Least
+    # privilege: the gate reads workflow runs, nothing else.
+    permissions:
+      actions: read
+    # the poll's own deadline is 60 min; the job-level hard stop sits
+    # 10 min above it.
+    timeout-minutes: 70
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: dry run — no ci gate (no tag to check, SPEC-066 contract 5)
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        shell: bash
+        run: |
+          echo "dispatch: no tag exists — the ci gate does not apply (SPEC-066 contract 5), the dry run keeps its current behavior"
+      - name: poll the ci workflow conclusion on the tag SHA (30 s poll, 60 min deadline)
+        if: ${{ github.event_name == 'push' }}
+        env:
+          SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "ci-gate: waiting for a green ci run on $SHA (poll 30 s, deadline 60 min)"
+          deadline=$((SECONDS + 3600))
+          while :; do
+            conclusion="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&per_page=1" \
+              --jq '.workflow_runs[0].conclusion // ""' 2>/dev/null || true)"
+            case "$conclusion" in
+              success)
+                echo "ci-gate: ci is green on $SHA — the builds may start"
+                exit 0
+                ;;
+              failure|cancelled|timed_out|action_required|startup_failure|stale)
+                echo "::error::the ci workflow concluded '$conclusion' on $SHA — nothing builds, nothing publishes (SPEC-066)"
+                exit 1
+                ;;
+              "")
+                # no run yet on this SHA, a run still queued/in_progress
+                # (a null conclusion), or the API hiccuped — keep polling
+                ;;
+              *)
+                echo "::error::the ci workflow concluded '$conclusion' on $SHA — anything but green stops the chain (SPEC-066)"
+                exit 1
+                ;;
+            esac
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::no green ci run on $SHA within the 60 min deadline — nothing builds, nothing publishes (SPEC-066). The ritual: re-run the ci workflow when the runner capacity returns, then re-run the failed release jobs (this gate re-checks)."
+              exit 1
+            fi
+            sleep 30
+          done
+
   gate:
-    name: gate (tag == workspace version; the release exists in tag mode)
+    name: gate (tag == workspace version)
+    # SPEC-066: AFTER the ci gate — a red CI fails at ci-gate, not here
+    # (a failed version gate would read like a version problem).
+    needs: [ci-gate]
     runs-on: ubuntu-22.04
     outputs:
       dry: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
       tag: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: checkout (the tag input when given, else the pushed/current ref)
         uses: actions/checkout@v4
@@ -101,39 +193,15 @@ jobs:
             exit 1
           fi
           echo "gate: tag $expected_tag == workspace version $version"
-      - name: create the release (tag mode only — with the macOS Gatekeeper note)
-        if: ${{ github.event_name == 'push' }}
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          cat > "$RUNNER_TEMP/gatekeeper-notes.md" <<'EOF'
-          ## Desktop installation notes (macOS)
-
-          The macOS app is signed ad-hoc (no Apple Developer certificate, no
-          notarization — SPEC-055, backlog). At the FIRST launch: right-click
-          the app → Open, or allow it in System Settings → Privacy & Security.
-          This friction is known and accepted for v1.
-
-          ## Updater
-
-          The desktop app self-updates through the signed latest.json feed
-          (SPEC-053/054).
-          EOF
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "the release exists already (the CLI chain may have created it) — merging the macOS note if absent"
-            if ! gh release view "$TAG" --json body --jq .body | grep -q 'Desktop installation notes'; then
-              gh release view "$TAG" --json body --jq .body > "$RUNNER_TEMP/body.md"
-              cat "$RUNNER_TEMP/gatekeeper-notes.md" >> "$RUNNER_TEMP/body.md"
-              gh release edit "$TAG" --notes-file "$RUNNER_TEMP/body.md"
-            fi
-          else
-            gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/gatekeeper-notes.md"
-          fi
+      # SPEC-066: the release CREATION moved to the publish job (the
+      # atomic publication point) — the gate only validates the tag.
 
   desktop:
     name: desktop bundle ${{ matrix.bundles }} (${{ matrix.os }})
-    needs: [gate]
+    # SPEC-066: the legs start only after BOTH gates (the ci gate first,
+    # then the version gate). They NEVER touch the release — every mode
+    # ends in inspection artifacts; the publication is the publish job's.
+    needs: [gate, ci-gate]
     strategy:
       fail-fast: false
       matrix:
@@ -294,8 +362,11 @@ jobs:
         shell: bash
         run: rm -f "$RUNNER_TEMP/tauri-signing.key"
       # --- the mode split (unified by if) --------------------------------
-      - name: Upload the INSPECTION artifacts (dry run)
-        if: ${{ needs.gate.outputs.dry == 'true' }}
+      # SPEC-066: the inspection artifacts in EVERY mode (tag mode
+      # included — the v0.3.1 finding). No leg ever runs `gh release
+      # upload`: the publication happens once, in the publish job,
+      # behind all the legs.
+      - name: Upload the INSPECTION artifacts (every mode — SPEC-066 contract 2)
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact }}
@@ -308,7 +379,11 @@ jobs:
             target/**/dist/bundle/appimage/*.AppImage
             target/**/dist/bundle/appimage/*.AppImage.sig
           if-no-files-found: error
-      - name: Attest build provenance (SPEC-035, tag mode)
+      # SPEC-066 (documented choice): the attestation stays IN THE LEG —
+      # the provenance must reference the run and the runner that
+      # actually built the bytes; publish only re-uploads files. The
+      # same condition as SPEC-055 (a dry run attests nothing).
+      - name: Attest build provenance (SPEC-035, publication mode)
         if: ${{ needs.gate.outputs.dry != 'true' }}
         uses: actions/attest-build-provenance@v2
         with:
@@ -317,20 +392,90 @@ jobs:
             target/**/dist/bundle/macos/*.app.tar.gz
             target/**/dist/bundle/nsis/*.exe
             target/**/dist/bundle/appimage/*.AppImage
-      - name: Upload the bundles + updater artifacts + signatures to the release (tag mode)
-        if: ${{ needs.gate.outputs.dry != 'true' }}
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.gate.outputs.tag }}
+
+  # SPEC-066 — the SINGLE publication point of the desktop chain. It
+  # runs only when the version gate, the ci gate and ALL THREE legs
+  # succeeded (the needs semantics: any failed/cancelled leg makes
+  # `success()` false ⇒ publish skipped ⇒ NOTHING is public — the
+  # legs' inspection artifacts stay available for diagnosis). It
+  # creates or updates the release (the macOS Gatekeeper note if
+  # absent), then uploads the bundles + updater artifacts + .sig from
+  # the legs' artifacts in ONE shot (--clobber, idempotent re-run).
+  # The push check makes the dispatch a never-publishing path in every
+  # case (contract 5): even a dispatch with dry_run = false stops at
+  # the inspection artifacts. latest.json is NOT uploaded here — the
+  # latest-json workflow stays the single writer (contract 6).
+  publish:
+    name: publish (release + bundles + updater artifacts + .sig)
+    needs: [gate, ci-gate, desktop]
+    if: ${{ success() && github.event_name == 'push' }}
+    runs-on: ubuntu-22.04
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ needs.gate.outputs.tag }}
+    steps:
+      - name: Download the legs' artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: desktop-*
+          path: release-assets
+          merge-multiple: true
+      - name: Inventory the legs' files (the .sig files MUST be there)
         shell: bash
         run: |
           set -euo pipefail
-          files="$(find target -path '*dist/bundle/dmg/*.dmg' -o -path '*dist/bundle/macos/*.app.tar.gz' -o -path '*dist/bundle/macos/*.app.tar.gz.sig' -o -path '*dist/bundle/nsis/*.exe' -o -path '*dist/bundle/nsis/*.exe.sig' -o -path '*dist/bundle/appimage/*.AppImage' -o -path '*dist/bundle/appimage/*.AppImage.sig' 2>/dev/null || true)"
-          if [ -z "$files" ]; then
-            echo "::error::no bundle to upload"; exit 1
+          find release-assets -type f | sort
+          if [ -z "$(find release-assets -type f -print -quit)" ]; then
+            echo "::error::no bundle among the legs' artifacts — nothing to publish"; exit 1
           fi
-          # shellcheck disable=SC2086
-          gh release upload "$TAG" $files --clobber
+          # the updater feed reads the .sig files from the release
+          # (latest-json workflow): a release without them would break
+          # the updater chain — refuse to publish such a release.
+          if [ -z "$(find release-assets -name '*.sig' -print -quit)" ]; then
+            echo "::error::no .sig file among the legs' artifacts — the updater artifacts are missing, refusing to publish"; exit 1
+          fi
+      - name: Create or update the release (with the macOS Gatekeeper note)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/gatekeeper-notes.md" <<'EOF'
+          ## Desktop installation notes (macOS)
+
+          The macOS app is signed ad-hoc (no Apple Developer certificate, no
+          notarization — SPEC-055, backlog). At the FIRST launch: right-click
+          the app → Open, or allow it in System Settings → Privacy & Security.
+          This friction is known and accepted for v1.
+
+          ## Updater
+
+          The desktop app self-updates through the signed latest.json feed
+          (SPEC-053/054).
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "the release exists already (the CLI chain may have created it) — merging the macOS note if absent"
+            if ! gh release view "$TAG" --json body --jq .body | grep -q 'Desktop installation notes'; then
+              gh release view "$TAG" --json body --jq .body > "$RUNNER_TEMP/body.md"
+              cat "$RUNNER_TEMP/gatekeeper-notes.md" >> "$RUNNER_TEMP/body.md"
+              gh release edit "$TAG" --notes-file "$RUNNER_TEMP/body.md"
+            fi
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/gatekeeper-notes.md"
+          fi
+      - name: Upload the bundles + updater artifacts + .sig (--clobber, atomic point)
+        shell: bash
+        run: |
+          set -euo pipefail
+          # SPEC-066 follow-up (the v0.3.1 evidence): the appimage leg's
+          # artifact also captures the BUNDLER'S OWN TOOLING — the
+          # linuxdeploy*.AppImage intermediates the bundler drops into
+          # target/**/dist/bundle/appimage/ (they went PUBLIC on v0.3.1).
+          # The release carries the bundles + the updater artifacts + the
+          # .sig files ONLY; the tooling is excluded HERE, not in the
+          # legs, so the inspection artifacts (and the dry run) stay
+          # byte-identical to SPEC-055.
+          # -exec ... + : one gh call, any filename safe (no word split)
+          find release-assets -type f ! -name 'linuxdeploy*' -exec gh release upload "$TAG" --clobber {} +
+          echo "publish: the release $TAG now carries every desktop asset (bundles + updater artifacts + .sig)"
 
   # SPEC-055 (the addendum's dry-run): latest.json generated from the
   # REAL .sig contents of the three legs — the full chain is validated

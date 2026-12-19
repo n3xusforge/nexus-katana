@@ -31,6 +31,12 @@
 # of build-local-artifacts, the scan-artefact step after `dist build`,
 # the push-gate on the host job and the packages-linux rework (the
 # AppImage lives in desktop-release.yml now).
+# SPEC-066 addition to re-apply after a regeneration: the ci-gate step
+# at the TOP of the plan job (a tag push plans and builds NOTHING until
+# ci.yml is green on the tag SHA — the same serial rule as the
+# ci-gate job of desktop-release.yml).
+# SPEC-066: the pull_request trigger is REMOVED — a PR's validation is
+# ci.yml's job; the dist chain only serves tag pushes and dispatches.
 # Wave 27 (SPEC-032): the Linux apt step of build-local-artifacts — the
 # generated job never installs system deps (`matrix.packages_install`
 # is empty), yet `dist build` compiles the whole workspace with
@@ -79,7 +85,6 @@ permissions:
 # If there's a prerelease-style suffix to the version, then the release(s)
 # will be marked as a prerelease.
 on:
-  pull_request:
   push:
     tags:
       - '**[0-9]+.[0-9]+.[0-9]+*'
@@ -102,6 +107,16 @@ jobs:
   # Run 'dist plan' (or host) to determine what tasks we need to do
   plan:
     runs-on: "ubuntu-22.04"
+    # SPEC-066 follow-up: job-level scopes. The workflow-level block
+    # ("contents": "write") leaves `actions` at NONE, and the ci-gate
+    # step below polls the runs API — without `actions: read` that call
+    # takes a 403 the poll swallows and EVERY tag would die at the 60
+    # min deadline (dispatches and PRs skip the step, so only the real
+    # tag path would break). contents: write stays: `dist host
+    # --steps=create` creates the GitHub release on a tag push.
+    permissions:
+      contents: write
+      actions: read
     outputs:
       val: ${{ steps.plan.outputs.manifest }}
       # SPEC-055: on dispatch there is NO tag — the tag outputs stay
@@ -122,6 +137,52 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
+      # SPEC-066 — HAND-MAINTAINED (a regeneration wipes it): the ci
+      # gate, FIRST, BEFORE the version gate — a tag push plans and
+      # builds NOTHING until ci.yml is green on the tag SHA (the same
+      # rule as the ci-gate root job of desktop-release.yml: poll 30 s,
+      # deadline 60 min; failure/cancelled/absent at the deadline stops
+      # the whole chain at this step). On a dispatch or a PR there is
+      # no tag to check: the step is skipped (the dry run and the PR
+      # plan keep their current behavior). The version gate below runs
+      # only after this one (contract 7: the version check follows the
+      # CI check).
+      - name: ci-gate — the ci workflow must be green on the tag SHA (SPEC-066)
+        if: ${{ github.event_name == 'push' }}
+        env:
+          SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "ci-gate: waiting for a green ci run on $SHA (poll 30 s, deadline 60 min)"
+          deadline=$((SECONDS + 3600))
+          while :; do
+            conclusion="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&per_page=1" \
+              --jq '.workflow_runs[0].conclusion // ""' 2>/dev/null || true)"
+            case "$conclusion" in
+              success)
+                echo "ci-gate: ci is green on $SHA — the plan may run"
+                exit 0
+                ;;
+              failure|cancelled|timed_out|action_required|startup_failure|stale)
+                echo "::error::the ci workflow concluded '$conclusion' on $SHA — nothing builds, nothing publishes (SPEC-066)"
+                exit 1
+                ;;
+              "")
+                # no run yet on this SHA, a run still queued/in_progress
+                # (a null conclusion), or the API hiccuped — keep polling
+                ;;
+              *)
+                echo "::error::the ci workflow concluded '$conclusion' on $SHA — anything but green stops the chain (SPEC-066)"
+                exit 1
+                ;;
+            esac
+            if [ "$SECONDS" -ge "$deadline" ]; then
+              echo "::error::no green ci run on $SHA within the 60 min deadline — nothing builds, nothing publishes (SPEC-066). The ritual: re-run the ci workflow when the runner capacity returns, then re-run the failed release jobs (this gate re-checks)."
+              exit 1
+            fi
+            sleep 30
+          done
       # SPEC-055: the gate — the pushed tag MUST equal the workspace
       # version (SPEC-044 single source), explicit fail otherwise. On
       # dispatch there is no tag: the dry run validates that the

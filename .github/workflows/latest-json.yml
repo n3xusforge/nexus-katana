@@ -39,8 +39,10 @@ concurrency:
 jobs:
   feed:
     name: regenerate latest.json (SPEC-055)
-    # Only on a successful release run, or an explicit dispatch.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # Only on a successful release run (a TAG-PUSH run — SPEC-066: the
+    # pull_request completions of release.yml must never wake the feed),
+    # or an explicit dispatch.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
     runs-on: ubuntu-22.04
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
