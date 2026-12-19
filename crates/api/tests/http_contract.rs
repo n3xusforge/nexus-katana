@@ -343,17 +343,25 @@ async fn wait_all_settled(port: u16) {
     // parallel tests) can outlast it. The settled check itself is
     // UNCHANGED (no project running + truthful activeScans 0, grace,
     // re-check).
-    let deadline = tokio::time::Instant::now() + Duration::from_secs(120);
+    // Run 50431725026 (windows): the pool test's wave was still
+    // legitimately in flight at 120s (a heavy repo's scan crawling
+    // while a sibling wave test shared the two cores) — the deadline
+    // is 240s, and the failure carries BOTH views (the projects list
+    // AND storage): the old message printed storage under a
+    // `projects=` label (shadowed binding), which read like
+    // "nothing running" while the very probe pair sat inside a job's
+    // close window (projects fetched before the close, storage after).
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(240);
     let mut settled_at: Option<tokio::time::Instant> = None;
     loop {
-        let (_, raw) = get(port, "/api/projects").await;
-        let any_running = parse_json(&raw)["data"]
+        let (_, projects_raw) = get(port, "/api/projects").await;
+        let any_running = parse_json(&projects_raw)["data"]
             .as_array()
             .unwrap_or(&Vec::new())
             .iter()
             .any(|project| project["status"] == "running");
-        let (_, raw) = get(port, "/api/storage").await;
-        let active = parse_json(&raw)["data"]["activeScans"]
+        let (_, storage_raw) = get(port, "/api/storage").await;
+        let active = parse_json(&storage_raw)["data"]["activeScans"]
             .as_i64()
             .unwrap_or(-1);
         if !any_running && active == 0 {
@@ -385,7 +393,7 @@ async fn wait_all_settled(port: u16) {
         }
         assert!(
             tokio::time::Instant::now() < deadline,
-            "some scans never finished: projects={raw}"
+            "some scans never finished: projects={projects_raw} — storage={storage_raw}"
         );
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
@@ -1096,9 +1104,17 @@ async fn scan_in_progress_returns_409() {
         assert_eq!(parse_json(&raw)["error"]["code"], "scan_in_progress");
     }
     drop(guard);
-    // Released: the scan goes through — SPEC-023: 202, the issue lives in the job.
+    // Released: the scan goes through — SPEC-023: 202, the issue lives
+    // in the job. SPEC-033: the settle read here would be the CREATION
+    // scan's (`ok`, `activeScans` 0) until the new job opens its run —
+    // the msrv red of run 50434595696: the wait exited stale and the
+    // assert below read the fresh scan's `running`. The run's creation
+    // is the deterministic start signal; the settle after it is this
+    // job's close.
+    let runs_before = run_count(&db_path, &id).await;
     let (status, raw) = post_json(port, &format!("/api/projects/{id}/scan"), "").await;
     assert_eq!(status, 202, "{raw}");
+    wait_run_created(&db_path, &id, runs_before).await;
     wait_project_settled(port, &id).await;
     let (_, raw) = get(port, &format!("/api/projects/{id}")).await;
     assert_eq!(parse_json(&raw)["data"]["status"], "ok", "{raw}");
@@ -1413,15 +1429,37 @@ async fn rescan_rewrites_only_the_day_and_the_dashboard_follows() {
     std::fs::write(repo.path.join("real.txt"), "1\n2\n3\n4\n").expect("write real.txt");
     git(&repo.path, &["add", "real.txt"]);
     commit_now(&repo.path, "one more line");
+    // SPEC-033 (the v0.3.1 Windows red): the rescan's run is opened BY
+    // THE JOB, a few ms after the 202 (SPEC-024) — until then the FIRST
+    // scan's settled state (`ok`, `activeScans` 0) satisfies the settle
+    // check, and under the runner's load the wait below could exit
+    // WITHOUT scan #2 ever running (the dashboard still served scan #1).
+    // The run's creation is the deterministic start signal (the line is
+    // written at the job's start); a settle observed AFTER it is
+    // necessarily this job's close (the per-project lock forbids
+    // another run in between).
+    let runs_before = run_count(&db_path, &id).await;
     let (status, raw) = post_json(port, &format!("/api/projects/{id}/scan"), "").await;
     assert_eq!(status, 202, "{raw}");
+    wait_run_created(&db_path, &id, runs_before).await;
     wait_project_settled(port, &id).await;
 
     let summary = parse_json(&get(port, "/api/summary?days=7").await.1);
+    // The failure carries its own diagnosis (a red here names its
+    // mechanism): the project's state — an `error` rescan serves the
+    // OLD snapshot (product defect) — and the day's row as the loc
+    // endpoint serves it right now.
+    let (_, project_raw) = get(port, &format!("/api/projects/{id}")).await;
+    let loc_now = parse_json(&get(port, &format!("/api/projects/{id}/loc?days=7")).await.1);
+    let today_row = loc_now["data"]["history"]
+        .as_array()
+        .and_then(|history| history.last())
+        .cloned()
+        .unwrap_or(serde_json::Value::Null);
     assert_eq!(
         summary["data"]["projects"][0]["totalLines"],
         json!(4),
-        "the dashboard follows the second scan"
+        "the dashboard follows the second scan — project: {project_raw} — today's row: {today_row}"
     );
 
     let loc = parse_json(&get(port, &format!("/api/projects/{id}/loc?days=7")).await.1);
@@ -1981,8 +2019,13 @@ async fn sse_endpoint_streams_scan_events() {
         .await
         .expect("write sse request");
     // SPEC-023: the scan is 202 (detached job) — wait for its end so
-    // that all events have gone by before the read.
+    // that all events have gone by before the read. SPEC-033: the
+    // CREATION scan's settled state satisfies the check until the new
+    // run exists — the run's creation is waited first (the same guard
+    // as the rescan test, the v0.3.1 Windows red).
+    let runs_before = run_count(&db_path, &id).await;
     let _accepted = scan_accepted(port, &id).await;
+    wait_run_created(&db_path, &id, runs_before).await;
     wait_project_settled(port, &id).await;
     tokio::time::sleep(Duration::from_millis(200)).await;
     let mut buffer = Vec::new();
@@ -2068,9 +2111,14 @@ async fn sse_resumes_from_last_event_id() {
     let parsed = parse_json(&raw);
     let id = parsed["data"]["id"].as_str().expect("id").to_string();
     // Two full scans (SPEC-023: 202 + wait for the job close):
-    // the ring contains both scans' events.
+    // the ring contains both scans' events. SPEC-033: each round's
+    // settle is guarded by its run's creation — a stale settle (the
+    // previous scan's state, still served before the new job opened its
+    // run) would end the round without ITS events in the ring.
     for _ in 0..2 {
+        let runs_before = run_count(&db_path, &id).await;
         let _accepted = scan_accepted(port, &id).await;
+        wait_run_created(&db_path, &id, runs_before).await;
         wait_project_settled(port, &id).await;
     }
 
@@ -2546,9 +2594,14 @@ async fn scan_global_pool_same_project_two_concurrent_scans_one_wins() {
 
     // The race over (all jobs closed), the lock released: a
     // scan becomes possible again — 202 + issue through the project state.
+    // The END-OF-RACE 409 (the wave job's lock tail) is tolerated, and
+    // the settle is guarded by the run's creation: a stale settle would
+    // read the wave's `ok` while the fresh scan is `running` (the msrv
+    // red of run 50434595696 is this exact shape).
     wait_all_settled(port).await;
-    let (status, raw) = post_json(port, &format!("/api/projects/{beta_id}/scan"), "").await;
-    assert_eq!(status, 202, "{raw}");
+    let runs_before = run_count(&db_path, &beta_id).await;
+    scan_accepted(port, &beta_id).await;
+    wait_run_created(&db_path, &beta_id, runs_before).await;
     wait_project_settled(port, &beta_id).await;
     let (_, raw) = get(port, &format!("/api/projects/{beta_id}")).await;
     assert_eq!(parse_json(&raw)["data"]["status"], "ok", "{raw}");
@@ -6726,41 +6779,88 @@ async fn storage_active_scans_equals_running_runs() {
         repos.push(repo);
     }
     let _ = ids;
-    // The counter is sampled DURING the flight: the POST leaves as
-    // a task, the probe reads /api/storage at the same time — the wave survives
-    // the 202, sampling continues a second after the response.
+    // The counter is sampled DURING the flight — the flight is
+    // WITNESSED BY THE STORE. Run 50431725026 (windows, 2 vCPU, a
+    // sibling wave test on the other core): every HTTP probe landed
+    // BLIND — `activeScans` read 0 through a whole wave of six full
+    // local scans (each round-trip competes with the server, the jobs
+    // and the git children for the same starved threads) — and the
+    // wave was declared unseen. `count_running_scan_runs` is the very
+    // query behind `activeScans`, read directly in the database
+    // (microseconds, no HTTP scheduling): phase 1 waits until the runs
+    // EXIST (the wave cannot cheat it — the rows are written at job
+    // start, SPEC-024), phase 2 samples the exposed counter while the
+    // store still carries runs in flight. The sampled window is the
+    // wave itself, not a scheduling lottery. The failure tells the two
+    // stories apart: runs never seen in the store = the scans did not
+    // open runs (a real defect); runs seen but no alive sample = the
+    // exposed counter lied (the I3 defect, for real).
     let post = tokio::spawn(post_json(port, "/api/scan", ""));
-    let deadline = tokio::time::Instant::now() + Duration::from_secs(10);
+    let store = Store::open(&db_path).await.expect("store (wave witness)");
     let mut samples = 0_usize;
+
+    // Phase 1 — the wave comes into existence (runs open).
     let mut post_done_at: Option<tokio::time::Instant> = None;
-    while tokio::time::Instant::now() < deadline {
-        let (_, raw) = get(port, "/api/storage").await;
-        let active = parse_json(&raw)["data"]["activeScans"]
-            .as_i64()
-            .unwrap_or(-1);
-        assert!(active >= 0, "never negative: {raw}");
-        assert!(
-            active <= 4,
-            "at most SCAN_PARALLELISM scans in flight: {active} ({raw})"
-        );
-        if active > 0 {
-            samples += 1;
-            break;
+    let phase_deadline = tokio::time::Instant::now() + Duration::from_secs(30);
+    let wave_started = loop {
+        if store.count_running_scan_runs().await.expect("running runs") > 0 {
+            break true;
         }
         if post.is_finished() {
             if post_done_at.is_none() {
                 post_done_at = Some(tokio::time::Instant::now());
             }
             if post_done_at.is_some_and(|t| t.elapsed() > Duration::from_secs(1)) {
-                break;
+                break false;
             }
         }
-        tokio::time::sleep(Duration::from_millis(5)).await;
+        assert!(
+            tokio::time::Instant::now() < phase_deadline,
+            "the wave never opened a single run"
+        );
+        tokio::time::sleep(Duration::from_millis(2)).await;
+    };
+
+    // Phase 2 — the exposed counter while the store still shows the
+    // wave in flight, then one last read after the close (the exact
+    // settled I3 equality is asserted below). Same deadline hygiene as
+    // wait_all_settled (240s): a heavy wave on a loaded runner is
+    // still legitimate work.
+    if wave_started {
+        let phase_deadline = tokio::time::Instant::now() + Duration::from_secs(240);
+        loop {
+            let running_runs = store.count_running_scan_runs().await.expect("running runs");
+            let (_, raw) = get(port, "/api/storage").await;
+            let active = parse_json(&raw)["data"]["activeScans"]
+                .as_i64()
+                .unwrap_or(-1);
+            assert!(active >= 0, "never negative: {raw}");
+            assert!(
+                active <= 4,
+                "at most SCAN_PARALLELISM scans in flight: {active} ({raw})"
+            );
+            if active > 0 {
+                samples += 1;
+            }
+            if running_runs == 0 {
+                break;
+            }
+            assert!(
+                tokio::time::Instant::now() < phase_deadline,
+                "the wave never settled: storage={raw}"
+            );
+            tokio::time::sleep(Duration::from_millis(2)).await;
+        }
     }
+
     let (status, raw) = post.await.expect("scan_all post");
     assert_eq!(status, 202, "{raw}");
     assert_eq!(parse_json(&raw)["data"]["triggered"], 6, "{raw}");
-    assert!(samples > 0, "the counter was seen alive in a wave");
+    assert!(
+        samples > 0,
+        "the counter was seen alive in a wave — runs running in the store: {wave_started}"
+    );
+    store.close().await;
 
     wait_all_settled(port).await;
     // Settled outside the wave: exact I3 — the same query on both sides.

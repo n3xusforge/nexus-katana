@@ -82,6 +82,49 @@ Versions prior to the first public release are archived internally.
   binding — a stop signal arriving during startup (tray attempt
   included) now drains cleanly (exit 0) instead of killing the process
   with the default disposition.
+- Windows-only red of v0.3.1 (`rescan_rewrites_only_the_day_and_the_dashboard_follows`,
+  api http_contract): the rescan's run is opened BY THE JOB, a few ms
+  after the 202 (SPEC-024) — until then, the FIRST scan's settled state
+  (`ok`, `activeScans` 0) still satisfied `wait_project_settled`, so the
+  test could exit the wait before scan #2 ever ran and read scan #1's
+  figures (totalLines 3 instead of 4) under the Windows runner's load
+  (Ubuntu won the same race by timing only). The test now reads the run
+  baseline before the POST and waits for the new run's creation
+  (SPEC-033's deterministic start signal, the guard the `available` and
+  parity tests already use) before waiting for the settle — no polling
+  penalty when the job is fast — and its failure message carries the
+  project's state (status, error, lastScannedAt) and the day's row, so
+  a future red names its mechanism. The two SSE ring tests that trigger
+  a rescan then read the events (`sse_endpoint_streams_scan_events`,
+  `sse_resumes_from_last_event_id`) get the same guard. Test harness
+  only — no product change. Second batch (same run, same family): the
+  I3 sampler (`storage_active_scans_equals_running_runs`) now witnesses
+  the wave through the store (`count_running_scan_runs`, the very query
+  behind `activeScans`, read in the database) instead of racing the
+  flight with HTTP probes — on the loaded windows runner every probe
+  had landed blind and a whole wave went unseen; the failure now tells
+  « the scans never opened runs » from « the exposed counter lied ».
+  `wait_all_settled`'s deadline follows the SPEC-063 hygiene (120s →
+  240s: a heavy wave crawling under two overlapping wave tests at 120s
+  was still legitimate work) and its deadline message carries BOTH the
+  projects list and storage — it used to print storage under a
+  `projects=` label (shadowed binding), which misdirects diagnosis.
+  Third batch (same run family, `github_sources`): the rescan triggers
+  now tolerate the END-OF-RACE 409 — the previous job writes its `ok`
+  a few micro-cycles BEFORE releasing the lock, so an immediate 409
+  after a settle is a job tail, not a refusal (bounded retry, the
+  contract of http_contract's `scan_accepted`; the windows runner hit
+  it on a fast round in `shim_proves_ls_remote_only_when_sha_is_unchanged`).
+  Fourth batch (msrv job, same run family): the last two unguarded
+  rescan→settle sites (`scan_in_progress_returns_409`, the beta rescan
+  of the pool test) get the run-creation guard — a stale settle read
+  the CREATION scan's `ok` and the assert caught the fresh scan's
+  `running` (the shape first judged insensitive was not: the assert
+  observes the project AFTER the wait). The beta rescan also tolerates
+  the end-of-race 409. With these, every rescan trigger of the http
+  contract is followed by a deterministic freshness proof (run counted
+  before the POST, `wait_run_created` after the 202) before its settle.
+
 
 ## [0.3.0] — first public release
 

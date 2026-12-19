@@ -352,6 +352,28 @@ async fn wait_rescan_settled(env: &TestEnv, id: &str, runs_before: usize) {
     wait_scan_settled(env, id).await;
 }
 
+/// `POST /api/projects/:id/scan` tolerating the END-OF-RACE 409s (the
+/// contract of http_contract's `scan_accepted`): the previous job
+/// writes its `ok` a few micro-cycles BEFORE releasing the lock — an
+/// immediate 409 after a settle is a job tail, not a concurrent scan
+/// (the retry is bounded).
+async fn scan_accepted(env: &TestEnv, id: &str) {
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+    loop {
+        let (status, raw) = post_json(env.port, &format!("/api/projects/{id}/scan"), "").await;
+        if status == 202 {
+            assert_eq!(parse_json(&raw)["ok"], true, "{raw}");
+            return;
+        }
+        assert_eq!(status, 409, "scan refused without concurrency: {raw}");
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "lock never released after the settle: {raw}"
+        );
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+}
+
 // ---------------------------------------------------------------------------
 // Helper: local HTTP stub of the GitHub API (default_branch + size + rate limit)
 // ---------------------------------------------------------------------------
@@ -1362,8 +1384,8 @@ async fn caps_big_blob_warns_too_many_files_errors() {
         .await;
     let runs_before = runs.len();
     // SPEC-023: 202 (detached job) — the scan issue is a project state.
-    let (status, raw) = post_json(env.port, &format!("/api/projects/{id}/scan"), "").await;
-    assert_eq!(status, 202, "{raw}");
+    // The END-OF-RACE 409 (the previous job's lock tail) is tolerated.
+    scan_accepted(&env, &id).await;
     wait_rescan_settled(&env, &id, runs_before).await;
     let outcome = project_status(&env, &id).await;
     assert_eq!(outcome["status"], "error", "{outcome}");
@@ -1518,9 +1540,26 @@ fn shim_proves_ls_remote_only_when_sha_is_unchanged() {
     // Scan n°2: unchanged sha (SPEC-023: 202 — we wait for the detached
     // job to finish by watching the argv log grow; the fast path makes
     // NO network call beyond ls-remote, the scan is almost
-    // instantaneous).
-    let (status, raw) = http_sync(port, "POST", "/api/projects/1/scan", Some(""));
-    assert_eq!(status, 202, "{raw}");
+    // instantaneous). The END-OF-RACE 409 is tolerated: the previous
+    // job writes its `ok` a few micro-cycles BEFORE releasing the lock
+    // — an immediate 409 after the settle is a job tail, not a
+    // concurrent scan (bounded retry; run 50433525839: the windows
+    // runner hit it on a fast round).
+    {
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        loop {
+            let (status, raw) = http_sync(port, "POST", "/api/projects/1/scan", Some(""));
+            if status == 202 {
+                break;
+            }
+            assert_eq!(status, 409, "scan refused without concurrency: {raw}");
+            assert!(
+                std::time::Instant::now() < deadline,
+                "lock never released after the settle: {raw}"
+            );
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    }
     let deadline = std::time::Instant::now() + Duration::from_secs(30);
     loop {
         let grew = shim.argv_words().len() > argv_after_first;
@@ -2077,10 +2116,10 @@ async fn revoking_keep_offline_purges_the_mirror() {
     assert_eq!(info["keepOffline"], false);
 
     // The next scan: ephemeral — it succeeds and does NOT recreate a
-    // mirror (SPEC-023: 202 + issue through the project state).
+    // mirror (SPEC-023: 202 + issue through the project state). The
+    // END-OF-RACE 409 (the previous job's lock tail) is tolerated.
     let runs_before = run_count(&env, &id).await;
-    let (status, raw) = post_json(env.port, &format!("/api/projects/{id}/scan"), "").await;
-    assert_eq!(status, 202, "{raw}");
+    scan_accepted(&env, &id).await;
     wait_rescan_settled(&env, &id, runs_before).await;
     assert_eq!(project_status(&env, &id).await["status"], "ok");
     assert!(
@@ -2201,8 +2240,10 @@ async fn offline_scan_serves_from_the_mirror_or_fails_clean() {
     // SPEC-023: 202 + issue through the project state; the warnings are
     // read in scan_runs (the ProjectInfo DTO doesn't carry them).
     let runs_before = run_count(&env, &id).await;
-    let (status, raw) = post_json(env.port, &format!("/api/projects/{id}/scan"), "").await;
-    assert_eq!(status, 202, "{raw}");
+    // SPEC-023: 202 + issue through the project state; the warnings are
+    // read in scan_runs (the ProjectInfo DTO doesn't carry them). The
+    // END-OF-RACE 409 (the previous job's lock tail) is tolerated.
+    scan_accepted(&env, &id).await;
     wait_rescan_settled(&env, &id, runs_before).await;
     let info = project_status(&env, &id).await;
     assert_eq!(info["status"], "ok", "offline scan succeeded: {info}");
