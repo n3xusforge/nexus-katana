@@ -1,0 +1,183 @@
+{
+  "name": "merge-commit",
+  "description": "Commit de merge : exclu des listes (--no-merges) et des dayHeads — aucun snapshot le jour du merge.",
+  "traps": [
+    "le merge n'apparaît dans aucun snapshot ni liste de commits",
+    "pas de dayHead le jour du merge → aucun snapshot ce jour-là",
+    "deux auteurs (Ada + Grace) → champ authors trié",
+    "commit racine → ligne 0/0/0"
+  ],
+  "projects": [
+    {
+      "name": "merge-commit",
+      "blacklist": [],
+      "tests": [],
+      "roadmapPath": null
+    }
+  ],
+  "dates": {
+    "mode": "relative"
+  },
+  "commits": [
+    {
+      "id": "c1",
+      "day": -3,
+      "time": "10:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "base",
+      "files": [
+        {
+          "path": "base.ts",
+          "op": "create",
+          "content": "export const base = 1;\nexport const base2 = 2;\nexport const base3 = 3;\n"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "day": -2,
+      "time": "10:00",
+      "author": "grace",
+      "branch": "feature",
+      "branchFrom": "main",
+      "message": "feature work",
+      "files": [
+        {
+          "path": "feature.ts",
+          "op": "create",
+          "content": "export const f = 1;\nexport const f2 = 2;\n"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "day": -2,
+      "time": "11:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "main work",
+      "files": [
+        {
+          "path": "main.ts",
+          "op": "create",
+          "content": "export const m = 1;\nexport const m2 = 2;\n"
+        }
+      ]
+    },
+    {
+      "id": "c4",
+      "day": -1,
+      "time": "09:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "merge feature",
+      "merge": "feature"
+    }
+  ],
+  "expected": {
+    "headFiles": {
+      "base.ts": {
+        "wcLines": 3
+      },
+      "feature.ts": {
+        "wcLines": 2
+      },
+      "main.ts": {
+        "wcLines": 2
+      }
+    },
+    "headTotalWc": 7,
+    "commits": {
+      "c1": {
+        "numstatAdded": 3,
+        "numstatDeleted": 0,
+        "shortstatAdded": 0,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 0
+      },
+      "c2": {
+        "numstatAdded": 2,
+        "numstatDeleted": 0,
+        "shortstatAdded": 2,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 1
+      },
+      "c3": {
+        "numstatAdded": 2,
+        "numstatDeleted": 0,
+        "shortstatAdded": 2,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 1
+      }
+    },
+    "snapshotDays": [
+      {
+        "day": -3,
+        "added": 3,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 0,
+        "codeLines": 0,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      },
+      {
+        "day": -2,
+        "added": 4,
+        "deleted": 0,
+        "commitCount": 2,
+        "totalLines": 3,
+        "codeLines": 3,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      }
+    ],
+    "today": {
+      "totalLines": 7,
+      "codeLines": 7,
+      "testLines": 0,
+      "added": 0,
+      "deleted": 0,
+      "testAdded": 0,
+      "testDeleted": 0,
+      "commits": 0
+    },
+    "aggregateAll": {
+      "totalLines": 7,
+      "codeLines": 7,
+      "testLines": 0,
+      "added": 7,
+      "deleted": 0,
+      "commits": 3,
+      "testAdded": 0,
+      "testDeleted": 0
+    },
+    "commitRows": [
+      {
+        "id": "c3",
+        "insertions": 2,
+        "deletions": 0,
+        "files_changed": 1
+      },
+      {
+        "id": "c2",
+        "insertions": 2,
+        "deletions": 0,
+        "files_changed": 1
+      },
+      {
+        "id": "c1",
+        "insertions": 0,
+        "deletions": 0,
+        "files_changed": 0
+      }
+    ],
+    "authors": [
+      "Ada Lovelace",
+      "Grace Hopper"
+    ]
+  }
+}

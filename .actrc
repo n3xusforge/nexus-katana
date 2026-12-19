@@ -1,0 +1,6 @@
+-P ubuntu-latest=catthehacker/ubuntu:act-latest
+--container-architecture linux/amd64
+# The workspace is bind-mounted into the container: without this redirect,
+# Swatinem/rust-cache@v2 would clean the HOST's target/ on every act run
+# (SPEC-012). The act build artifacts stay inside the container.
+--env CARGO_TARGET_DIR=/tmp/act-target

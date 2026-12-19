@@ -1,0 +1,169 @@
+# SPEC-011 — LOCAL Arch channel (recipe versioned in the repository).
+#
+# This PKGBUILD is NOT an AUR entry: no publication, no external upload —
+# AUR publication is deferred (SPEC-011 § Arch channel).
+# The contract: real build by `makepkg`, installation left to the
+# user's hands (`pacman -U`), never `makepkg -i`.
+#
+# Usage (from the repository root):
+#   git archive --format=tar.gz --prefix="nexus-katana-$pkgver/" \
+#     -o packaging/arch/nexus-katana-$pkgver.tar.gz HEAD
+#   cd packaging/arch && makepkg -f --check
+#   # inspection: bsdtar -tf nexus-katana-…pkg.tar.zst
+#   # installation (by hand, root): pacman -U nexus-katana-…pkg.tar.zst
+
+# No package named `nexus` (collision with the generic keyword): the
+# package is called nexus-katana, the installed binary is called `nexus`.
+pkgname=nexus-katana
+# Workspace version — read from Cargo.toml ([workspace.package] version),
+# not invented. At tag v*, the workspace version is bumped (CHANGELOG):
+# report the new value onto THIS line at the same time.
+# Matches workspace 0.3.2 today.
+pkgver=0.3.2
+pkgrel=1
+# SPEC-054 — pacman channel: the package does NOT update itself
+# (pacman does). The compile-time constant (`option_env!`, read by the
+# desktop `update_channel` command) makes the rail badge PASSIVE toward
+# the GitHub Releases page: no updater network check, ever. Empty
+# (default) = self-updatable — the other channels (AppImage/NSIS/app-mac)
+# export nothing. NB `option_env!`: the constant is frozen at
+# COMPILATION of nexus-desktop — a makepkg reusing an already-populated
+# $srcdir/target without this variable would keep the old value (start
+# clean or delete $srcdir/target to change channel).
+export NEXUS_UPDATE_CHANNEL=pacman
+pkgdesc="Self-hosted development metrics dashboard (CLI + desktop app Tauri, SQLite store, embedded SPA)"
+arch=(x86_64)
+url="https://github.com/n3xusforge/nexus-katana"
+license=('GPL3')
+# D3-B (2026-12-12 decision): the package ships the Tauri GUI on top of
+# the CLI — the original STRICT runtime (glibc + gcc-libs only) is dropped
+# for this channel; that is the accepted cost of variant B. `git` stays a
+# HARD dependency of the CLI: the computation oracle (SPEC-002/008) goes
+# through the git CLI. webkit2gtk-4.1 + gtk3 are the GUI's WebKitGTK
+# runtime (crates/desktop/README.md); libsoup3 and javascriptcoregtk-4.1 come
+# as dependencies of webkit2gtk-4.1. The UI is embedded in the binaries
+# at compile time (SPEC-016) — nothing else to install.
+depends=(git glibc gcc-libs webkit2gtk-4.1 gtk3)
+# Build: rustup provides cargo (rust-toolchain.toml pins channel=stable,
+# downloaded by rustup at first build); npm builds the SPA ui/dist
+# that nexus-api's build.rs embeds via include_bytes! (SPEC-016). WITHOUT
+# ui/dist the package still compiles, but GET / answers the
+# "dashboard absent" message — the build below therefore builds the SPA first.
+# webkit2gtk-4.1 + gtk3 also serve the BUILD (linking of the
+# Tauri GUI via pkg-config; Arch does not split dev/runtime). The D3-B
+# makepkg cost: two binaries instead of one — the desktop pulls the whole
+# Tauri tree (noticeably longer compilation than the CLI alone).
+makedepends=(rustup npm webkit2gtk-4.1 gtk3)
+# !lto: SYSTEM LTO (-flto=auto of makepkg LTOFLAGS, lto OPTIONS) is
+# applied by the cc crate to the EMBEDDED sqlite3.c of libsqlite3-sys, and the
+# LTO bitcode thus produced breaks symbol resolution in the
+# proc-macro sqlx-macros dylib (dlopen: undefined symbol: sqlite3_value_free,
+# observed and diagnosed 2026-12-07). RUST-side LTO stays on:
+# the workspace [profile.dist] already does lto=thin + strip — like the
+# official PKGBUILDs of Rust projects, cargo keeps ownership of its LTO.
+options=(!lto)
+
+# SOURCE — true in both states, ONE single line to change at tag time.
+#
+#   1) TODAY (no published tag): local archive of HEAD, generated
+#      at the repository root BEFORE makepkg (command of the usage block
+#      above). The --prefix reproduces the root of GitHub archives
+#      (nexus-katana-<version>/), so the rest of the PKGBUILD is
+#      identical in both states. makepkg looks for the file in
+#      $SRCDEST (default: $startdir = packaging/arch/).
+#
+#   2) AT TAG TIME (GitHub release): comment the local line below and
+#      uncomment the next one — NOTHING else changes in the source:
+#
+#source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+source=("$pkgname-$pkgver.tar.gz")
+#
+# Sums: SKIP assumed and documented. The archive is produced by the
+# repository ITSELF (git archive of the proven commit): a checksum set
+# next to a source the same repository regenerates at every commit proves
+# no provenance, it would be stale at the next commit. Provenance, here,
+# is the git commit, verified by the repository gates (`just ci`). At
+# tag time, the source becomes the GitHub archive and SKIP can be replaced by
+# the real sums (the release SHA256SUMS) — but the
+# line to switch stays source= alone.
+sha256sums=('SKIP')
+
+build() {
+  cd "$pkgname-$pkgver"
+  # SPEC-016 — enforced order: the SPA BEFORE the Rust compilation. build.rs
+  # of nexus-api enumerates ui/dist and codegens an include_bytes! table;
+  # a Rust build run without ui/dist would freeze a binary without a dashboard.
+  npm ci --prefix ui
+  npm run build --prefix ui
+  # dist profile ([profile.dist] of the workspace): release + thin LTO + strip
+  # — exactly the binaries shipped by cargo-dist, .deb and .rpm.
+  # D3-B: TWO binaries — the CLI `nexus` AND the GUI `nexus-desktop`
+  # (the package's .desktop entry launches the GUI, not the CLI).
+  # CARGO_TARGET_DIR confined to $srcdir: a makepkg build must be
+  # self-contained — otherwise the machine's global cargo config
+  # (~/.cargo/config.toml, target-dir shared across worktrees on this
+  # machine) would spill the package artifacts into the shared cache, and
+  # the other way around. ($srcdir is only defined INSIDE makepkg functions:
+  # no global variable computed at parse time, it evaluates to empty.)
+  export CARGO_TARGET_DIR="$srcdir/target"
+  # Hermetic build: aws-lc-sys auto-detects a system AWS-LC via
+  # pkg-config (a libcrypto installed one day on the machine → -lcrypto
+  # = OpenSSL, without the AWS-LC symbols → broken link). The version
+  # vendored by the crate is the tested one: we always force it.
+  export AWS_LC_SYS_USE_SYSTEM=0
+  # PRIVACY — no builder home paths in the shipped binaries (SPEC-055,
+  # scan-artefact gate). Without this, panic Location
+  # strings (and any future debuginfo) embed the ABSOLUTE build paths:
+  # the workspace tree under $srcdir, the dependency sources under
+  # CARGO_HOME (~/.cargo/registry), the std sources under RUSTUP_HOME
+  # (~/.rustup) — all three leak the identity of whoever built the
+  # package. Each root is remapped to an anonymous /usr/src/… path,
+  # read from makepkg/environment VARIABLES (never a literal personal
+  # path HERE — the same export also protects AUR builders' privacy).
+  # NB (verified by extraction greps): std's own /rustc/<hash>/ paths
+  # are upstream-issued and carry nothing personal. NB: RUSTFLAGS
+  # participates in cargo fingerprints — changing this line forces a
+  # FULL rebuild of the target dir.
+  export RUSTFLAGS="${RUSTFLAGS:-} \
+    --remap-path-prefix=$srcdir=/usr/src/nexus-katana \
+    --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/usr/src/cargo-registry \
+    --remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/usr/src/rust-stdlib"
+  cargo build --profile dist -p nexus-cli -p nexus-desktop
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  # Smoke test outside installation: the CLI answers its version. NO
+  # `nexus-desktop --version`: the desktop binary handles no arguments
+  # — it would LAUNCH the app (window + DBus + data-dir). We only check
+  # its presence and its executable bit.
+  "$srcdir/target/dist/nexus" --version
+  test -x "$srcdir/target/dist/nexus-desktop"
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  # The binary is called nexus (decision: no package named nexus,
+  # but the binary, yes). D3-B: the nexus-desktop GUI ships in the
+  # same package — it is what the desktop entry below launches.
+  install -Dm755 "$srcdir/target/dist/nexus" "$pkgdir/usr/bin/nexus"
+  install -Dm755 "$srcdir/target/dist/nexus-desktop" "$pkgdir/usr/bin/nexus-desktop"
+  # Versioned desktop entry (packaging/nexus-katana.desktop):
+  # Name=Nexus // Katana, Icon=nexus-katana, Exec=nexus-desktop,
+  # Terminal=false, Categories=Development — one single source installed
+  # by the three channels (PKGBUILD, .deb, .rpm).
+  install -Dm644 packaging/nexus-katana.desktop \
+    "$pkgdir/usr/share/applications/nexus-katana.desktop"
+  # hicolor icons exported from packaging/icons/nexus-katana.svg
+  # (packaging/icons/README.md) — the entry's Icon= resolves them.
+  local _s
+  for _s in 16 24 32 48 64 128 256; do
+    install -Dm644 \
+      "packaging/icons/hicolor/${_s}x${_s}/apps/nexus-katana.png" \
+      "$pkgdir/usr/share/icons/hicolor/${_s}x${_s}/apps/nexus-katana.png"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  # Git-mode doc (SPEC-015): the only useful doc outside the repository — .deb/.rpm
+  # ship only the binaries; a pacman package can afford the doc.
+  install -Dm644 docs/github-mode.md "$pkgdir/usr/share/doc/$pkgname/github-mode.md"
+}

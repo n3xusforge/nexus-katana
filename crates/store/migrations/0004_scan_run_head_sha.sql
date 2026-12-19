@@ -1,0 +1,12 @@
+-- SPEC-008 — log the scan's sha into `scan_runs`.
+--
+-- A GitHub source (spec 008) resolves its `ref` (branch, tag, sha) into a
+-- commit sha AT SCAN TIME (`git rev-parse <ref>^{commit}` in the mirror),
+-- and that sha must be logged: it is the trace of "what exactly was
+-- scanned". The column is filled for both source kinds — HEAD of a local
+-- repository, mirror-resolved sha for GitHub — and stays NULLable (legacy
+-- imports do not have it).
+--
+-- Strictly additive addition (0001 policy: forward-only, new column, no
+-- existing column modified).
+ALTER TABLE scan_runs ADD COLUMN head_sha TEXT;

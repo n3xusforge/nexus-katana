@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Nexus // Katana
+GenericName=Development metrics dashboard
+Comment=Scans your git repositories and builds a per-day metrics history
+Exec=nexus-desktop
+Icon=nexus-katana
+Terminal=false
+Categories=Development;
+Keywords=metrics;git;dashboard;code;
+StartupNotify=false

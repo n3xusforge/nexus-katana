@@ -1,0 +1,158 @@
+{
+  "name": "blacklist-patterns",
+  "description": "Motifs `dist/` vs `dist/**` sur le même dépôt, deux projets : l'ancrage fin-de-chaîne du legacy rend `dist/` inopérant (écart assumé 1).",
+  "traps": [
+    "projet « dist/ » : la regex legacy `(?:dist/)$` ne matche aucun chemin → dist/app.js COMPTE dans LOC et added (bug legacy)",
+    "projet « dist/** » : `dist/.*.*$` matche → filtré",
+    "projet « dist/** » (2e projet backfillé) : le jour historique RECONSTRUIT dépend de la course ensure/backfill (ecart-5) — le LOC du jour déjà écrit (3) quand le backfill démarre après le scan, 0 sinon ; l'épingle `backfillLatestTotalLines` fige le résultat observé à la capture (0 le 2026-12-14), l'écart reste couvert par les zones ecart-1/ecart-5, jamais déductible",
+    "les lignes commit (shortstat NON filtré) sont identiques pour les deux projets (7/0/2)",
+    "la nouvelle app (gitignore ancré) filtre les deux → écart attendu sur le projet « dist/ » uniquement"
+  ],
+  "projects": [
+    {
+      "name": "blacklist-patterns · dist/ (legacy sans effet)",
+      "blacklist": [
+        "dist/"
+      ],
+      "tests": [],
+      "roadmapPath": null
+    },
+    {
+      "name": "blacklist-patterns · dist/** (glob)",
+      "blacklist": [
+        "dist/**"
+      ],
+      "tests": [],
+      "roadmapPath": null
+    }
+  ],
+  "dates": {
+    "mode": "relative"
+  },
+  "commits": [
+    {
+      "id": "c1",
+      "day": -2,
+      "time": "10:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "add dist and src",
+      "files": [
+        {
+          "path": "dist/app.js",
+          "op": "create",
+          "content": "function a() {}\nfunction b() {}\nfunction c() {}\nfunction d() {}\n"
+        },
+        {
+          "path": "src/main.ts",
+          "op": "create",
+          "content": "const m = 1;\nconst n = 2;\nconst o = 3;\n"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "headFiles": {
+      "dist/app.js": {
+        "wcLines": 4
+      },
+      "src/main.ts": {
+        "wcLines": 3
+      }
+    },
+    "headTotalWc": 7,
+    "commits": {
+      "c1": {
+        "numstatAdded": 7,
+        "numstatDeleted": 0,
+        "shortstatAdded": 0,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 0
+      }
+    },
+    "perProject": {
+      "blacklist-patterns · dist/ (legacy sans effet)": {
+        "today": {
+          "totalLines": 7,
+          "codeLines": 7,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 0
+        },
+        "snapshotDays": [
+          {
+            "day": -2,
+            "added": 7,
+            "deleted": 0,
+            "commitCount": 1,
+            "totalLines": 0,
+            "codeLines": 0,
+            "testLines": 0,
+            "testAdded": 0,
+            "testDeleted": 0
+          }
+        ],
+        "aggregateAll": {
+          "totalLines": 7,
+          "codeLines": 7,
+          "testLines": 0,
+          "added": 7,
+          "deleted": 0,
+          "commits": 1,
+          "testAdded": 0,
+          "testDeleted": 0
+        }
+      },
+      "blacklist-patterns · dist/** (glob)": {
+        "today": {
+          "totalLines": 3,
+          "codeLines": 3,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 0
+        },
+        "snapshotDays": [
+          {
+            "day": -2,
+            "added": 3,
+            "deleted": 0,
+            "commitCount": 1,
+            "totalLines": 3,
+            "codeLines": 3,
+            "testLines": 0,
+            "testAdded": 0,
+            "testDeleted": 0
+          }
+        ],
+        "aggregateAll": {
+          "totalLines": 3,
+          "codeLines": 3,
+          "testLines": 0,
+          "added": 3,
+          "deleted": 0,
+          "commits": 1,
+          "testAdded": 0,
+          "testDeleted": 0
+        },
+        "backfillLatestTotalLines": 0
+      }
+    },
+    "commitRows": [
+      {
+        "id": "c1",
+        "insertions": 0,
+        "deletions": 0,
+        "files_changed": 0
+      }
+    ],
+    "authors": [
+      "Ada Lovelace"
+    ]
+  }
+}

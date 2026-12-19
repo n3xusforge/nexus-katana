@@ -1,0 +1,185 @@
+{
+  "name": "basic",
+  "description": "Dépôt minimal : 3 commits textuels, un auteur, aucune subtilité git. Référence de base pour tous les champs numériques.",
+  "traps": [
+    "commit racine : shortstat `hash^..hash` échoue → ligne commit 0/0/0 alors que dayDiff (numstat --root) compte +3",
+    "backfill 1er lancement (course ensure/backfill, déterministe) : latestTotalLines=0 → le 1er jour historique est à totalLines=0, puis reconstruction montante (jour n = jour n-1 + added - deleted) : 0 → 3 → 7"
+  ],
+  "projects": [
+    {
+      "name": "basic",
+      "blacklist": [],
+      "tests": [],
+      "roadmapPath": null
+    }
+  ],
+  "dates": {
+    "mode": "relative"
+  },
+  "commits": [
+    {
+      "id": "c1",
+      "day": -3,
+      "time": "10:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "init app",
+      "files": [
+        {
+          "path": "src/app.ts",
+          "op": "create",
+          "content": "export const app = 1;\nexport const beta = 2;\nexport const gamma = 3;\n"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "day": -2,
+      "time": "11:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "add util",
+      "files": [
+        {
+          "path": "src/util.ts",
+          "op": "create",
+          "content": "export function u() {\n  return 1;\n}\n",
+          "comment": "3 lignes (wc)"
+        },
+        {
+          "path": "src/app.ts",
+          "op": "append",
+          "content": "export const delta = 4;\n"
+        }
+      ]
+    },
+    {
+      "id": "c3",
+      "day": -1,
+      "time": "14:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "fix beta",
+      "files": [
+        {
+          "path": "src/app.ts",
+          "op": "replace",
+          "find": "export const beta = 2;\n",
+          "replaceWith": "export const beta = 20;\n"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "headFiles": {
+      "src/app.ts": {
+        "wcLines": 4
+      },
+      "src/util.ts": {
+        "wcLines": 3
+      }
+    },
+    "headTotalWc": 7,
+    "commits": {
+      "c1": {
+        "numstatAdded": 3,
+        "numstatDeleted": 0,
+        "shortstatAdded": 0,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 0
+      },
+      "c2": {
+        "numstatAdded": 4,
+        "numstatDeleted": 0,
+        "shortstatAdded": 4,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 2
+      },
+      "c3": {
+        "numstatAdded": 1,
+        "numstatDeleted": 1,
+        "shortstatAdded": 1,
+        "shortstatDeleted": 1,
+        "shortstatFiles": 1
+      }
+    },
+    "snapshotDays": [
+      {
+        "day": -3,
+        "added": 3,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 0,
+        "codeLines": 0,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      },
+      {
+        "day": -2,
+        "added": 4,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 3,
+        "codeLines": 3,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      },
+      {
+        "day": -1,
+        "added": 1,
+        "deleted": 1,
+        "commitCount": 1,
+        "totalLines": 7,
+        "codeLines": 7,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      }
+    ],
+    "today": {
+      "totalLines": 7,
+      "codeLines": 7,
+      "testLines": 0,
+      "added": 0,
+      "deleted": 0,
+      "testAdded": 0,
+      "testDeleted": 0,
+      "commits": 0
+    },
+    "aggregateAll": {
+      "totalLines": 7,
+      "codeLines": 7,
+      "testLines": 0,
+      "added": 8,
+      "deleted": 1,
+      "commits": 3,
+      "testAdded": 0,
+      "testDeleted": 0
+    },
+    "commitRows": [
+      {
+        "id": "c3",
+        "insertions": 1,
+        "deletions": 1,
+        "files_changed": 1
+      },
+      {
+        "id": "c2",
+        "insertions": 4,
+        "deletions": 0,
+        "files_changed": 2
+      },
+      {
+        "id": "c1",
+        "insertions": 0,
+        "deletions": 0,
+        "files_changed": 0
+      }
+    ],
+    "authors": [
+      "Ada Lovelace"
+    ]
+  }
+}

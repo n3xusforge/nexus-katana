@@ -1,0 +1,1977 @@
+{
+  "meta": {
+    "fixture": "all-projects",
+    "window": "30",
+    "capturedAt": "2026-12-14T07:49:07.426Z",
+    "baseDate": "2026-12-14",
+    "fixtures": [
+      "basic",
+      "binary-files",
+      "blacklist-edge",
+      "blacklist-patterns",
+      "cherry-pick",
+      "empty-repo",
+      "merge-commit",
+      "quoted-path",
+      "rebased",
+      "renames",
+      "roadmap-shapes",
+      "submodule",
+      "tests-globs",
+      "trailing-newline"
+    ],
+    "projects": [
+      {
+        "name": "basic",
+        "legacyId": "project_1"
+      },
+      {
+        "name": "binary-files",
+        "legacyId": "project_2"
+      },
+      {
+        "name": "blacklist-edge",
+        "legacyId": "project_3"
+      },
+      {
+        "name": "blacklist-patterns · dist/ (legacy sans effet)",
+        "legacyId": "project_4"
+      },
+      {
+        "name": "blacklist-patterns · dist/** (glob)",
+        "legacyId": "project_5"
+      },
+      {
+        "name": "cherry-pick",
+        "legacyId": "project_6"
+      },
+      {
+        "name": "empty-repo",
+        "legacyId": "project_7"
+      },
+      {
+        "name": "merge-commit",
+        "legacyId": "project_8"
+      },
+      {
+        "name": "quoted-path",
+        "legacyId": "project_9"
+      },
+      {
+        "name": "rebased",
+        "legacyId": "project_10"
+      },
+      {
+        "name": "renames",
+        "legacyId": "project_11"
+      },
+      {
+        "name": "roadmap-shapes · sections",
+        "legacyId": "project_12"
+      },
+      {
+        "name": "roadmap-shapes · brut",
+        "legacyId": "project_13"
+      },
+      {
+        "name": "roadmap-shapes · [X] majuscules",
+        "legacyId": "project_14"
+      },
+      {
+        "name": "submodule",
+        "legacyId": "project_15"
+      },
+      {
+        "name": "tests-globs",
+        "legacyId": "project_16"
+      },
+      {
+        "name": "trailing-newline",
+        "legacyId": "project_17"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 85,
+          "codeLines": 78,
+          "testLines": 7,
+          "added": 82,
+          "deleted": 2,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 25
+        },
+        "projects": [
+          {
+            "id": "basic",
+            "name": "basic",
+            "path": "{{FIXTURES}}/basic",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 7,
+            "codeLines": 7,
+            "testLines": 0,
+            "added": 8,
+            "deleted": 1,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 3,
+            "roadmap": null
+          },
+          {
+            "id": "binary-files",
+            "name": "binary-files",
+            "path": "{{FIXTURES}}/binary-files",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 9,
+            "codeLines": 9,
+            "testLines": 0,
+            "added": 6,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 2,
+            "roadmap": null
+          },
+          {
+            "id": "blacklist-edge",
+            "name": "blacklist-edge",
+            "path": "{{FIXTURES}}/blacklist-edge",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 6,
+            "codeLines": 6,
+            "testLines": 0,
+            "added": 6,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": null
+          },
+          {
+            "id": "blacklist-patterns · dist/ (legacy sans effet)",
+            "name": "blacklist-patterns · dist/ (legacy sans effet)",
+            "path": "{{FIXTURES}}/blacklist-patterns",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 7,
+            "codeLines": 7,
+            "testLines": 0,
+            "added": 7,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": null
+          },
+          {
+            "id": "blacklist-patterns · dist/** (glob)",
+            "name": "blacklist-patterns · dist/** (glob)",
+            "path": "{{FIXTURES}}/blacklist-patterns",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 3,
+            "codeLines": 3,
+            "testLines": 0,
+            "added": 3,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": null
+          },
+          {
+            "id": "cherry-pick",
+            "name": "cherry-pick",
+            "path": "{{FIXTURES}}/cherry-pick",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 4,
+            "codeLines": 4,
+            "testLines": 0,
+            "added": 2,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": null
+          },
+          {
+            "id": "empty-repo",
+            "name": "empty-repo",
+            "path": "{{FIXTURES}}/empty-repo",
+            "available": false,
+            "hasReadme": false,
+            "totalLines": 0,
+            "codeLines": 0,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 0,
+            "roadmap": null
+          },
+          {
+            "id": "merge-commit",
+            "name": "merge-commit",
+            "path": "{{FIXTURES}}/merge-commit",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 7,
+            "codeLines": 7,
+            "testLines": 0,
+            "added": 7,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 3,
+            "roadmap": null
+          },
+          {
+            "id": "quoted-path",
+            "name": "quoted-path",
+            "path": "{{FIXTURES}}/quoted-path",
+            "available": true,
+            "hasReadme": true,
+            "totalLines": 6,
+            "codeLines": 6,
+            "testLines": 0,
+            "added": 6,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 2,
+            "roadmap": null
+          },
+          {
+            "id": "rebased",
+            "name": "rebased",
+            "path": "{{FIXTURES}}/rebased",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 5,
+            "codeLines": 5,
+            "testLines": 0,
+            "added": 2,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": null
+          },
+          {
+            "id": "renames",
+            "name": "renames",
+            "path": "{{FIXTURES}}/renames",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 8,
+            "codeLines": 8,
+            "testLines": 0,
+            "added": 9,
+            "deleted": 1,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 3,
+            "roadmap": null
+          },
+          {
+            "id": "roadmap-shapes · sections",
+            "name": "roadmap-shapes · sections",
+            "path": "{{FIXTURES}}/roadmap-shapes",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 0,
+            "codeLines": 0,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": {
+              "completionPercent": 75,
+              "doneTasks": 3,
+              "totalTasks": 4,
+              "rawContent": false
+            }
+          },
+          {
+            "id": "roadmap-shapes · brut",
+            "name": "roadmap-shapes · brut",
+            "path": "{{FIXTURES}}/roadmap-shapes",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 0,
+            "codeLines": 0,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": {
+              "completionPercent": 0,
+              "doneTasks": 0,
+              "totalTasks": 0,
+              "rawContent": true
+            }
+          },
+          {
+            "id": "roadmap-shapes · [X] majuscules",
+            "name": "roadmap-shapes · [X] majuscules",
+            "path": "{{FIXTURES}}/roadmap-shapes",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 0,
+            "codeLines": 0,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": {
+              "completionPercent": 0,
+              "doneTasks": 0,
+              "totalTasks": 0,
+              "rawContent": true
+            }
+          },
+          {
+            "id": "submodule",
+            "name": "submodule",
+            "path": "{{FIXTURES}}/submodule",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 3,
+            "codeLines": 3,
+            "testLines": 0,
+            "added": 4,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": null
+          },
+          {
+            "id": "tests-globs",
+            "name": "tests-globs",
+            "path": "{{FIXTURES}}/tests-globs",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 17,
+            "codeLines": 10,
+            "testLines": 7,
+            "added": 17,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 1,
+            "roadmap": null
+          },
+          {
+            "id": "trailing-newline",
+            "name": "trailing-newline",
+            "path": "{{FIXTURES}}/trailing-newline",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 3,
+            "codeLines": 3,
+            "testLines": 0,
+            "added": 5,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 2,
+            "roadmap": null
+          }
+        ],
+        "days": 30
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": 30,
+        "daily": [
+          {
+            "date": -3,
+            "added": 13,
+            "deleted": 0,
+            "commits": 3
+          },
+          {
+            "date": -2,
+            "added": 59,
+            "deleted": 0,
+            "commits": 15
+          },
+          {
+            "date": -1,
+            "added": 6,
+            "deleted": 2,
+            "commits": 5
+          },
+          {
+            "date": 0,
+            "added": 4,
+            "deleted": 0,
+            "commits": 2
+          }
+        ]
+      }
+    },
+    "loc:basic": {
+      "ok": true,
+      "data": {
+        "project_id": "basic",
+        "days": 30,
+        "history": [
+          {
+            "date": -3,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 3,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -2,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 4,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -1,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 1,
+            "deleted": 1,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:basic": {
+      "ok": true,
+      "data": {
+        "project_id": "basic",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "7dc8231",
+            "message": "fix beta",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T14:00:00+01:00",
+            "insertions": 1,
+            "deletions": 1,
+            "files_changed": 1
+          },
+          {
+            "hash": "78350ec",
+            "message": "add util",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T11:00:00+01:00",
+            "insertions": 4,
+            "deletions": 0,
+            "files_changed": 2
+          },
+          {
+            "hash": "7790025",
+            "message": "init app",
+            "author": "Ada Lovelace",
+            "date": "2026-12-11T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -1,
+            "count": 1
+          },
+          {
+            "date": -2,
+            "count": 1
+          },
+          {
+            "date": -3,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 3,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:binary-files": {
+      "ok": true,
+      "data": {
+        "project_id": "binary-files",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 9,
+            "code_lines": 9,
+            "test_lines": 0,
+            "added": 5,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -1,
+            "total_lines": 14,
+            "code_lines": 14,
+            "test_lines": 0,
+            "added": 1,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 9,
+            "code_lines": 9,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:binary-files": {
+      "ok": true,
+      "data": {
+        "project_id": "binary-files",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "0e2f0b2",
+            "message": "shrink blob, grow main",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T11:00:00+01:00",
+            "insertions": 1,
+            "deletions": 0,
+            "files_changed": 2
+          },
+          {
+            "hash": "87a4928",
+            "message": "add assets and blob",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -1,
+            "count": 1
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 2,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:blacklist-edge": {
+      "ok": true,
+      "data": {
+        "project_id": "blacklist-edge",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 6,
+            "code_lines": 6,
+            "test_lines": 0,
+            "added": 6,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 6,
+            "code_lines": 6,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:blacklist-edge": {
+      "ok": true,
+      "data": {
+        "project_id": "blacklist-edge",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "07f0e1d",
+            "message": "add edge files",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:blacklist-patterns · dist/ (legacy sans effet)": {
+      "ok": true,
+      "data": {
+        "project_id": "blacklist-patterns · dist/ (legacy sans effet)",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 7,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:blacklist-patterns · dist/ (legacy sans effet)": {
+      "ok": true,
+      "data": {
+        "project_id": "blacklist-patterns · dist/ (legacy sans effet)",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "64bca3c",
+            "message": "add dist and src",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:blacklist-patterns · dist/** (glob)": {
+      "ok": true,
+      "data": {
+        "project_id": "blacklist-patterns · dist/** (glob)",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 3,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:blacklist-patterns · dist/** (glob)": {
+      "ok": true,
+      "data": {
+        "project_id": "blacklist-patterns · dist/** (glob)",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "64bca3c",
+            "message": "add dist and src",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:cherry-pick": {
+      "ok": true,
+      "data": {
+        "project_id": "cherry-pick",
+        "days": 30,
+        "history": [
+          {
+            "date": 0,
+            "total_lines": 4,
+            "code_lines": 4,
+            "test_lines": 0,
+            "added": 2,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:cherry-pick": {
+      "ok": true,
+      "data": {
+        "project_id": "cherry-pick",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "dbe4925",
+            "message": "picked work",
+            "author": "Ada Lovelace",
+            "date": "2026-01-19T15:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:empty-repo": {
+      "ok": true,
+      "data": {
+        "project_id": "empty-repo",
+        "days": 30,
+        "history": []
+      }
+    },
+    "commits:empty-repo": {
+      "ok": true,
+      "data": {
+        "project_id": "empty-repo",
+        "days": 30,
+        "commits": [],
+        "daily_counts": [],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": []
+      }
+    },
+    "loc:merge-commit": {
+      "ok": true,
+      "data": {
+        "project_id": "merge-commit",
+        "days": 30,
+        "history": [
+          {
+            "date": -3,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 3,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -2,
+            "total_lines": 10,
+            "code_lines": 10,
+            "test_lines": 0,
+            "added": 4,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:merge-commit": {
+      "ok": true,
+      "data": {
+        "project_id": "merge-commit",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "8e9e927",
+            "message": "main work",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "hash": "138a280",
+            "message": "feature work",
+            "author": "Grace Hopper",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "hash": "3a918f9",
+            "message": "base",
+            "author": "Ada Lovelace",
+            "date": "2026-12-11T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -2,
+            "count": 2
+          },
+          {
+            "date": -3,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 3,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace",
+          "Grace Hopper"
+        ]
+      }
+    },
+    "loc:quoted-path": {
+      "ok": true,
+      "data": {
+        "project_id": "quoted-path",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 6,
+            "code_lines": 6,
+            "test_lines": 0,
+            "added": 6,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -1,
+            "total_lines": 12,
+            "code_lines": 12,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 6,
+            "code_lines": 6,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:quoted-path": {
+      "ok": true,
+      "data": {
+        "project_id": "quoted-path",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "cd33bf5",
+            "message": "add readme",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "hash": "a1c7a8c",
+            "message": "add quirky paths",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -1,
+            "count": 1
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 2,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:rebased": {
+      "ok": true,
+      "data": {
+        "project_id": "rebased",
+        "days": 30,
+        "history": [
+          {
+            "date": 0,
+            "total_lines": 5,
+            "code_lines": 5,
+            "test_lines": 0,
+            "added": 2,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:rebased": {
+      "ok": true,
+      "data": {
+        "project_id": "rebased",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "c1816da",
+            "message": "rebased work",
+            "author": "Ada Lovelace",
+            "date": "2026-01-13T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:renames": {
+      "ok": true,
+      "data": {
+        "project_id": "renames",
+        "days": 30,
+        "history": [
+          {
+            "date": -3,
+            "total_lines": 8,
+            "code_lines": 8,
+            "test_lines": 0,
+            "added": 7,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -2,
+            "total_lines": 15,
+            "code_lines": 15,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -1,
+            "total_lines": 15,
+            "code_lines": 15,
+            "test_lines": 0,
+            "added": 2,
+            "deleted": 1,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 8,
+            "code_lines": 8,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:renames": {
+      "ok": true,
+      "data": {
+        "project_id": "renames",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "6045c14",
+            "message": "rename comp + edit both",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T14:00:00+01:00",
+            "insertions": 2,
+            "deletions": 1,
+            "files_changed": 2
+          },
+          {
+            "hash": "db466bf",
+            "message": "rename old-name",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T11:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "hash": "4d299d5",
+            "message": "seed files",
+            "author": "Ada Lovelace",
+            "date": "2026-12-11T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -1,
+            "count": 1
+          },
+          {
+            "date": -2,
+            "count": 1
+          },
+          {
+            "date": -3,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 3,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:roadmap-shapes · sections": {
+      "ok": true,
+      "data": {
+        "project_id": "roadmap-shapes · sections",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:roadmap-shapes · sections": {
+      "ok": true,
+      "data": {
+        "project_id": "roadmap-shapes · sections",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "ded0174",
+            "message": "roadmaps",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:roadmap-shapes · brut": {
+      "ok": true,
+      "data": {
+        "project_id": "roadmap-shapes · brut",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:roadmap-shapes · brut": {
+      "ok": true,
+      "data": {
+        "project_id": "roadmap-shapes · brut",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "ded0174",
+            "message": "roadmaps",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:roadmap-shapes · [X] majuscules": {
+      "ok": true,
+      "data": {
+        "project_id": "roadmap-shapes · [X] majuscules",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:roadmap-shapes · [X] majuscules": {
+      "ok": true,
+      "data": {
+        "project_id": "roadmap-shapes · [X] majuscules",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "ded0174",
+            "message": "roadmaps",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:submodule": {
+      "ok": true,
+      "data": {
+        "project_id": "submodule",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 4,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:submodule": {
+      "ok": true,
+      "data": {
+        "project_id": "submodule",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "ddfb20e",
+            "message": "add vendored lib",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:tests-globs": {
+      "ok": true,
+      "data": {
+        "project_id": "tests-globs",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 17,
+            "code_lines": 17,
+            "test_lines": 0,
+            "added": 17,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 17,
+            "code_lines": 10,
+            "test_lines": 7,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:tests-globs": {
+      "ok": true,
+      "data": {
+        "project_id": "tests-globs",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "76ed4cb",
+            "message": "app and tests",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 1,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:trailing-newline": {
+      "ok": true,
+      "data": {
+        "project_id": "trailing-newline",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 3,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -1,
+            "total_lines": 6,
+            "code_lines": 6,
+            "test_lines": 0,
+            "added": 2,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:trailing-newline": {
+      "ok": true,
+      "data": {
+        "project_id": "trailing-newline",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "193cae8",
+            "message": "add second partial file",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "hash": "0b1f923",
+            "message": "add file without final newline",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -1,
+            "count": 1
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 2,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [
+          {
+            "project_id": "basic",
+            "project_name": "basic",
+            "hash": "7dc8231",
+            "message": "fix beta",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T14:00:00+01:00",
+            "insertions": 1,
+            "deletions": 1,
+            "files_changed": 1
+          },
+          {
+            "project_id": "renames",
+            "project_name": "renames",
+            "hash": "6045c14",
+            "message": "rename comp + edit both",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T14:00:00+01:00",
+            "insertions": 2,
+            "deletions": 1,
+            "files_changed": 2
+          },
+          {
+            "project_id": "binary-files",
+            "project_name": "binary-files",
+            "hash": "0e2f0b2",
+            "message": "shrink blob, grow main",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T11:00:00+01:00",
+            "insertions": 1,
+            "deletions": 0,
+            "files_changed": 2
+          },
+          {
+            "project_id": "quoted-path",
+            "project_name": "quoted-path",
+            "hash": "cd33bf5",
+            "message": "add readme",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "project_id": "trailing-newline",
+            "project_name": "trailing-newline",
+            "hash": "193cae8",
+            "message": "add second partial file",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "project_id": "basic",
+            "project_name": "basic",
+            "hash": "78350ec",
+            "message": "add util",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T11:00:00+01:00",
+            "insertions": 4,
+            "deletions": 0,
+            "files_changed": 2
+          },
+          {
+            "project_id": "merge-commit",
+            "project_name": "merge-commit",
+            "hash": "8e9e927",
+            "message": "main work",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "project_id": "renames",
+            "project_name": "renames",
+            "hash": "db466bf",
+            "message": "rename old-name",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T11:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "project_id": "roadmap-shapes · sections",
+            "project_name": "roadmap-shapes · sections",
+            "hash": "ded0174",
+            "message": "roadmaps",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "roadmap-shapes · brut",
+            "project_name": "roadmap-shapes · brut",
+            "hash": "ded0174",
+            "message": "roadmaps",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "binary-files",
+            "project_name": "binary-files",
+            "hash": "87a4928",
+            "message": "add assets and blob",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "blacklist-edge",
+            "project_name": "blacklist-edge",
+            "hash": "07f0e1d",
+            "message": "add edge files",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "blacklist-patterns · dist/ (legacy sans effet)",
+            "project_name": "blacklist-patterns · dist/ (legacy sans effet)",
+            "hash": "64bca3c",
+            "message": "add dist and src",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "blacklist-patterns · dist/** (glob)",
+            "project_name": "blacklist-patterns · dist/** (glob)",
+            "hash": "64bca3c",
+            "message": "add dist and src",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "merge-commit",
+            "project_name": "merge-commit",
+            "hash": "138a280",
+            "message": "feature work",
+            "author": "Grace Hopper",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "project_id": "quoted-path",
+            "project_name": "quoted-path",
+            "hash": "a1c7a8c",
+            "message": "add quirky paths",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "roadmap-shapes · [X] majuscules",
+            "project_name": "roadmap-shapes · [X] majuscules",
+            "hash": "ded0174",
+            "message": "roadmaps",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "submodule",
+            "project_name": "submodule",
+            "hash": "ddfb20e",
+            "message": "add vendored lib",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "trailing-newline",
+            "project_name": "trailing-newline",
+            "hash": "0b1f923",
+            "message": "add file without final newline",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "tests-globs",
+            "project_name": "tests-globs",
+            "hash": "76ed4cb",
+            "message": "app and tests",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "basic",
+            "project_name": "basic",
+            "hash": "7790025",
+            "message": "init app",
+            "author": "Ada Lovelace",
+            "date": "2026-12-11T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "merge-commit",
+            "project_name": "merge-commit",
+            "hash": "3a918f9",
+            "message": "base",
+            "author": "Ada Lovelace",
+            "date": "2026-12-11T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "renames",
+            "project_name": "renames",
+            "hash": "4d299d5",
+            "message": "seed files",
+            "author": "Ada Lovelace",
+            "date": "2026-12-11T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          },
+          {
+            "project_id": "cherry-pick",
+            "project_name": "cherry-pick",
+            "hash": "dbe4925",
+            "message": "picked work",
+            "author": "Ada Lovelace",
+            "date": "2026-01-19T15:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "project_id": "rebased",
+            "project_name": "rebased",
+            "hash": "c1816da",
+            "message": "rebased work",
+            "author": "Ada Lovelace",
+            "date": "2026-01-13T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 25,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace",
+          "Grace Hopper"
+        ]
+      }
+    },
+    "csvProjects": "project,commits_1d,commits_3d,commits_7d,commits_30d,commits_all,plus_1d,plus_3d,plus_7d,plus_30d,plus_all,minus_1d,minus_3d,minus_7d,minus_30d,minus_all,loc,tests,code_share\nbasic,0,2,3,3,3,0,5,8,8,8,0,1,1,1,1,7,0,100%\nbinary-files,0,2,2,2,2,0,6,6,6,6,0,0,0,0,0,9,0,100%\nblacklist-edge,0,1,1,1,1,0,5,5,5,5,0,0,0,0,0,5,0,100%\nblacklist-patterns · dist/ (legacy sans effet),0,1,1,1,1,0,3,3,3,3,0,0,0,0,0,3,0,100%\nblacklist-patterns · dist/** (glob),0,1,1,1,1,0,3,3,3,3,0,0,0,0,0,3,0,100%\ncherry-pick,0,0,0,0,2,0,0,0,0,4,0,0,0,0,0,4,0,100%\nempty-repo,,,,,,,,,,,,,,,,,,\nmerge-commit,0,2,3,3,3,0,4,7,7,7,0,0,0,0,0,7,0,100%\nquoted-path,0,2,2,2,2,0,6,6,6,6,0,0,0,0,0,6,0,100%\nrebased,0,0,0,0,2,0,0,0,0,5,0,0,0,0,0,5,0,100%\nrenames,0,2,3,3,3,0,2,9,9,9,0,1,1,1,1,8,0,100%\nroadmap-shapes · sections,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,\nroadmap-shapes · brut,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,\nroadmap-shapes · [X] majuscules,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,\nsubmodule,0,1,1,1,1,0,4,4,4,4,0,0,0,0,0,3,0,100%\ntests-globs,0,1,1,1,1,0,17,17,17,17,0,0,0,0,0,17,7,59%\ntrailing-newline,0,2,2,2,2,0,5,5,5,5,0,0,0,0,0,3,0,100%\n"
+  }
+}

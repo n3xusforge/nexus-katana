@@ -1,0 +1,49 @@
+{
+  "name": "empty-repo",
+  "description": "Dépôt initialisé sans aucun commit : HEAD absent → projet indisponible, état d'erreur propre (pas de crash).",
+  "traps": [
+    "available=false, tous les compteurs à 0, roadmap=null, hasReadme=false",
+    "aucun snapshot → loc/commits vides, CSV réduit à sa ligne d'en-tête",
+    "le serveur démarre quand même (PROJECT_1 configuré mais indisponible)"
+  ],
+  "projects": [
+    {
+      "name": "empty-repo",
+      "blacklist": [],
+      "tests": [],
+      "roadmapPath": null
+    }
+  ],
+  "dates": {
+    "mode": "relative"
+  },
+  "commits": [],
+  "expected": {
+    "headFiles": {},
+    "headTotalWc": 0,
+    "unavailable": true,
+    "snapshotDays": [],
+    "today": {
+      "totalLines": 0,
+      "codeLines": 0,
+      "testLines": 0,
+      "added": 0,
+      "deleted": 0,
+      "testAdded": 0,
+      "testDeleted": 0,
+      "commits": 0
+    },
+    "aggregateAll": {
+      "totalLines": 0,
+      "codeLines": 0,
+      "testLines": 0,
+      "added": 0,
+      "deleted": 0,
+      "commits": 0,
+      "testAdded": 0,
+      "testDeleted": 0
+    },
+    "commitRows": [],
+    "authors": []
+  }
+}

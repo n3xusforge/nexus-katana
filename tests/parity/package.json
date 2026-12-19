@@ -1,0 +1,18 @@
+{
+  "name": "nexus-parity-harness",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SPEC-002 — golden master parity harness (legacy Deno vs nexus)",
+  "type": "module",
+  "scripts": {
+    "fixtures": "node scripts/fixtures.mjs",
+    "golden": "node scripts/golden.mjs",
+    "csv-projects": "node scripts/capture-csv-projects.mjs",
+    "parity": "node scripts/parity.mjs",
+    "check": "node scripts/check-manifests.mjs",
+    "verify-zones": "node scripts/verify-zones.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

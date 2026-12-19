@@ -1,0 +1,160 @@
+{
+  "name": "quoted-path",
+  "description": "Chemins avec espace, accents et guillemets : git quote les chemins (octal C-style) hors mode -z ; le legacy déséchappe (unquotePath).",
+  "traps": [
+    "« src/avec espace.ts » : espace, non quoté par git",
+    "« src/café.ts » : octal C-style (\\303\\251) dans numstat non -z",
+    "« src/re\\\"port.ts » : guillemet double → quoté avec \\\"",
+    "README.md : compté dans la ligne commit (shortstat NON filtré) mais exclus de added (numstat filtré *.md)"
+  ],
+  "projects": [
+    {
+      "name": "quoted-path",
+      "blacklist": [],
+      "tests": [],
+      "roadmapPath": null
+    }
+  ],
+  "dates": {
+    "mode": "relative"
+  },
+  "commits": [
+    {
+      "id": "c1",
+      "day": -2,
+      "time": "10:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "add quirky paths",
+      "files": [
+        {
+          "path": "src/avec espace.ts",
+          "op": "create",
+          "content": "ligne un\nligne deux\n"
+        },
+        {
+          "path": "src/café.ts",
+          "op": "create",
+          "content": "uno\ndos\ntres\n"
+        },
+        {
+          "path": "src/re\"port.ts",
+          "op": "create",
+          "content": "quote\n"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "day": -1,
+      "time": "11:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "add readme",
+      "files": [
+        {
+          "path": "README.md",
+          "op": "create",
+          "content": "readme line 1\nreadme line 2\n"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "headFiles": {
+      "src/avec espace.ts": {
+        "wcLines": 2
+      },
+      "src/café.ts": {
+        "wcLines": 3
+      },
+      "src/re\"port.ts": {
+        "wcLines": 1
+      },
+      "README.md": {
+        "wcLines": 2,
+        "blacklisted": true
+      }
+    },
+    "headTotalWc": 8,
+    "headTotalWcNote": "wc BRUT ; today.totalLines = 6 après blacklist (*.md exclus)",
+    "hasReadme": true,
+    "commits": {
+      "c1": {
+        "numstatAdded": 6,
+        "numstatDeleted": 0,
+        "shortstatAdded": 0,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 0
+      },
+      "c2": {
+        "numstatAdded": 0,
+        "numstatDeleted": 0,
+        "shortstatAdded": 2,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 1
+      }
+    },
+    "snapshotDays": [
+      {
+        "day": -2,
+        "added": 6,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 0,
+        "codeLines": 0,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      },
+      {
+        "day": -1,
+        "added": 0,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 6,
+        "codeLines": 6,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      }
+    ],
+    "today": {
+      "totalLines": 6,
+      "codeLines": 6,
+      "testLines": 0,
+      "added": 0,
+      "deleted": 0,
+      "testAdded": 0,
+      "testDeleted": 0,
+      "commits": 0
+    },
+    "aggregateAll": {
+      "totalLines": 6,
+      "codeLines": 6,
+      "testLines": 0,
+      "added": 6,
+      "deleted": 0,
+      "commits": 2,
+      "testAdded": 0,
+      "testDeleted": 0
+    },
+    "commitRows": [
+      {
+        "id": "c2",
+        "insertions": 2,
+        "deletions": 0,
+        "files_changed": 1
+      },
+      {
+        "id": "c1",
+        "insertions": 0,
+        "deletions": 0,
+        "files_changed": 0
+      }
+    ],
+    "authors": [
+      "Ada Lovelace"
+    ]
+  }
+}

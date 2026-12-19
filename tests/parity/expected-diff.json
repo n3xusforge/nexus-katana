@@ -1,0 +1,152 @@
+{
+  "$comment": "SPEC-002 — zones d'écart assumé entre l'ancienne app et la nouvelle. Sélecteurs de type chemin JSON (segments * = joker) évalués sur les réponses normalisées. Chaque zone cite la justification (spec SPEC-002, écarts 1/2/3, ordre d'insertion, vue combinée). Hors de ces zones : diff = 0, aucune tolérance. Les 14 cas PAR FIXTURE portent les assertions strictes cause par cause ; les zones `all-projects` (vue combinée : un serveur, les 17 projets) couvrent les MÊMES causes superposées au niveau agrégé, auditées champ par champ par scripts/verify-zones.mjs (npm run verify-zones).",
+  "zones": [
+    {
+      "id": "ecart-1-blacklist-end-anchoring",
+      "spec": "SPEC-002 écart assumé 1",
+      "reason": "Blacklist legacy ancrée en fin de chaîne : `dist/`, `node_modules/` ne filtrent rien ; `docs/**` sur-filtre (matche other/docs/*) ; la nouvelle sémantique (SPEC-003, globs gitignore) filtre correctement. Surface : summary/loc/activity. (Depuis SPEC-052, le CSV d'activité — 19 colonnes, flux par fenêtre + état courant — n'est plus une comparaison legacy↔nexus : son master `csvProjects` est capturé côté nexus, hors zones.)",
+      "fixtures": ["blacklist-patterns", "blacklist-edge"],
+      "windows": ["1", "7", "30", "all"],
+      "endpoints": ["summary", "loc:*", "activity"],
+      "paths": [
+        "$.data.projects[*].totalLines",
+        "$.data.projects[*].codeLines",
+        "$.data.projects[*].added",
+        "$.data.projects[*].deleted",
+        "$.data.totals.totalLines",
+        "$.data.totals.codeLines",
+        "$.data.totals.added",
+        "$.data.totals.deleted",
+        "$.data.history[*].total_lines",
+        "$.data.history[*].code_lines",
+        "$.data.history[*].added",
+        "$.data.history[*].deleted",
+        "$.data.daily[*].added",
+        "$.data.daily[*].deleted"
+      ]
+    },
+    {
+      "id": "ecart-2-window-all-fallback",
+      "spec": "SPEC-002 écart assumé 2",
+      "reason": "« All » retombe à 30 jours (loc, commits projet) et 7 jours (commits globaux) dans l'ancienne app ; la nouvelle renvoie vraiment tout l'historique. Concerne les fixtures à dates épinglées anciennes (rebased, cherry-pick) dont les snapshots de janvier sortent de la fenêtre réduite.",
+      "fixtures": ["rebased", "cherry-pick"],
+      "windows": ["all"],
+      "endpoints": ["loc:*", "commits:*", "globalCommits"],
+      "paths": [
+        "$.data",
+        "$.data.days",
+        "$.data.history",
+        "$.data.commits",
+        "$.data.daily_counts",
+        "$.data.pagination"
+      ]
+    },
+    {
+      "id": "ecart-2b-window-all-fallback-aggregates",
+      "spec": "SPEC-002 écart assumé 2 (agrégats des fenêtres courtes + attribution des copies)",
+      "reason": "Sur les fixtures épinglées : (a) les agrégats legacy des fenêtres 7/30 — et w1 pour les commits du rebase/cherry-pick — ne portent que le snapshot du jour, la nouvelle app compte la copie au jour de son AUTEUR (janvier) ; (b) activity ne tombe PAS à 30/7 dans le legacy, mais la distribution par jour diffère pour la même raison d'attribution (le legacy comptera la copie à sa date de COMMITTER — aujourd'hui — y compris en all, la nouvelle à sa date d'AUTEUR). Dates de snapshots, totaux et lignes de code restent égaux.",
+      "fixtures": ["rebased", "cherry-pick"],
+      "windows": ["1", "7", "30", "all"],
+      "endpoints": ["summary", "commits:*", "globalCommits", "loc:*", "activity"],
+      "paths": [
+        "$.data.projects[*].added",
+        "$.data.projects[*].deleted",
+        "$.data.projects[*].commits",
+        "$.data.totals.added",
+        "$.data.totals.deleted",
+        "$.data.totals.commits",
+        "$.data.commits",
+        "$.data.commits[*]",
+        "$.data.pagination",
+        "$.data.history",
+        "$.data.history[*]",
+        "$.data.daily_counts",
+        "$.data.daily_counts[*]",
+        "$.data.daily[*].added",
+        "$.data.daily[*].deleted",
+        "$.data.daily[*].commits"
+      ]
+    },
+    {
+      "id": "ecart-4-globalcommits-insertion-order",
+      "spec": "SPEC-002 — ordre d'insertion legacy non reproductible (constat oracle, pas un écart de la spec)",
+      "reason": "À horodatage égal, l'ordre des lignes de commits diffère (constaté sur toute fixture à ≥ 2 commits, fenêtres 7/30/all) : le legacy restitue son ordre d'insertion interne (courses ensure/backfill par jour et par projet, non déductible des goldens et sans sémantique documentée à reproduire) ; la nouvelle app trie par id croissant. Le moteur de diff n'applique AUCUN tri deviné : quand l'ENSEMBLE des lignes de $.data.commits est strictement identique (multiset) et que seule la séquence diffère, il émet une violation synthétique orderOnly, absorbée par cette zone et elle seule. Tout écart de contenu (champ modifié, commit absent ou en trop) reste hors zone et fait échouer le run.",
+      "orderOnly": true,
+      "fixtures": ["*"],
+      "windows": ["1", "7", "30", "all"],
+      "endpoints": ["globalCommits"],
+      "paths": ["$.data.commits"]
+    },
+    {
+      "id": "ecart-5-combined-view-metrics",
+      "spec": "SPEC-002 — vue combinée (all-projects) : mêmes causes 1/2b/3 + artefact de course backfill",
+      "reason": "Vue combinée (un serveur, les 17 projets) : (a) les causes documentées 1/2b/3 s'y superposent au niveau agrégé (totaux blacklist, attribution des copies épinglées, classification code/tests des jours reconstruits) ; (b) NOUVEAU constat oracle propre à cette vue : la course ensure/backfill du legacy y reconstruit total_lines avec L = LOC du jour DÉJÀ ÉCRIT quand le backfill d'un projet démarre après son scan (per-fixture : L = 0 pour le 1er projet) → totaux des jours RECONSTRUITS différents, non déductibles des goldens (l'arithmétique de reconstruction reste assertée strictement par les cas par fixture). Le jour courant (date 0) est calculé, pas reconstruit : hors projets blacklist (écho ecart-1) et hors copies épinglées (écho ecart-2b), tout écart y est une régression — auditée par scripts/verify-zones.mjs.",
+      "fixtures": ["all-projects"],
+      "windows": ["1", "7", "30", "all"],
+      "endpoints": ["summary", "activity", "loc:*"],
+      "paths": [
+        "$.data.projects[*].totalLines",
+        "$.data.projects[*].codeLines",
+        "$.data.projects[*].testLines",
+        "$.data.projects[*].testAdded",
+        "$.data.projects[*].testDeleted",
+        "$.data.projects[*].added",
+        "$.data.projects[*].deleted",
+        "$.data.projects[*].commits",
+        "$.data.totals.totalLines",
+        "$.data.totals.codeLines",
+        "$.data.totals.testLines",
+        "$.data.totals.testAdded",
+        "$.data.totals.testDeleted",
+        "$.data.totals.added",
+        "$.data.totals.deleted",
+        "$.data.totals.commits",
+        "$.data.history[*].total_lines",
+        "$.data.history[*].code_lines",
+        "$.data.history[*].test_lines",
+        "$.data.history[*].test_added",
+        "$.data.history[*].test_deleted",
+        "$.data.history[*].added",
+        "$.data.history[*].deleted",
+        "$.data.history[*].date",
+        "$.data.history",
+        "$.data.daily[*].added",
+        "$.data.daily[*].deleted",
+        "$.data.daily[*].commits"
+      ]
+    },
+    {
+      "id": "ecart-6-combined-view-commits",
+      "spec": "SPEC-002 — vue combinée (all-projects) : échos commits des causes 1/2/2b",
+      "reason": "Vue combinée, endpoints commits : les listes de commits du legacy reflètent ses fenêtres à fallback (w=all → 30/7 jours, w7/30 → 7 jours) et l'attribution des copies épinglées (committer vs author date), d'où des écarts de pagination, de daily_counts et de contenu par indice avec la liste complète de la nouvelle app. scripts/verify-zones.mjs vérifie l'invariant de fallback : en w7/30 la liste golden est un sous-ENSEMBLE de la liste nexus.",
+      "fixtures": ["all-projects"],
+      "windows": ["1", "7", "30", "all"],
+      "endpoints": ["commits:*", "globalCommits"],
+      "paths": [
+        "$.data.commits",
+        "$.data.commits[*]",
+        "$.data.pagination",
+        "$.data.daily_counts",
+        "$.data.daily_counts[*]"
+      ]
+    },
+    {
+      "id": "ecart-3-backfill-legacy",
+      "spec": "SPEC-002 écart assumé 3",
+      "reason": "Backfill conservé des deux côtés (décision du 2026-12-05) : total_lines, added, deleted et les dates des jours reconstruits restent STRICTEMENT égaux par fixture. L'écart réel est la classification sur les jours RECONSTRUITS : le legacy y pose code = total, tests = 0 et testAdded/testDeleted = 0 (il ne reclassifie pas les flux code/tests historiques) ; la nouvelle app calcule code/tests par globs (SPEC-003) sur ces mêmes jours reconstruits. Surface : history loc (jours date < 0) et agrégats code/tests du summary hors fenêtre du jour. Fenêtre w1 volontairement HORS zone : le jour courant est calculé, pas reconstruit.",
+      "fixtures": ["*"],
+      "windows": ["7", "30", "all"],
+      "endpoints": ["summary", "loc:*"],
+      "paths": [
+        "$.data.projects[*].codeLines",
+        "$.data.projects[*].testLines",
+        "$.data.projects[*].testAdded",
+        "$.data.projects[*].testDeleted",
+        "$.data.history[*].code_lines",
+        "$.data.history[*].test_lines",
+        "$.data.history[*].test_added",
+        "$.data.history[*].test_deleted"
+      ]
+    }
+  ]
+}

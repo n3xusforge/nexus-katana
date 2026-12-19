@@ -1,0 +1,100 @@
+/* SPEC-006 — loading skeletons (mandated states: "skeletons at
+   real dimensions, no full-screen spinner"). Dedicated addition: the
+   legacy CSS is carried verbatim in tokens/base/layout/components/responsive;
+   only these new classes are added to it. 100 % driven by tokens. */
+
+.sk {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+}
+
+/* Discreet sweep (shimmer): the light crosses the block. Pure CSS,
+   disabled under prefers-reduced-motion below. */
+.sk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--text-muted) 12%, transparent),
+    transparent
+  );
+  animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes sk-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Skeletal text line: same height as a number/cell line. */
+.sk-line {
+  height: 0.8rem;
+  width: 100%;
+}
+
+/* Big number of an overview card (2.25rem, cf. .overview-card-value). */
+.sk-value {
+  height: 2.25rem;
+  width: 55%;
+  border-radius: var(--radius-md);
+}
+
+/* Uppercase mono header label (0.7rem, cf. .overview-card-label). */
+.sk-label {
+  height: 0.7rem;
+  width: 40%;
+}
+
+/* Card visual (sparkline 2.5rem / segmented gauge 0.6rem). */
+.sk-viz {
+  height: 2.5rem;
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+.sk-viz-thin {
+  height: 0.6rem;
+  width: 100%;
+}
+
+/* Tables: skeleton row at real line height (0.6rem of
+   content + paddings set by the container, never by .sk). */
+.sk-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+
+.sk-cell {
+  padding: 0.6rem 0.75rem;
+  min-width: 0;
+}
+
+/* Chart: fills .chart-container / .dashboard-chart-container. */
+.sk-chart {
+  height: 100%;
+  min-height: 200px;
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+
+/* Metric band of the detail page (value 1.5rem, cf. .metric-value). */
+.sk-metric {
+  height: 1.5rem;
+  width: 60%;
+  margin: 0.25rem auto 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk::after {
+    animation: none;
+    transform: none;
+    opacity: 0.5;
+  }
+}

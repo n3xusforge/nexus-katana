@@ -1,0 +1,189 @@
+{
+  "meta": {
+    "fixture": "blacklist-patterns",
+    "window": "1",
+    "capturedAt": "2026-12-14T07:48:35.212Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "95390f843de9f8279e7ff9d14313608110802469515982eba751ccbfded93f6b",
+    "projects": [
+      {
+        "name": "blacklist-patterns · dist/ (legacy sans effet)",
+        "legacyId": "project_1"
+      },
+      {
+        "name": "blacklist-patterns · dist/** (glob)",
+        "legacyId": "project_2"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 10,
+          "codeLines": 10,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 0
+        },
+        "projects": [
+          {
+            "id": "blacklist-patterns · dist/ (legacy sans effet)",
+            "name": "blacklist-patterns · dist/ (legacy sans effet)",
+            "path": "{{FIXTURES}}/blacklist-patterns",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 7,
+            "codeLines": 7,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 0,
+            "roadmap": null
+          },
+          {
+            "id": "blacklist-patterns · dist/** (glob)",
+            "name": "blacklist-patterns · dist/** (glob)",
+            "path": "{{FIXTURES}}/blacklist-patterns",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 3,
+            "codeLines": 3,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 0,
+            "roadmap": null
+          }
+        ],
+        "days": 1
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": 1,
+        "daily": [
+          {
+            "date": 0,
+            "added": 0,
+            "deleted": 0,
+            "commits": 0
+          }
+        ]
+      }
+    },
+    "loc:blacklist-patterns · dist/ (legacy sans effet)": {
+      "ok": true,
+      "data": {
+        "project_id": "blacklist-patterns · dist/ (legacy sans effet)",
+        "days": 1,
+        "history": [
+          {
+            "date": 0,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:blacklist-patterns · dist/ (legacy sans effet)": {
+      "ok": true,
+      "data": {
+        "project_id": "blacklist-patterns · dist/ (legacy sans effet)",
+        "days": 1,
+        "commits": [],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "loc:blacklist-patterns · dist/** (glob)": {
+      "ok": true,
+      "data": {
+        "project_id": "blacklist-patterns · dist/** (glob)",
+        "days": 1,
+        "history": [
+          {
+            "date": 0,
+            "total_lines": 3,
+            "code_lines": 3,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:blacklist-patterns · dist/** (glob)": {
+      "ok": true,
+      "data": {
+        "project_id": "blacklist-patterns · dist/** (glob)",
+        "days": 1,
+        "commits": [],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    }
+  }
+}

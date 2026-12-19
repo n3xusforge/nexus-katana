@@ -1,0 +1,36 @@
+/* SPEC-006 — legacy CSS tokens, copied verbatim (first imported file). */
+:root {
+  /* "future night" palette (specs/REDESIGN-0_future-night-tokens-rail.md).
+     The variable NAMES are kept; only the VALUES change → all
+     the existing component CSS is recoloured without rewriting. */
+  --bg-base: #0a0a0b;
+  --bg-surface: #121214;
+  --bg-elevated: #16161a;
+  --bg-highlight: #16161a; /* alias of --bg-elevated: revives dead hovers */
+  --bg-inset: #0f0f11;
+  --border: #1f1f24;
+  --border-hover: #2a2a31;
+  --text-primary: #e9e9ec;
+  --text-secondary: #b7b7bf;
+  --text-muted: #8a8a93; /* 5.7:1 on --bg-base — WCAG AA ok */
+  --accent: #a78bfa;
+  --green: #34d399;
+  --red: #f87171;
+  --orange: #fb923c;
+  --purple: #a78bfa;
+  --chart-grid: #1b1b20;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  /* New "future night" tokens. */
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --seg-track: #1b1b20; /* background of the empty segments of a segmented bar */
+
+  /* SPEC-027, contract 1: global declaration — the app is a mono-theme
+     dark (no data-theme, no prefers-color-scheme, no
+     toggle: verified by grep before the spec). Makes dark the
+     native controls, the opened select list and the engine
+     scrollbars. */
+  color-scheme: dark;
+}

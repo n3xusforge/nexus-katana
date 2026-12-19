@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "fixture": "merge-commit",
+    "window": "1",
+    "capturedAt": "2026-12-14T07:48:43.828Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "eb7719399669e7db958c5fc276d13bf91518025b03c494f75abff2347ce552c9",
+    "projects": [
+      {
+        "name": "merge-commit",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 7,
+          "codeLines": 7,
+          "testLines": 0,
+          "added": 0,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 0
+        },
+        "projects": [
+          {
+            "id": "merge-commit",
+            "name": "merge-commit",
+            "path": "{{FIXTURES}}/merge-commit",
+            "available": true,
+            "hasReadme": false,
+            "totalLines": 7,
+            "codeLines": 7,
+            "testLines": 0,
+            "added": 0,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 0,
+            "roadmap": null
+          }
+        ],
+        "days": 1
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": 1,
+        "daily": [
+          {
+            "date": 0,
+            "added": 0,
+            "deleted": 0,
+            "commits": 0
+          }
+        ]
+      }
+    },
+    "loc:merge-commit": {
+      "ok": true,
+      "data": {
+        "project_id": "merge-commit",
+        "days": 1,
+        "history": [
+          {
+            "date": 0,
+            "total_lines": 7,
+            "code_lines": 7,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:merge-commit": {
+      "ok": true,
+      "data": {
+        "project_id": "merge-commit",
+        "days": 1,
+        "commits": [],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace",
+          "Grace Hopper"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 0,
+          "pages": 0
+        },
+        "authors": [
+          "Ada Lovelace",
+          "Grace Hopper"
+        ]
+      }
+    }
+  }
+}

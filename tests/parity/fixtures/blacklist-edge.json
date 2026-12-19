@@ -1,0 +1,148 @@
+{
+  "name": "blacklist-edge",
+  "description": "Bords de blacklist : `*.min.js` (déjà dans la blacklist intégrée), `node_modules/` (sans effet en legacy), `docs/**` (sur-filtre en legacy : matche aussi other/docs/*).",
+  "traps": [
+    "app.min.js et lib/vendor.min.js : filtrés par les DEUX sémantiques (`.min.js` est aussi dans BLACKLIST_EXTENSIONS intégrée) → parité",
+    "node_modules/pkg/index.js : `node_modules/$` ne matche rien en legacy → COMPTE (3 lignes) ; la nouvelle app le filtre → écart assumé 1",
+    "other/docs/extra.ts : la regex legacy `docs/.*.*$` matche par la FIN → SUR-FILTRE ; gitignore `docs/**` ancré à la racine ne matche pas → la nouvelle app le garde → écart assumé 1",
+    "docs/guide/intro.ts : filtré par les deux (docs/** et *.md n'est pas en cause ici) → parité"
+  ],
+  "projects": [
+    {
+      "name": "blacklist-edge",
+      "blacklist": [
+        "*.min.js",
+        "node_modules/",
+        "docs/**"
+      ],
+      "tests": [],
+      "roadmapPath": null
+    }
+  ],
+  "dates": {
+    "mode": "relative"
+  },
+  "commits": [
+    {
+      "id": "c1",
+      "day": -2,
+      "time": "10:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "add edge files",
+      "files": [
+        {
+          "path": "app.min.js",
+          "op": "create",
+          "content": "/*! min */\nvar a=1;\nvar b=2;\nvar c=3;\n"
+        },
+        {
+          "path": "lib/vendor.min.js",
+          "op": "create",
+          "content": "/*! vend */\nvar v=1;\n"
+        },
+        {
+          "path": "node_modules/pkg/index.js",
+          "op": "create",
+          "content": "module.exports = 1;\nmodule.exports.dep = 2;\nmodule.exports.sub = 3;\n"
+        },
+        {
+          "path": "docs/guide/intro.ts",
+          "op": "create",
+          "content": "export const g1 = 1;\nexport const g2 = 2;\nexport const g3 = 3;\nexport const g4 = 4;\nexport const g5 = 5;\n"
+        },
+        {
+          "path": "other/docs/extra.ts",
+          "op": "create",
+          "content": "export const e1 = 1;\nexport const e2 = 2;\n"
+        },
+        {
+          "path": "src/app.ts",
+          "op": "create",
+          "content": "export const s1 = 1;\nexport const s2 = 2;\nexport const s3 = 3;\n"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "headFiles": {
+      "app.min.js": {
+        "wcLines": 4,
+        "blacklisted": true
+      },
+      "lib/vendor.min.js": {
+        "wcLines": 2,
+        "blacklisted": true
+      },
+      "node_modules/pkg/index.js": {
+        "wcLines": 3
+      },
+      "docs/guide/intro.ts": {
+        "wcLines": 5,
+        "blacklisted": true
+      },
+      "other/docs/extra.ts": {
+        "wcLines": 2,
+        "blacklisted": "legacy-sur-filtre"
+      },
+      "src/app.ts": {
+        "wcLines": 3
+      }
+    },
+    "headTotalWc": 19,
+    "headTotalWcNote": "wc BRUT ; today.totalLines = 6 après blacklist legacy (sur-filtre other/docs, raté node_modules)",
+    "commits": {
+      "c1": {
+        "numstatAdded": 6,
+        "numstatDeleted": 0,
+        "shortstatAdded": 0,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 0
+      }
+    },
+    "snapshotDays": [
+      {
+        "day": -2,
+        "added": 6,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 0,
+        "codeLines": 0,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      }
+    ],
+    "today": {
+      "totalLines": 6,
+      "codeLines": 6,
+      "testLines": 0,
+      "added": 0,
+      "deleted": 0,
+      "testAdded": 0,
+      "testDeleted": 0,
+      "commits": 0
+    },
+    "aggregateAll": {
+      "totalLines": 6,
+      "codeLines": 6,
+      "testLines": 0,
+      "added": 6,
+      "deleted": 0,
+      "commits": 1,
+      "testAdded": 0,
+      "testDeleted": 0
+    },
+    "commitRows": [
+      {
+        "id": "c1",
+        "insertions": 0,
+        "deletions": 0,
+        "files_changed": 0
+      }
+    ],
+    "authors": [
+      "Ada Lovelace"
+    ]
+  }
+}

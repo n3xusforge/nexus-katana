@@ -1,0 +1,44 @@
+# Application permission (Tauri v2 ACL) for the in-house commands
+# `pick_directory`, `reveal_data_dir`, `open_export_csv`,
+# `export_csv_save`, `update_channel`, `open_releases_page` and
+# `open_github_page`
+# (crates/desktop/src/commands.rs). The desktop window navigates to the
+# in-process server (`http://127.0.0.1:<ephemeral port>`, SPEC-010): every
+# IPC call starts from a REMOTE origin and goes through the ACL, including
+# for the application's own commands.
+#
+# Without this file, the crate owns no app manifest in the ACL:
+# tauri-build only inserts the `__app-acl__` key if at least one application
+# permission exists, so invoking a command without a plugin prefix fails
+# with "pick_directory not allowed. Plugin not found" (the ACL looks for
+# the app manifest, not found). This is the cause of the broken Browse…
+# button in the New project modal.
+#
+# Referenced WITHOUT a namespace prefix in
+# `capabilities/main-capability.json`: the application's own permissions
+# carry none (Security > Permissions doc: "When referencing permissions of
+# the application itself it is not necessary"; tauri-utils acl/resolved.rs:
+# prefix-less identifier → `__app-acl__` manifest).
+#
+# Doc: https://v2.tauri.app/security/permissions/ (application-defined
+# permissions, `permissions/<identifier>.toml` directory) and
+# https://v2.tauri.app/security/capabilities/ (Remote API Access).
+[[permission]]
+identifier = "allow-desktop-commands"
+description = """This permission allows the main window to call the \
+application's desktop commands (`pick_directory` — native folder picker, \
+`reveal_data_dir` — open the data directory in the system file manager, \
+`open_export_csv` — hand the CSV export path+query to the system browser, \
+the desktop side rebuilding the loopback origin itself, `export_csv_save` — \
+save the CSV export to a file chosen in a native save dialog, returning the \
+chosen path; cancellation is a clean no-op, `update_channel` — return this \
+build's compile-time update channel (`option_env!("NEXUS_UPDATE_CHANNEL")`, \
+empty = self-updatable), `open_releases_page` — open the project's GitHub \
+Releases page in the system browser, the URL living Rust-side only, \
+`open_github_page` — open one of the three GitHub pages the pane may link \
+to (device login, App installation, installations), the URL arriving as an \
+argument and validated by `nexus_core::links` before any spawn). \
+It is required because the window is served from a remote origin (the \
+in-process loopback HTTP server), so application commands are resolved \
+through the IPC access-control list instead of being implicitly allowed."""
+commands.allow = ["pick_directory", "reveal_data_dir", "open_export_csv", "export_csv_save", "update_channel", "open_releases_page", "open_github_page"]

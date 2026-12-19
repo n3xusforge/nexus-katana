@@ -1,0 +1,209 @@
+{
+  "meta": {
+    "fixture": "quoted-path",
+    "window": "all",
+    "capturedAt": "2026-12-14T07:48:46.715Z",
+    "baseDate": "2026-12-14",
+    "fixtureManifestSha256": "d380b84b412cce3e6bf46240e606e808fd956f8fe0c1b47daff8b49ae2c80cc0",
+    "projects": [
+      {
+        "name": "quoted-path",
+        "legacyId": "project_1"
+      }
+    ],
+    "legacy": {
+      "source": "{{LEGACY_APP}}",
+      "launch": "vite-dev (copie sandbox)",
+      "port": 8310
+    }
+  },
+  "responses": {
+    "summary": {
+      "ok": true,
+      "data": {
+        "totals": {
+          "totalLines": 6,
+          "codeLines": 6,
+          "testLines": 0,
+          "added": 6,
+          "deleted": 0,
+          "testAdded": 0,
+          "testDeleted": 0,
+          "commits": 2
+        },
+        "projects": [
+          {
+            "id": "quoted-path",
+            "name": "quoted-path",
+            "path": "{{FIXTURES}}/quoted-path",
+            "available": true,
+            "hasReadme": true,
+            "totalLines": 6,
+            "codeLines": 6,
+            "testLines": 0,
+            "added": 6,
+            "deleted": 0,
+            "testAdded": 0,
+            "testDeleted": 0,
+            "commits": 2,
+            "roadmap": null
+          }
+        ],
+        "days": null
+      }
+    },
+    "activity": {
+      "ok": true,
+      "data": {
+        "days": null,
+        "daily": [
+          {
+            "date": -2,
+            "added": 6,
+            "deleted": 0,
+            "commits": 1
+          },
+          {
+            "date": -1,
+            "added": 0,
+            "deleted": 0,
+            "commits": 1
+          },
+          {
+            "date": 0,
+            "added": 0,
+            "deleted": 0,
+            "commits": 0
+          }
+        ]
+      }
+    },
+    "loc:quoted-path": {
+      "ok": true,
+      "data": {
+        "project_id": "quoted-path",
+        "days": 30,
+        "history": [
+          {
+            "date": -2,
+            "total_lines": 0,
+            "code_lines": 0,
+            "test_lines": 0,
+            "added": 6,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": -1,
+            "total_lines": 6,
+            "code_lines": 6,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          },
+          {
+            "date": 0,
+            "total_lines": 6,
+            "code_lines": 6,
+            "test_lines": 0,
+            "added": 0,
+            "deleted": 0,
+            "test_added": 0,
+            "test_deleted": 0
+          }
+        ]
+      }
+    },
+    "commits:quoted-path": {
+      "ok": true,
+      "data": {
+        "project_id": "quoted-path",
+        "days": 30,
+        "commits": [
+          {
+            "hash": "cd33bf5",
+            "message": "add readme",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "hash": "a1c7a8c",
+            "message": "add quirky paths",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "daily_counts": [
+          {
+            "date": 0,
+            "count": 0
+          },
+          {
+            "date": -1,
+            "count": 1
+          },
+          {
+            "date": -2,
+            "count": 1
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 2,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    },
+    "globalCommits": {
+      "ok": true,
+      "data": {
+        "commits": [
+          {
+            "project_id": "quoted-path",
+            "project_name": "quoted-path",
+            "hash": "cd33bf5",
+            "message": "add readme",
+            "author": "Ada Lovelace",
+            "date": "2026-12-13T11:00:00+01:00",
+            "insertions": 2,
+            "deletions": 0,
+            "files_changed": 1
+          },
+          {
+            "project_id": "quoted-path",
+            "project_name": "quoted-path",
+            "hash": "a1c7a8c",
+            "message": "add quirky paths",
+            "author": "Ada Lovelace",
+            "date": "2026-12-12T10:00:00+01:00",
+            "insertions": 0,
+            "deletions": 0,
+            "files_changed": 0
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "limit": 200,
+          "total": 2,
+          "pages": 1
+        },
+        "authors": [
+          "Ada Lovelace"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+[package]
+name = "nexus-store"
+description = "SQLite persistence of nexus-katana: sqlx 0.9 runtime API, embedded migrations, query layer."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# Shared DTOs: nexus-types (SPEC-001) does not exist yet, the Snapshot/Commit
+# types live in nexus-core and are reused as-is (SPEC-004 mission: no
+# duplication, no modification of crates/core).
+nexus-core = { path = "../core" }
+# SPEC-001: version pinned in [workspace.dependencies], features added here
+# (features are additive, the root pin stays unchanged):
+# - `runtime-tokio`: the workspace's only runtime (tokio); SqlitePool needs
+#   it for its internal tasks (docs.rs/sqlx/0.9.1: "SqlitePool does
+#   require runtime support for timeouts and spawning internal tasks");
+# - `sqlite`: SQLite driver; in 0.9.1 this feature implies sqlite-bundled
+#   (libsqlite3-sys compiled from source, no system sqlite required),
+#   sqlite-deserialize / sqlite-load-extension / sqlite-unlock-notify;
+# - `migrate` + `macros`: sqlx::migrate! and the FromRow derive. The spec
+#   requires them; they are already in the sqlx 0.9.1 default features
+#   (default = [any, macros, migrate, json]), declared explicitly here;
+# - `json`: sqlx::types::Json for the TEXT columns carrying JSON (globs,
+#   warnings) — a sqlx default, declared explicitly too.
+# RUNTIME API (sqlx::query/QueryBuilder), never the query! macros: the build
+# depends on neither a database nor sqlx-cli (SPEC-004).
+# NB: the any/json/macros/migrate default features stay active (disabling
+# them would require editing the root pin, out of SPEC-004 scope).
+sqlx = { workspace = true, features = ["runtime-tokio", "sqlite", "migrate", "macros", "json"] }
+# chrono/chrono-tz: IANA validation of timezones (project timezone, snapshot
+# tz, legacy SNAPSHOT_TIMEZONE) and day of a commit (author date → project
+# timezone) for the transactional per-day replacement.
+chrono.workspace = true
+chrono-tz.workspace = true
+# serde/serde_json: parsing of the legacy reporter.json (camelCase) and of
+# the JSON TEXT columns; thiserror: typed errors (anyhow forbidden in libs);
+# tracing: logging (never direct log, SPEC-001).
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+# tempfile: throwaway SQLite databases in a temporary directory — the tests
+# touch no repository file and no network; no real environment value is read
+# (synthetic datasets only).
+tempfile.workspace = true
+tokio.workspace = true
+# sha2: the migration immutability guard (tests/migrations_immutable.rs)
+# recomputes the SHA-384 digest sqlx pins per migration file — the same
+# digest sqlx-core already pulls for its migrate checksums, so no new
+# crate enters the lock.
+sha2.workspace = true
+
+[lints]
+workspace = true

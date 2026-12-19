@@ -1,0 +1,118 @@
+{
+  "name": "submodule",
+  "description": "Gitlink (mode 160000) : `git ls-files` liste vendor/lib ; le wc échoue sur un répertoire → toléré (skipped), le gitlink ne compte aucune ligne.",
+  "traps": [
+    "gitlink : numstat `1 0 vendor/lib` (création de gitlink = +1, PAS `- -`) → files_changed 2, added jour = 4",
+    "wc -l sur le répertoire vendor/lib échoue partiellement → metrics tolère (skipped=1) et compte le reste",
+    "LOC = 3 (seulement .gitmodules) — le gitlink ne contribue pas au wc"
+  ],
+  "projects": [
+    {
+      "name": "submodule",
+      "blacklist": [],
+      "tests": [],
+      "roadmapPath": null
+    }
+  ],
+  "dates": {
+    "mode": "relative"
+  },
+  "submodules": [
+    {
+      "name": "submodule-inner",
+      "commits": [
+        {
+          "id": "i1",
+          "day": -3,
+          "time": "10:00",
+          "author": "ada",
+          "branch": "main",
+          "message": "inner lib",
+          "files": [
+            {
+              "path": "lib.rs",
+              "op": "create",
+              "content": "pub fn lib() -> u8 {\n    42\n}\n"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "commits": [
+    {
+      "id": "c1",
+      "day": -2,
+      "time": "10:00",
+      "author": "ada",
+      "branch": "main",
+      "message": "add vendored lib",
+      "submodule": {
+        "url": "../submodule-inner",
+        "path": "vendor/lib"
+      },
+      "files": []
+    }
+  ],
+  "expected": {
+    "headFiles": {
+      ".gitmodules": {
+        "wcLines": 3
+      }
+    },
+    "headTotalWc": 3,
+    "commits": {
+      "c1": {
+        "numstatAdded": 4,
+        "numstatDeleted": 0,
+        "shortstatAdded": 0,
+        "shortstatDeleted": 0,
+        "shortstatFiles": 0
+      }
+    },
+    "snapshotDays": [
+      {
+        "day": -2,
+        "added": 4,
+        "deleted": 0,
+        "commitCount": 1,
+        "totalLines": 0,
+        "codeLines": 0,
+        "testLines": 0,
+        "testAdded": 0,
+        "testDeleted": 0
+      }
+    ],
+    "today": {
+      "totalLines": 3,
+      "codeLines": 3,
+      "testLines": 0,
+      "added": 0,
+      "deleted": 0,
+      "testAdded": 0,
+      "testDeleted": 0,
+      "commits": 0
+    },
+    "aggregateAll": {
+      "totalLines": 3,
+      "codeLines": 3,
+      "testLines": 0,
+      "added": 4,
+      "deleted": 0,
+      "commits": 1,
+      "testAdded": 0,
+      "testDeleted": 0
+    },
+    "commitRows": [
+      {
+        "id": "c1",
+        "insertions": 0,
+        "deletions": 0,
+        "files_changed": 0
+      }
+    ],
+    "authors": [
+      "Ada Lovelace"
+    ]
+  }
+}

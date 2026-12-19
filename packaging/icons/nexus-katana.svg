@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  nexus-katana — application icon (SPEC-039, M8).
+
+  Artwork drawn by hand after the user-validated reference
+  (.dev/specs/assets/spec-39/icone-ref/double-slash.jpg, decision of
+  2026-12-12, concept "D — Double slash"): the "//" of the name read as
+  two parallel katana slashes — left stroke #34d399 (green), right stroke
+  #a78bfa (purple), tapered points (kissaki), slight halo, on the app's
+  dark tile (#0e1216, tokens from ui/src/styles).
+
+  SINGLE artwork source: every hicolor PNG, the Tauri set
+  (crates/desktop/icons/) and the package icons derive from it through
+  documented exports (see README.md in this directory). No embedded
+  bitmap: pure vector, readable from 16 px (tray size).
+
+  SVG 1.1 deliberately without filter or gradient: identical rendering by
+  rsvg-convert, the browsers and the bundlers (the halo is a low-opacity
+  border, not a blur).
+
+  Export (from the repository root) — details in README.md:
+    rsvg-convert -w <S> -h <S> packaging/icons/nexus-katana.svg \
+      -o packaging/icons/hicolor/<S>x<S>/apps/nexus-katana.png
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Tile: solid rounded square, transparent corners (GNOME/KDE launchers). -->
+  <rect width="1024" height="1024" rx="232" ry="232" fill="#0e1216"/>
+
+  <!-- Left slash (green). Crescent tapered at both ends (kissaki): the
+       outer edge is a soft, near-straight arc, the inner edge a deeper
+       arc — low belly, long thin point at the top. Halo = same outline,
+       two contours of decreasing opacity (no filter: identical rendering
+       by rsvg-convert, the browsers and the bundlers). -->
+  <g>
+    <path d="M 204 866 C 234 640 330 368 608 168 C 390 320 420 610 204 866 Z"
+          fill="none" stroke="#34d399" stroke-width="52"
+          stroke-linejoin="round" opacity="0.14"/>
+    <path d="M 204 866 C 234 640 330 368 608 168 C 390 320 420 610 204 866 Z"
+          fill="none" stroke="#34d399" stroke-width="24"
+          stroke-linejoin="round" opacity="0.16"/>
+    <path d="M 204 866 C 234 640 330 368 608 168 C 390 320 420 610 204 866 Z"
+          fill="#34d399"/>
+  </g>
+
+  <!-- Right slash (purple), longer and more upright. -->
+  <g>
+    <path d="M 444 890 C 486 630 592 372 848 176 C 700 336 664 656 444 890 Z"
+          fill="none" stroke="#a78bfa" stroke-width="52"
+          stroke-linejoin="round" opacity="0.14"/>
+    <path d="M 444 890 C 486 630 592 372 848 176 C 700 336 664 656 444 890 Z"
+          fill="none" stroke="#a78bfa" stroke-width="24"
+          stroke-linejoin="round" opacity="0.16"/>
+    <path d="M 444 890 C 486 630 592 372 848 176 C 700 336 664 656 444 890 Z"
+          fill="#a78bfa"/>
+  </g>
+</svg>
