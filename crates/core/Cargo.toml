@@ -52,6 +52,19 @@ keyring.workspace = true
 [target.'cfg(unix)'.dependencies]
 nix = { version = "0.32", default-features = false, features = ["process", "signal"] }
 
+# SPEC-068: the workspace keyring pin carries NO Apple backend (its
+# `sync-secret-service` + `crypto-rust` features are the Linux Secret
+# Service only), so on macOS the crate compiled its MOCK credential
+# store — the real keyring path was never executed anywhere (the
+# documented SPEC-011 deferral; suspected root cause of the 2026-12-23
+# macOS user bug: `set` "succeeds" on the mock, the next read says
+# `NoEntry`). The Apple native store rides HERE, target-scoped: Linux
+# and Windows keep the exact same dependency graph (Cargo unions the
+# features of the same dependency PER TARGET). Windows stays on the mock
+# for now — the symmetric work is noted in SPEC-068, not in scope.
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3.6.3", features = ["apple-native"] }
+
 [dev-dependencies]
 # serde_json: exact JSON equality tests of the legacy camelCase DTOs.
 serde_json = "1.0"

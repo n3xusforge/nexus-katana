@@ -140,6 +140,39 @@ jobs:
         if: ${{ runner.os != 'Windows' }}
         run: cargo test --all --no-fail-fast
 
+  # SPEC-068: the REAL keyring path on macOS. The workspace keyring pin
+  # compiles NO Apple backend, so the matrix `rust` job runs every
+  # keyring/auth test on the crate's MOCK store — green by construction,
+  # the real path never executed (suspected root cause of the
+  # "Connect GitHub → nothing after Safari" macOS user bug). This job
+  # launches the ONE #[ignore]d harness that goes through the REAL
+  # Security framework with the real binary: full device flow (local
+  # stub) → keyring write → read-back `present: true`, then a
+  # byte-level leak sweep of the server output (ghu_/ghr_/Basic shapes).
+  # A failure here is the user bug reproduced in CI — documented in
+  # SPEC-068, never an unexplained red. NOT replayed by `just act` (act
+  # cannot simulate macOS): the proof is the GitHub run itself.
+  # SPEC-066 wires the release gate to this job at SPEC-066's merge.
+  macos-auth-flow:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # The harness spawns the `nexus` binary AND copies the git shim
+      # fixture (support/shim_fixture.rs) — cargo test does not build
+      # another package's bin (SPEC-063 convention, same hole as the
+      # `rust` job above).
+      - name: build the cli and shim-fixture binaries
+        run: cargo build -p nexus-cli -p nexus-git-shim
+      # The macOS login keychain is unlocked for the runner user, and the
+      # harness only touches items its own process created (no prompt
+      # expected). If a future runner image changes that, add the
+      # conditional unlock here (SPEC-068 contract 2):
+      #   security unlock-keychain -p "" login.keychain
+      - name: auth flow through the real keyring (SPEC-068)
+        run: cargo test -p nexus-api --test ci_macos_github_auth -- --ignored --nocapture
+
   # SPEC-012: MSRV proof. Compiles and tests with EXACTLY the rust-version
   # declared in [workspace.package] (read from Cargo.toml at run time), on
   # the lockfile — any rust-version bump that does not compile fails this
