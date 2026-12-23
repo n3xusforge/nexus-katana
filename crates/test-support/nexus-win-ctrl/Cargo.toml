@@ -5,7 +5,7 @@ version = "0.0.0"
 edition = "2024"
 publish = false
 
-# SPEC-063 (lead decision, route 1): a WORKSPACE MEMBER detached from
+# SPEC-063: a WORKSPACE MEMBER detached from
 # the workspace lints — the `unsafe` console FFI lives HERE (its
 # surface: GenerateConsoleCtrlEvent and nothing else), the product
 # crates keep forbid(unsafe_code) untouched.
@@ -17,7 +17,7 @@ windows = { version = "0.62", features = [
     "Win32_System_Console",
 ] }
 
-# SPEC-063 (lead decision, route 1): the [lints] table is DELIBERATELY
+# SPEC-063: the [lints] table is DELIBERATELY
 # EMPTY — the workspace lints (unsafe_code = forbid) DO NOT APPLY to
 # this member: it exists to host the single justified `unsafe`
 # exception (see src/lib.rs — the invariant and the one-call FFI

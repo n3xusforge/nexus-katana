@@ -133,8 +133,8 @@ pub fn run() {
         // contract): the `Builder::new().build()` construction only
         // mounts the plugin with its `tauri.conf.json` configuration
         // (committed pubkey, GitHub releases/latest endpoint, passive
-        // installMode). NO check call in this crate — pre-flip, the
-        // endpoint answers 404 and the plugin is neutral: no network at
+        // installMode). NO check call in this crate — without a check
+        // call the plugin is neutral: no network at
         // startup. The user flow (check + install) is SPEC-054. (The
         // contract's `init()` pseudo-code does not exist in 2.14.1:
         // the real registration API is `Builder::new().build()`.)

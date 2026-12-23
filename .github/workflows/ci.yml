@@ -1,9 +1,7 @@
 # The reference CI of the public repository: one run per push to `main`
 # and per pull request (SPEC-012). The local loop stands as the gate
 # before every push: `just ci`, then `just act` (the real workflows
-# replayed in the container). The historical ON HOLD state (workflows
-# disabled while the repository was private) ended at the OSS flip —
-# re-enabled 2026-12-17.
+# replayed in the container). The remote CI runs on the free tier.
 # SPEC-032: the jobs that compile the workspace (rust, msrv) install their
 # Linux system dependencies (dbus-1, pkg-config and the desktop stack:
 # GTK 3, cairo, libsoup-3, webkit2gtk-4.1 — a virtual workspace compiles

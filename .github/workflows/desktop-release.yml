@@ -2,8 +2,7 @@
 # SPEC-035 + SPEC-055 — the desktop release chain, unified (matrix + if).
 #
 # One matrix job, three legs (macOS universal / Windows NSIS / Linux
-# AppImage), TWO modes unified by if-conditions (the SPEC-055 addendum —
-# the lead decision 2026-12-18, the first-tag derisking):
+# AppImage), TWO modes unified by if-conditions (SPEC-055):
 #
 #   - WORKFLOW_DISPATCH (dry_run defaults to TRUE): the FULL path runs
 #     (SPA, tauri build, SIGNING, updater artifacts, artifact scan) but
@@ -13,8 +12,8 @@
 #     three legs). A dispatch checks NO ci gate (there is no tag to
 #     check — SPEC-066 contract 5).
 #   - PUSH of a tag v* (dry_run = false by construction): the SAME full
-#     path, SERIAL and ATOMIC (SPEC-066 — the lead + user decision
-#     2026-12-19, the v0.3.1 finding): NOTHING builds until ci.yml is
+#     path, SERIAL and ATOMIC (SPEC-066 — the v0.3.1 finding): NOTHING
+#     builds until ci.yml is
 #     green on the tag SHA (the root ci-gate job), the legs upload
 #     INSPECTION ARTIFACTS ONLY (no jambe ever touches the release),
 #     and ONE publish job — only when the gate, the ci-gate and ALL the
@@ -589,7 +588,7 @@ jobs:
           fi
           echo "publish: every uploaded file is present on the release $TAG"
 
-  # SPEC-055 (the addendum's dry-run): latest.json generated from the
+  # SPEC-055 (the dry run): latest.json generated from the
   # REAL .sig contents of the three legs — the full chain is validated
   # WITHOUT a tag. In dry run the feed lands as an inspection artifact;
   # in tag mode the dedicated latest-json workflow (workflow_run) is the

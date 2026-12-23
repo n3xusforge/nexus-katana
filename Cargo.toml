@@ -7,7 +7,7 @@ members = ["crates/core", "crates/store", "crates/api", "crates/cli", "crates/de
 # DTOs stay in nexus-core/nexus-api until nexus-types exists.
 
 [workspace.package]
-version = "0.3.1"
+version = "0.3.2"
 edition = "2024"
 # Real floor of the workspace: sqlx 0.9.1 requires rustc >= 1.94 (MSRV verified
 # via cargo metadata) — 1.85 was no longer tenable once a crate consumes sqlx.
@@ -119,8 +119,8 @@ lto = "thin"
 strip = true
 
 # SPEC-011-distribution: cargo-dist becomes the release pipeline
-# generator. `cargo dist generate` FILLS .github/workflows/release.yml (it
-# replaces the bootstrap placeholder) from this section.
+# generator. `cargo dist generate` FILLS .github/workflows/release.yml
+# from this section.
 #
 # Targets: the SPEC-011 table (5 platforms, .tar.xz everywhere except
 # .zip Windows — formats set by the cli binary's `archive-format`).
@@ -129,14 +129,12 @@ strip = true
 # its bundles go through `tauri build`, a dedicated step of the release
 # workflow (SPEC-010/011), not through the cargo-dist archives).
 #
-# CHANNELS — state of the freeze (SPEC-012): the GitHub CI is disabled and the
-# repository is private, so NOTHING publishes until the repository is open
-# source. `publish-jobs = ["homebrew"]` (formula generated toward the
-# n3xusforge/homebrew-tap tap) and the GitHub release only run when a v* tag is
-# pushed — which will only happen after the open-source flip (no tag pushed
-# during the freeze). Scoop, winget, .deb/.rpm and AppImage are NOT
+# CHANNELS: `publish-jobs = ["homebrew"]` (formula generated toward the
+# n3xusforge/homebrew-tap tap) and the GitHub release run only when a v* tag
+# is pushed. Scoop, winget, .deb/.rpm and AppImage are NOT
 # cargo-dist outputs: they are explicit steps of the release workflow,
-# hand-maintained in the "packages-linux" job of release.yml.
+# hand-maintained in the "packages-linux" job of release.yml. The AUR
+# channel is deferred (packaging/arch/PKGBUILD).
 #
 # Table `[workspace.metadata.dist]` (not the `[dist]` alias): the root
 # manifest is a virtual workspace, without [package] — the [dist] alias only

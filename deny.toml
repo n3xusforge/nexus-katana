@@ -2,7 +2,7 @@
 # the locked graph fails `cargo deny check advisories` (`just deny` recipe
 # + step of the `rust` job in ci.yml).
 # An unmaintained crate warns without blocking.
-# Flip OSS (2026-12-15): the license gate lands ([licenses] at the end
+# The license gate lands here ([licenses] at the end
 # of the file — `cargo deny check advisories licenses`) and closes the
 # explicit debt of SPEC-034; bans/sources stay out of the gate.
 [advisories]
@@ -29,7 +29,7 @@ ignore = [
 [licenses]
 version = 2
 allow = [
-    # our own crates (workspace.package.license at the flip)
+    # our own crates (workspace.package.license)
     "GPL-3.0-or-later",
     "MIT",
     "Apache-2.0",
@@ -47,7 +47,7 @@ allow = [
     # webpki-root-certs 1.0.12 — the Mozilla root certificates,
     # which are DATA under a permissive data license (non-OSI).
     # Zero-CDLA alternative if ever needed: move rustls back to
-    # its native roots (documented, not chosen at the flip).
+    # its native roots (documented, not chosen).
     "CDLA-Permissive-2.0",
     "Apache-2.0 WITH LLVM-exception",
 ]

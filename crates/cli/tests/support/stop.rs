@@ -3,11 +3,11 @@
 //! Windows PIDs (the CI printed "kill: 5496: No such process" and the
 //! serve never received the stop).
 //!
-//! Windows delivery: **BLOCKED — decision pending (SPEC-063)**. The
+//! Windows delivery: **WAS BLOCKED, now solved (SPEC-063)**. The
 //! console FFI (GenerateConsoleCtrlEvent) is `unsafe` and the
 //! workspace FORBIDS `unsafe_code` (E0453 confirmed: an attribute
 //! cannot relax a forbid; windows-sys/windows are unsafe wrappers —
-//! no safe route). THE ROUTES for the lead:
+//! no safe route in the product crates). THE ROUTES CONSIDERED:
 //! (i) a detached fixture crate OUTSIDE the workspace lints (e.g.
 //!     `tests/stop-sender` excluded from the root `[workspace]`) — the
 //!     unsafe lives there, wired as a gated dev-dep;
@@ -53,7 +53,7 @@ pub fn stop_nexus(child_pid: u32, signal_name: &str) {
         // SPEC-063 (wave 15): CTRL_BREAK to the child's own group — the
         // RELIABLE delivery (the CTRL_C was inert). The app registered
         // the BREAK listener (SPEC-019 amended): the same clean drain.
-        // The delivery result is LOGGED (Ok/Err) per the lead.
+        // The delivery result is LOGGED (Ok/Err).
         match nexus_win_ctrl::send_ctrl_break_to_group(child_pid) {
             Ok(()) => eprintln!("windows: CTRL_BREAK_EVENT delivered to {child_pid}"),
             Err(error) => {

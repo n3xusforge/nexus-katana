@@ -1,8 +1,7 @@
 # SPEC-011 — LOCAL Arch channel (recipe versioned in the repository).
 #
-# This PKGBUILD is NOT an AUR entry: no publication, no external upload.
-# The repository is private during the freeze and AUR publication is
-# explicitly deferred to the open-source flip (SPEC-011 § Arch channel).
+# This PKGBUILD is NOT an AUR entry: no publication, no external upload —
+# AUR publication is deferred (SPEC-011 § Arch channel).
 # The contract: real build by `makepkg`, installation left to the
 # user's hands (`pacman -U`), never `makepkg -i`.
 #
@@ -18,9 +17,9 @@
 pkgname=nexus-katana
 # Workspace version — read from Cargo.toml ([workspace.package] version),
 # not invented. At tag v*, the workspace version is bumped (CHANGELOG):
-# report the new value onto THIS line at the same time (RELEASE
-# procedure of CONTRIBUTING.md). Matches workspace 0.3.0 today.
-pkgver=0.3.0
+# report the new value onto THIS line at the same time.
+# Matches workspace 0.3.2 today.
+pkgver=0.3.2
 pkgrel=1
 # SPEC-054 — pacman channel: the package does NOT update itself
 # (pacman does). The compile-time constant (`option_env!`, read by the
@@ -113,7 +112,7 @@ build() {
   # vendored by the crate is the tested one: we always force it.
   export AWS_LC_SYS_USE_SYSTEM=0
   # PRIVACY — no builder home paths in the shipped binaries (SPEC-055,
-  # scan-artefact gate of the flip D1). Without this, panic Location
+  # scan-artefact gate). Without this, panic Location
   # strings (and any future debuginfo) embed the ABSOLUTE build paths:
   # the workspace tree under $srcdir, the dependency sources under
   # CARGO_HOME (~/.cargo/registry), the std sources under RUSTUP_HOME

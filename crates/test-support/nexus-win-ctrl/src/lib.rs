@@ -1,4 +1,4 @@
-//! SPEC-063 (lead decision, route 1) — the windows console-ctrl
+//! SPEC-063 — the windows console-ctrl
 //! delivery for the TEST harnesses.
 //!
 //! ## Why the `unsafe` exists HERE (and nowhere else in the workspace)

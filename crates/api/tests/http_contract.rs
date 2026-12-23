@@ -5650,7 +5650,7 @@ async fn fs_list_serves_one_level_of_directories_with_the_home_default() {
     // Racine : parent null — UNIX: the filesystem root `/` (not
     // absolute under Windows: the drive-root parent handling is the
     // app's unit contract, covered elsewhere). SPEC-063: the call is
-    // OMITTED on Windows (the lead's option: the path-less default is
+    // OMITTED on Windows (SPEC-063: the path-less default is
     // covered by the first assert above).
     #[cfg(unix)]
     {
@@ -7486,7 +7486,7 @@ async fn export_csv_reproduces_the_frozen_examples_of_the_spec() {
     // field — independent of `total` (legacy data: the
     // stock is not the code+tests sum).
     // Accepted gap vs the spec: the 2nd example's NAME is neutralized
-    // (SPEC-038 pii guard — a real name does not go into a versioned file);
+    // (the fixture NAME is a neutral placeholder — never a real name);
     // the EIGHTEEN cells stay EXACTLY the spec's (l.105).
     let (port, db_path) = spawn_server().await;
     seed_project_with_history(

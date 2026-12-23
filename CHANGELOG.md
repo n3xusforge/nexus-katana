@@ -1,8 +1,21 @@
 # Changelog — Nexus // Katana
 
-Versions prior to the first public release are archived internally.
+The changelog starts at the first public release.
 
-## [Unreleased]
+## [0.3.2] — 2026-12-19
+
+### Fixed
+- Update rail button (SPEC-054, desktop): the downloading state now
+  spins the shared segmented spinner INSIDE the button (the
+  RefreshButton pattern) — the SVG progress ring that rendered as an
+  overlay visually overflowing the button is gone. And when the
+  download ends, the app installs and relaunches ITSELF
+  (`restartAfterInstall` chained automatically): the ⏻ "restart to
+  install" button no longer exists — the click that started the update
+  is the only click; the fresh session after the relaunch checks,
+  finds no update and stays neutral (no badge, no button). Locales
+  updated: `shell.update.restart` removed, `shell.update.downloading`
+  now announces the automatic restart (fr/en/de/es/it).
 
 ### Changed
 - The SPEC-013 binary budget is 24 MB (was 20 MB): the first effective
@@ -13,7 +26,7 @@ Versions prior to the first public release are archived internally.
 ## [0.3.1] — 2026-12-18
 
 ### Added
-- Release chain (SPEC-055): the workflows run since the OSS flip —
+- Release chain (SPEC-055): the release workflows are active —
   `desktop-release.yml` builds the desktop bundles on the three OSes
   (macOS universal DMG, Windows NSIS, Linux AppImage), SIGNS the
   updater artifacts with the minisign key held in the GitHub secrets

@@ -710,7 +710,7 @@ pub async fn serve_with_shutdown(
             SignalPolicy::Intercept => {
                 #[cfg(unix)]
                 let _ = tokio::signal::ctrl_c().await;
-                // SPEC-019, amended SPEC-063 (wave 15, lead decision):
+                // SPEC-019, amended SPEC-063 (wave 15):
                 // WINDOWS delivers the stop via CTRL_BREAK_EVENT to the
                 // new process group (the CTRL_C delivery was inert: a
                 // group created with CREATE_NEW_PROCESS_GROUP has the
